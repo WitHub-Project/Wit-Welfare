@@ -144,12 +144,38 @@ test('聞き取りの画面：下の段は「話す」「アシスト」「開�
   await expect(page.getByRole('button', { name: '聞き取り開始' })).toHaveCount(1);
 });
 
-test('知って得する！お役立ちナビ：項目を選ぶと「工事中」と出る（P14-06）', async ({ page }) => {
+test('知って得する！お役立ちナビ：項目を選ぶと記事が出る（P14-06・P21-01）', async ({ page }) => {
   await setupWithPatient(page);
   await page.getByRole('link', { name: /知って得する！お役立ちナビ/ }).click();
   await expect(page.getByRole('heading', { name: '知って得する！お役立ちナビ' })).toBeVisible();
+  await expect(page.getByText('🚧 工事中')).toHaveCount(0);
   await page.getByRole('link', { name: /認知症の基礎知識/ }).click();
-  await expect(page.getByText('🚧 工事中', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: '1. ふつうの「もの忘れ」と「認知症」の違い' })).toBeVisible();
+  await expect(page.getByText('ヒントをもらっても思い出せない。')).toBeVisible();
+  await expect(page.getByText('🚧 工事中')).toHaveCount(0);
   await page.getByRole('link', { name: '一覧へ戻る' }).click();
   await expect(page.getByRole('link', { name: /介護する人のこころとからだ/ })).toBeVisible();
+});
+
+test('相談できる窓口：国の検索ページへのリンクと、画面の中だけの相談メモ（P21-01）', async ({ page }) => {
+  await setupWithPatient(page);
+  await page.goto('./#/navi/consult');
+  const link = page.getByRole('link', { name: /介護サービス情報公表システムを開く/ });
+  await expect(link).toHaveAttribute('href', 'https://www.kaigokensaku.mhlw.go.jp/');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', /noopener/u);
+  const memo = page.getByTestId('consult-memo');
+  await expect(memo).toContainText('・相談する人：（本人／家族など）');
+  await expect(memo).not.toContainText('【相談したいこと】');
+  await page.getByRole('radio', { name: '家族' }).check();
+  await page.getByRole('checkbox', { name: '施設を探したい' }).check();
+  await page.getByRole('textbox', { name: 'そのほか伝えたいこと' }).fill('夜に何度も起きる');
+  await expect(memo).toContainText('・相談する人：家族');
+  await expect(memo).toContainText('【相談したいこと】');
+  await expect(memo).toContainText('・施設を探したい');
+  await expect(memo).toContainText('【そのほか】');
+  await expect(memo).toContainText('・夜に何度も起きる');
+  await page.getByRole('button', { name: 'メモを消す' }).click();
+  await expect(memo).not.toContainText('施設を探したい');
+  await expect(page.getByRole('radio', { name: '家族' })).not.toBeChecked();
 });

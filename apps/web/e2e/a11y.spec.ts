@@ -40,6 +40,7 @@ for (const dark of [false, true]) {
       ['/navi', 'お役立ちナビ'],
       ['/navi/basics', 'お役立ちナビの記事'],
       ['/navi/facility', '介護施設ナビ'],
+      ['/navi/consult', '相談できる窓口（相談メモ）'],
       ['/about', 'このサイトについて'],
       ['/privacy', 'プライバシーポリシー'],
       ['/external', '外部送信について'],

@@ -1,6 +1,8 @@
+import { useId, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { Card, Empty, NavTile, Page } from '../ui/kit';
-import { naviText as M, type NaviItem } from '../messages/screens/navi';
+import { Button, Card, Empty, NavTile, Page, TextArea } from '../ui/kit';
+import { naviText as M, type NaviItem, type NaviSection } from '../messages/screens/navi';
+import { buildConsultMemo } from '../lib/consult-memo';
 
 const items: readonly NaviItem[] = M.items;
 
@@ -60,6 +62,126 @@ function FacilityNavi() {
   );
 }
 
+/** 記事の節（P21-01）。カードの見出しが h2 なので、節の見出しは h3 にする */
+function SectionView({ s }: { s: NaviSection }) {
+  const box = s.tip ? 'rounded-xl border-2 border-brand/40 bg-brand-soft/50 p-4 dark:border-white/20 dark:bg-white/5' : '';
+  return (
+    <section className={`space-y-2 ${box}`}>
+      {s.heading && <h3 className="text-lg font-bold">{s.heading}</h3>}
+      {s.paras?.map((t, i) => <p key={i}>{t}</p>)}
+      {s.points && (
+        <ul className="list-disc space-y-3 pl-5">
+          {s.points.map((p, i) => (
+            <li key={i}>
+              {p.title && <span className="block font-bold">{p.title}</span>}
+              {p.text && <span className="block">{p.text}</span>}
+              {p.sub && (
+                <ul className="mt-1 list-[circle] space-y-1 pl-5">
+                  {p.sub.map((t, j) => (
+                    <li key={j}>{t}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {s.after?.map((t, i) => <p key={i}>{t}</p>)}
+    </section>
+  );
+}
+
+/**
+ * 相談できる窓口（P21-01）：国の検索ページへのリンクと、電話の前の相談メモ。
+ * メモは React の状態にだけ持ち、保存も送信もしない（IndexedDB・URL・アクセス解析に入れない）
+ */
+function ConsultTools() {
+  const C = M.consult;
+  const whoName = useId();
+  const [who, setWho] = useState<number | undefined>(undefined);
+  const [picked, setPicked] = useState<readonly number[]>([]);
+  const [free, setFree] = useState('');
+  const [status, setStatus] = useState('');
+  const memo = buildConsultMemo(C.memo, {
+    who: who === undefined ? undefined : C.who[who],
+    topics: C.topics.filter((_, i) => picked.includes(i)),
+    free,
+  });
+  const toggle = (i: number) => setPicked((xs) => (xs.includes(i) ? xs.filter((x) => x !== i) : [...xs, i]));
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(memo);
+      setStatus(C.copied);
+    } catch {
+      setStatus(C.copyFailed);
+    }
+  };
+  const clear = () => {
+    setWho(undefined);
+    setPicked([]);
+    setFree('');
+    setStatus('');
+  };
+  const choice = 'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-black/10 px-3 py-2 dark:border-white/15';
+  return (
+    <>
+      <section className="space-y-2 rounded-xl border-2 border-brand/40 p-4 dark:border-white/20">
+        <h3 className="text-lg font-bold">{C.searchHeading}</h3>
+        <p>{C.searchBody}</p>
+        <p>
+          <a href={C.searchUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-brand underline dark:text-[#9fd1bf]">
+            {C.searchLabel}
+            <span className="text-sm font-normal">{C.newTab}</span>
+          </a>
+        </p>
+        <p className="text-sm text-ink/75 [overflow-wrap:anywhere] dark:text-white/75">{C.searchUrl}</p>
+      </section>
+      <section className="space-y-3 rounded-xl border-2 border-dashed border-brand/40 p-4 dark:border-white/20">
+        <h3 className="text-lg font-bold">{C.memoHeading}</h3>
+        <p className="text-sm text-ink/75 dark:text-white/75">{C.memoNote}</p>
+        <fieldset>
+          <legend className="mb-1 text-sm font-bold">{C.whoLabel}</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {C.who.map((w, i) => (
+              <label key={w} className={choice}>
+                <input type="radio" name={whoName} className="size-6 flex-none accent-brand" checked={who === i} onChange={() => setWho(i)} />
+                <span>{w}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="mb-1 text-sm font-bold">{C.topicsLabel}</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {C.topics.map((t, i) => (
+              <label key={t} className={choice}>
+                <input type="checkbox" className="size-6 flex-none accent-brand" checked={picked.includes(i)} onChange={() => toggle(i)} />
+                <span>{t}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <TextArea label={C.freeLabel} value={free} onChange={setFree} placeholder={C.freePlaceholder} />
+        <div>
+          <h4 className="mb-1 text-sm font-bold">{C.sayLabel}</h4>
+          <p aria-live="polite" data-testid="consult-memo" className="whitespace-pre-wrap rounded-xl bg-brand-soft/60 p-3 dark:bg-white/10">
+            {memo}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="primary" onClick={() => void copy()}>
+            {C.copy}
+          </Button>
+          <Button onClick={clear}>{C.clear}</Button>
+          <span role="status" className="text-sm">
+            {status}
+          </span>
+        </div>
+      </section>
+    </>
+  );
+}
+
 /** 項目の記事。まだ記事がない項目は「工事中」と出す */
 export function NaviArticle() {
   const { id } = useParams();
@@ -73,7 +195,7 @@ export function NaviArticle() {
   }
   return (
     <Page title={item.title}>
-      <Card className="space-y-3">
+      <Card className="space-y-5">
         <h2 className="text-xl font-bold">
           <span aria-hidden>{item.icon} </span>
           {item.title}
@@ -81,13 +203,14 @@ export function NaviArticle() {
         {item.affiliate ? (
           <FacilityNavi />
         ) : item.body.length ? (
-          item.body.map((p) => <p key={p}>{p}</p>)
+          item.body.map((s, i) => <SectionView key={i} s={s} />)
         ) : (
           <div className="rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 p-6 text-center dark:bg-amber-950/40">
             <p className="text-2xl font-bold">{M.wip}</p>
             <p className="mt-2">{M.wipBody}</p>
           </div>
         )}
+        {item.consult && <ConsultTools />}
       </Card>
       <p className="text-center">
         <Link to="/navi" className="underline">
