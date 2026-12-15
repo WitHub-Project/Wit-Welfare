@@ -544,6 +544,10 @@ score(t) = w_sim·f_sim + w_emo·f_emo + w_flow·f_flow + w_fit·f_fit
 - [x] **P27-02 robots.txt・sitemap.xml・canonical・OGP** — `apps/web/public` に robots.txt（すべて許可、`/models/` だけ除く、サイトマップの場所）と sitemap.xml（トップの1件）を置く。index.html に `https://welfare.withub.jp/` の canonical（GitHub Pages の写しも正式な URL を指す）と OGP・Twitter カードを足す。外部へ送る通信・スクリプトは足さない（ADR-0018）。依存：P27-01
 - [x] **P27-03 サイトマップの送信と URL 検査** — 公開後に Search Console へ sitemap.xml を送り、トップの URL 検査（公開 URL のテスト）で Google から見える画面を確かめる。依存：P27-02（完了: 2026-12-16。サイトマップは「成功しました」（1ページ）。公開 URL のテストは2回とも「ソフト 404」：Google の描画では content.json が「その他のエラー」で取れず「起動できませんでした」の画面になる。取れても初めての人には管理者の登録の画面が出て、検索に載せる中身がない（ADR-0018 の「影響」））
 
+### P28 リポジトリと Worker の名前の変更（2026-12-16、依頼「名前を変えて、Worker 名も変えた」）
+
+- [x] **P28-01 新しい名前に合わせる** — 依頼者が GitHub のリポジトリを `WitHub-Project/kaigo-test` から `WitHub-Project/Wit-Welfare` に、Cloudflare の Worker を `yorisoi-note` から `wit-welfare` に変えた。`tools/cloudflare/cloudflare.config.ts` の Worker 名を `wit-welfare` にする（Workers Builds と `pnpm deploy:cf` が古い名前で別の Worker を作らないように）。手元の origin を新しい URL にし、ADR-0017・PLAN 10.1・実証の手引きの名前を直す。手元のフォルダ名とパッケージ名（`yorisoi-note`・`@yorisoi/*`）は変えない。依存：P24-03
+
 ---
 
 ## 6. 依存関係の全体像
@@ -636,7 +640,7 @@ flowchart LR
 ### 10.1 公開と運用
 
 - 公開URL：`https://withub-project.github.io/kaigo-test/`（Viteの `base` は `/kaigo-test/`）。**2026-12-15 に `https://welfare.withub.jp/`（Cloudflare Workers、`base` は `/`）に移し、GitHub Pages はやめた（ADR-0017・P24）。この章の Pages の制約（10.4）は、ヘッダーを付けられる今は当てはまらないものがある**
-- リポジトリ `WitHub-Project/kaigo-test` は公開。`main` に直接コミットして push し、push のたびに GitHub Actions でビルドして Pages に出す（P24 から：Cloudflare の Workers Builds がビルドして出し、Actions は検査と E2E だけ）
+- リポジトリ `WitHub-Project/kaigo-test` は公開（2026-12-16 に `WitHub-Project/Wit-Welfare` に名前を変え、今は非公開：P28）。`main` に直接コミットして push し、push のたびに GitHub Actions でビルドして Pages に出す（P24 から：Cloudflare の Workers Builds がビルドして出し、Actions は検査と E2E だけ）
 - 入力資料：一覧xlsxは `content/source/initial-list.xlsx` に入れる。仕様書の本文はリポジトリに入れない（要点はこの計画に書いてある）
 - 一覧の文面は監修前の原案なので、アプリの全画面に「デモ版・未監修の原案」と表示し、実際のケアの判断には使わないよう明記する
 

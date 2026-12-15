@@ -3,7 +3,7 @@ import { bindings, defineConfig } from 'cf/config';
 
 export default defineConfig({
   worker: {
-    name: 'yorisoi-note',
+    name: 'wit-welfare',
     compatibilityDate: '2026-12-01',
     entrypoint: './src/index.ts',
     env: { ASSETS: bindings.assets() },

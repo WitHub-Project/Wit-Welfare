@@ -14,7 +14,7 @@ Workers の静的アセットは1ファイル 25 MiB までで、音声認識の
 
 ### 公開の形（P24-01）
 
-- Worker `yorisoi-note` を `tools/cloudflare` に置き、`cf`（Cloudflare CLI）の `cloudflare.config.ts` で設定する。カスタムドメインは `welfare.withub.jp`。`workers.dev` とプレビューの URL は使わない
+- Worker `yorisoi-note`（2026-12-16 に `wit-welfare` に名前を変えた：P28-01）を `tools/cloudflare` に置き、`cf`（Cloudflare CLI）の `cloudflare.config.ts` で設定する。カスタムドメインは `welfare.withub.jp`。`workers.dev` とプレビューの URL は使わない
 - アプリは `BASE_PATH=/` でビルドする（GitHub Pages 用の `/kaigo-test/` ではなく、ドメインの直下に置く）
 - 25 MiB 以上のファイルは、ビルドのあとに 20 MiB ごとに分けて置き（`.part-000` のように番号を付ける）、元のファイルは置かない。分けた一覧を `/_split-index.json` に書く
 - Worker が先に動くのは `/models/*` だけ。一覧にあるパスへの GET には、分けたものを順につないで、元の大きさの `Content-Length` を付けて返す。つないだものは元のファイルとバイト単位で同じで、アプリは今までどおり署名付きの一覧の SHA-256 で確かめる（P7-03）。1つでも取れなければ途中で切れ、アプリはハッシュが合わないので取り直しを求める
@@ -34,7 +34,7 @@ Workers の静的アセットは1ファイル 25 MiB までで、音声認識の
 ### デプロイ
 
 - `pnpm deploy:cf` で、アプリのビルド（`BASE_PATH=/`）→ 分けて置く（`tools/cloudflare/.stage`）→ `cf build` → `cf deploy --prebuilt` を行う。先に `pnpm content:build`（`REQUIRE_EMBEDDINGS=1`）と `pnpm models:fetch` が要る。サインインは `cf auth login`
-- `main` への push ごとに、Cloudflare の Workers Builds が自動でビルドしてデプロイする（P24-03）。Worker `yorisoi-note` を GitHub の `WitHub-Project/kaigo-test` の `main` につないだ（Cloudflare の GitHub アプリは、同じアカウントの Worker `wit-hub` のために入っていたものを使う。ビルドのトークンも同じ）
+- `main` への push ごとに、Cloudflare の Workers Builds が自動でビルドしてデプロイする（P24-03）。Worker `yorisoi-note` を GitHub の `WitHub-Project/kaigo-test` の `main` につないだ（2026-12-16 に Worker を `wit-welfare`、リポジトリを `WitHub-Project/Wit-Welfare` に名前を変えた：P28-01。Cloudflare の GitHub アプリは、同じアカウントの Worker `wit-hub` のために入っていたものを使う。ビルドのトークンも同じ）
   - ビルドのコマンド：`pnpm lint && pnpm typecheck && pnpm test && pnpm models:fetch && REQUIRE_EMBEDDINGS=1 pnpm content:build && pnpm --filter @yorisoi/cloudflare cf:build`（検査に通らなければデプロイしない）
   - デプロイのコマンド：`pnpm --filter @yorisoi/cloudflare exec cf deploy --prebuilt`（認証は Workers Builds が渡す `CLOUDFLARE_API_TOKEN`）
   - プレビュー（ブランチごとの URL）は使わない。GitHub のシークレットは要らない
