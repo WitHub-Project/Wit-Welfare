@@ -2,7 +2,7 @@
 
 - 状態：採用（2026-12-15 にデプロイ。Worker の版 9b3089c5）
 - 日付：2026-12-15
-- 関連：依頼「Cloudflare Workers と繋いで、デプロイしてください。ドメインは、カスタムドメインの、サブドメインにしてください。welfare.withub.jp」、PLAN P24-01〜P24-02。ADR-0006（GitHub Pages）を一部改める
+- 関連：依頼「Cloudflare Workers と繋いで、デプロイしてください。ドメインは、カスタムドメインの、サブドメインにしてください。welfare.withub.jp」、PLAN P24-01〜P24-03（P24-03 は依頼「main に push するたびに、Cloudflare が自動でビルドしてデプロイするようにして」）。ADR-0006（GitHub Pages）を一部改める
 
 ## 背景
 
@@ -34,7 +34,12 @@ Workers の静的アセットは1ファイル 25 MiB までで、音声認識の
 ### デプロイ
 
 - `pnpm deploy:cf` で、アプリのビルド（`BASE_PATH=/`）→ 分けて置く（`tools/cloudflare/.stage`）→ `cf build` → `cf deploy --prebuilt` を行う。先に `pnpm content:build`（`REQUIRE_EMBEDDINGS=1`）と `pnpm models:fetch` が要る。サインインは `cf auth login`
-- 今は手元から出す。GitHub Actions から出すには、Cloudflare の API トークンをリポジトリのシークレットに置く必要がある（後で決める）
+- `main` への push ごとに、Cloudflare の Workers Builds が自動でビルドしてデプロイする（P24-03）。Worker `yorisoi-note` を GitHub の `WitHub-Project/kaigo-test` の `main` につないだ（Cloudflare の GitHub アプリは、同じアカウントの Worker `wit-hub` のために入っていたものを使う。ビルドのトークンも同じ）
+  - ビルドのコマンド：`pnpm lint && pnpm typecheck && pnpm test && pnpm models:fetch && REQUIRE_EMBEDDINGS=1 pnpm content:build && pnpm --filter @yorisoi/cloudflare cf:build`（検査に通らなければデプロイしない）
+  - デプロイのコマンド：`pnpm --filter @yorisoi/cloudflare exec cf deploy --prebuilt`（認証は Workers Builds が渡す `CLOUDFLARE_API_TOKEN`）
+  - プレビュー（ブランチごとの URL）は使わない。GitHub のシークレットは要らない
+  - E2E は GitHub Actions（Pages のワークフロー）だけで走る。Workers Builds では走らない
+- 手元からも `pnpm deploy:cf` で出せる
 
 ## 影響
 

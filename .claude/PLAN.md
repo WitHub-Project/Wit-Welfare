@@ -530,6 +530,7 @@ score(t) = w_sim·f_sim + w_emo·f_emo + w_flow·f_flow + w_fit·f_fit
 
 - [x] **P24-01 welfare.withub.jp の Worker** — `tools/cloudflare` に Worker と `cloudflare.config.ts`（`cf`）を置き、カスタムドメイン `welfare.withub.jp` に出す。アプリは `BASE_PATH=/` でビルドし、25 MiB 以上のモデルは 20 MiB ごとに分けて置いて、`/models/*` だけ Worker が元の URL でつないで返す（同じオリジン・バイト単位で同じ）。静的アセットには `_headers` で COOP/COEP などと `frame-ancestors 'none'` を付ける。`pnpm deploy:cf` で出す。Cloudflare が HTML に差し込む Web Analytics のスクリプトは、HTML に `no-transform` を付けて止める（ADR-0017）。依存：なし（完了: 2026-12-15。公開して、大きなモデルのハッシュ・Service Worker・クロスオリジン分離・外部への通信がないことを確かめた）
 - [x] **P24-02 サイトの URL を welfare.withub.jp にする** — `SITE_URL`（プライバシーポリシー・お問い合わせのメールの末尾）、README、導入・実証・通信の確かめ方の手引きを直す。GitHub Pages を残すかは後で決める（ADR-0017）。依存：P24-01（完了: 2026-12-15）
+- [ ] **P24-03 push ごとに Cloudflare でビルドしてデプロイ** — 依頼「main に push するたびに、Cloudflare が自動でビルドしてデプロイするようにして」。Worker `yorisoi-note` に Workers Builds をつなぐ（`main`。ビルドで lint・型・単体テスト・モデルの取得・コンテンツのビルドを行い、通ったものだけ `cf deploy --prebuilt` で出す。プレビューは使わない）（ADR-0017）。依存：P24-01
 
 ---
 
