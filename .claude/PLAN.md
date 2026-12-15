@@ -530,7 +530,8 @@ score(t) = w_sim·f_sim + w_emo·f_emo + w_flow·f_flow + w_fit·f_fit
 
 - [x] **P24-01 welfare.withub.jp の Worker** — `tools/cloudflare` に Worker と `cloudflare.config.ts`（`cf`）を置き、カスタムドメイン `welfare.withub.jp` に出す。アプリは `BASE_PATH=/` でビルドし、25 MiB 以上のモデルは 20 MiB ごとに分けて置いて、`/models/*` だけ Worker が元の URL でつないで返す（同じオリジン・バイト単位で同じ）。静的アセットには `_headers` で COOP/COEP などと `frame-ancestors 'none'` を付ける。`pnpm deploy:cf` で出す。Cloudflare が HTML に差し込む Web Analytics のスクリプトは、HTML に `no-transform` を付けて止める（ADR-0017）。依存：なし（完了: 2026-12-15。公開して、大きなモデルのハッシュ・Service Worker・クロスオリジン分離・外部への通信がないことを確かめた）
 - [x] **P24-02 サイトの URL を welfare.withub.jp にする** — `SITE_URL`（プライバシーポリシー・お問い合わせのメールの末尾）、README、導入・実証・通信の確かめ方の手引きを直す。GitHub Pages を残すかは後で決める（ADR-0017）。依存：P24-01（完了: 2026-12-15）
-- [ ] **P24-03 push ごとに Cloudflare でビルドしてデプロイ** — 依頼「main に push するたびに、Cloudflare が自動でビルドしてデプロイするようにして」。Worker `yorisoi-note` に Workers Builds をつなぐ（`main`。ビルドで lint・型・単体テスト・モデルの取得・コンテンツのビルドを行い、通ったものだけ `cf deploy --prebuilt` で出す。プレビューは使わない）（ADR-0017）。依存：P24-01
+- [x] **P24-03 push ごとに Cloudflare でビルドしてデプロイ** — 依頼「main に push するたびに、Cloudflare が自動でビルドしてデプロイするようにして」。Worker `yorisoi-note` に Workers Builds をつなぐ（`main`。ビルドで lint・型・単体テスト・モデルの取得・コンテンツのビルドを行い、通ったものだけ `cf deploy --prebuilt` で出す。プレビューは使わない）（ADR-0017）。依存：P24-01（完了: 2026-12-15。手動のビルドと faa8a91 の push で走ったビルドが、どちらもデプロイまで通った）
+- [ ] **P24-04 GitHub Pages をやめる** — 依頼「GitHub Pages はもう使いません。」。Pages のワークフロー（deploy.yml）を、検査と E2E だけの `e2e.yml` にする（Pages に出さない。ビルドは `BASE_PATH=/`）。Vite の `base` と E2E の URL の既定を `/` にする。プライバシーポリシーの「配信サービスの記録」を Cloudflare に直し、README・手引き・セキュリティレビュー・ADR-0006（廃止）を直す（ADR-0017）。依存：P24-03
 
 ### P25 デモ版の表示を外す（2026-12-15、依頼「デモ版ではないので、一番上の文言とデモ版の理解を求めるチェック項目は削除してください。」）
 
@@ -634,8 +635,8 @@ flowchart LR
 
 ### 10.1 公開と運用
 
-- 公開URL：`https://withub-project.github.io/kaigo-test/`（Viteの `base` は `/kaigo-test/`）
-- リポジトリ `WitHub-Project/kaigo-test` は公開。`main` に直接コミットして push し、push のたびに GitHub Actions でビルドして Pages に出す
+- 公開URL：`https://withub-project.github.io/kaigo-test/`（Viteの `base` は `/kaigo-test/`）。**2026-12-15 に `https://welfare.withub.jp/`（Cloudflare Workers、`base` は `/`）に移し、GitHub Pages はやめた（ADR-0017・P24）。この章の Pages の制約（10.4）は、ヘッダーを付けられる今は当てはまらないものがある**
+- リポジトリ `WitHub-Project/kaigo-test` は公開。`main` に直接コミットして push し、push のたびに GitHub Actions でビルドして Pages に出す（P24 から：Cloudflare の Workers Builds がビルドして出し、Actions は検査と E2E だけ）
 - 入力資料：一覧xlsxは `content/source/initial-list.xlsx` に入れる。仕様書の本文はリポジトリに入れない（要点はこの計画に書いてある）
 - 一覧の文面は監修前の原案なので、アプリの全画面に「デモ版・未監修の原案」と表示し、実際のケアの判断には使わないよう明記する
 

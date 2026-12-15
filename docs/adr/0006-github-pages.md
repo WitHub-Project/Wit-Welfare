@@ -1,6 +1,6 @@
 # ADR-0006 GitHub Pages での公開
 
-- 状態：採用
+- 状態：廃止（2026-12-15。公開は Cloudflare Workers に移し、GitHub Pages はやめた：ADR-0017）
 - 日付：2026-12-05
 
 ## 決定

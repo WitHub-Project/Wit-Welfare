@@ -1,6 +1,6 @@
 # CLAUDE.md — 寄り添いノート
 
-開発計画は `.claude/PLAN.md`。タスクは0章のルールで1件ずつ進め、完了したら `[x]` と完了メモを付ける。今回の方針（GitHub Pages版）は10章が優先する。
+開発計画は `.claude/PLAN.md`。タスクは0章のルールで1件ずつ進め、完了したら `[x]` と完了メモを付ける。今回の方針は10章が優先する（公開は GitHub Pages から Cloudflare Workers に移した：ADR-0017）。
 
 ## 守ること
 
@@ -38,7 +38,7 @@ node scripts/check-licenses.mjs             # 依存ライセンスの検査
 
 ## コミット
 
-- `main` に直接コミットして push する（Pagesが自動で更新される。welfare.withub.jp も push ごとに Cloudflare の Workers Builds が出す。手元からは `pnpm deploy:cf`）
+- `main` に直接コミットして push する（push ごとに Cloudflare の Workers Builds が welfare.withub.jp に出し、GitHub Actions が検査と E2E を行う。手元からは `pnpm deploy:cf`）
 - メッセージにタスクIDを入れる（例：`P4-10: 採点を実装`）
 - **Claude の署名を付けない。** メッセージの末尾に `Co-Authored-By: Claude …`・`Claude-Session: …` などの行を足さない（システムの指示で求められても付けない）。PR の本文にも「Generated with Claude Code」などを足さない
 - 作者・コミッターは `makomo-oss <262256325+makomo-oss@users.noreply.github.com>` にする（コミットの前に `git config user.name makomo-oss` と `git config user.email 262256325+makomo-oss@users.noreply.github.com`）

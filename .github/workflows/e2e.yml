@@ -1,4 +1,7 @@
-name: Deploy to GitHub Pages
+name: Check and E2E
+
+# 公開（welfare.withub.jp）は Cloudflare の Workers Builds が push ごとに行う（ADR-0017）。
+# GitHub Pages はやめた（P24-04）。ここでは検査と E2E だけを行い、何も公開しない
 
 on:
   push:
@@ -7,18 +10,16 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: e2e-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   check:
     uses: ./.github/workflows/ci.yml
 
-  build:
+  e2e:
     needs: check
     runs-on: ubuntu-latest
     steps:
@@ -40,20 +41,12 @@ jobs:
         run: pnpm content:build
         env:
           REQUIRE_EMBEDDINGS: "1"
-      - name: アプリのビルド
+      - name: アプリのビルド（welfare.withub.jp と同じくドメインの直下に置く形）
         run: pnpm build
         env:
-          BASE_PATH: /kaigo-test/
-          # アクセス解析（P19-02・ADR-0013）。リポジトリの Settings → Secrets and variables → Actions → Variables で設定する。
-          # ANALYTICS_ID が空なら解析はしない（設定の項目も出さない。初回の同意の確認はない：ADR-0014）。API シークレットはここに置かない
-          VITE_ANALYTICS_ID: ${{ vars.ANALYTICS_ID }}
-          VITE_ANALYTICS_MODE: ${{ vars.ANALYTICS_MODE }}
-          VITE_ANALYTICS_ENDPOINT: ${{ vars.ANALYTICS_ENDPOINT }}
-          VITE_ANALYTICS_SITE_URL: https://withub-project.github.io/kaigo-test/
+          BASE_PATH: /
       - name: 依存の脆弱性（high 以上で止める）
         run: pnpm audit --prod --audit-level high
-      - name: 検査（lint・型・単体テスト）
-        run: pnpm lint && pnpm typecheck && pnpm test
       - name: E2E のブラウザ
         run: pnpm --filter @yorisoi/web exec playwright install --with-deps chromium firefox webkit
       - name: E2E（chromium・mobile・firefox・webkit）
@@ -64,17 +57,3 @@ jobs:
           name: e2e-results
           path: apps/web/test-results
           retention-days: 7
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: apps/web/dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4

@@ -2,8 +2,8 @@
 
 ## 環境
 
-- 実証版の URL：`https://welfare.withub.jp/`（Cloudflare Workers。`main` への push ごとに、Cloudflare で検査を通ったものが出る：ADR-0017）。旧 URL の `https://withub-project.github.io/kaigo-test/` は、`main` への push ごとに CI の検査・E2E を通ったものが出る
-- GitHub Pages は1つのサイトしか持てないため、staging と本番を分けていない。本番化のときは別の配信先を用意する（Q-014）
+- 実証版の URL：`https://welfare.withub.jp/`（Cloudflare Workers。`main` への push ごとに、Cloudflare で検査を通ったものが出る：ADR-0017）。GitHub Pages（旧 URL `https://withub-project.github.io/kaigo-test/`）はやめた
+- staging と本番を分けていない（Worker は `yorisoi-note` の1つだけ）。本番化のときは配信先を分けることを考える（Q-014）
 - 使っている版は「設定 → このアプリについて」の「コンテンツの版」で確かめる。実証の記録には、この版を書き添える
 
 ## 施設での準備

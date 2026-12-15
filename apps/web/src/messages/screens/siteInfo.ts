@@ -205,7 +205,7 @@ export const siteInfoText = {
           heading: '配信サービスの記録',
           sub: true,
           paras: [
-            '本アプリは GitHub Pages（GitHub, Inc.）で配信しています。ページを開いたとき、GitHub が IPアドレスなどのアクセスの記録を残すことがあります。この記録の扱いは GitHub のプライバシーに関する方針によります。',
+            '本アプリは Cloudflare Workers（Cloudflare, Inc.）で配信しています。ページを開いたとき、Cloudflare が IPアドレスなどのアクセスの記録を残すことがあります。この記録の扱いは Cloudflare のプライバシーに関する方針によります。',
           ],
         },
         {

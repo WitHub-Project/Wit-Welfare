@@ -8,7 +8,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:4173/kaigo-test/',
+    baseURL: 'http://localhost:4173/',
     locale: 'ja-JP',
     timezoneId: 'Asia/Tokyo',
     serviceWorkers: 'block',
@@ -21,7 +21,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'pnpm exec vite preview --port 4173 --strictPort',
-    url: 'http://localhost:4173/kaigo-test/',
+    url: 'http://localhost:4173/',
     reuseExistingServer: true,
     timeout: 60_000,
   },

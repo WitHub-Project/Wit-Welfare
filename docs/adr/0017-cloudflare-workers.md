@@ -2,7 +2,7 @@
 
 - 状態：採用（2026-12-15 にデプロイ。Worker の版 9b3089c5）
 - 日付：2026-12-15
-- 関連：依頼「Cloudflare Workers と繋いで、デプロイしてください。ドメインは、カスタムドメインの、サブドメインにしてください。welfare.withub.jp」、PLAN P24-01〜P24-03（P24-03 は依頼「main に push するたびに、Cloudflare が自動でビルドしてデプロイするようにして」）。ADR-0006（GitHub Pages）を一部改める
+- 関連：依頼「Cloudflare Workers と繋いで、デプロイしてください。ドメインは、カスタムドメインの、サブドメインにしてください。welfare.withub.jp」、PLAN P24-01〜P24-04（P24-03 は依頼「main に push するたびに、Cloudflare が自動でビルドしてデプロイするようにして」、P24-04 は「GitHub Pages はもう使いません。」）。ADR-0006（GitHub Pages）に代わる
 
 ## 背景
 
@@ -19,7 +19,7 @@ Workers の静的アセットは1ファイル 25 MiB までで、音声認識の
 - 25 MiB 以上のファイルは、ビルドのあとに 20 MiB ごとに分けて置き（`.part-000` のように番号を付ける）、元のファイルは置かない。分けた一覧を `/_split-index.json` に書く
 - Worker が先に動くのは `/models/*` だけ。一覧にあるパスへの GET には、分けたものを順につないで、元の大きさの `Content-Length` を付けて返す。つないだものは元のファイルとバイト単位で同じで、アプリは今までどおり署名付きの一覧の SHA-256 で確かめる（P7-03）。1つでも取れなければ途中で切れ、アプリはハッシュが合わないので取り直しを求める
 - そのほかは静的アセットをそのまま返す
-- アプリのコード（モデルの取り方・Service Worker）は変えない。GitHub Pages の版もそのまま動く
+- アプリのコード（モデルの取り方・Service Worker）は変えない
 
 ### ヘッダー
 
@@ -38,11 +38,11 @@ Workers の静的アセットは1ファイル 25 MiB までで、音声認識の
   - ビルドのコマンド：`pnpm lint && pnpm typecheck && pnpm test && pnpm models:fetch && REQUIRE_EMBEDDINGS=1 pnpm content:build && pnpm --filter @yorisoi/cloudflare cf:build`（検査に通らなければデプロイしない）
   - デプロイのコマンド：`pnpm --filter @yorisoi/cloudflare exec cf deploy --prebuilt`（認証は Workers Builds が渡す `CLOUDFLARE_API_TOKEN`）
   - プレビュー（ブランチごとの URL）は使わない。GitHub のシークレットは要らない
-  - E2E は GitHub Actions（Pages のワークフロー）だけで走る。Workers Builds では走らない
+  - E2E は GitHub Actions（`.github/workflows/e2e.yml`）だけで走る。Workers Builds では走らない。E2E が落ちても Workers Builds のデプロイは止まらないので、push のあとに Actions の結果も見る
 - 手元からも `pnpm deploy:cf` で出せる
 
 ## 影響
 
-- アクセス解析の測定 ID などは GitHub の Actions の変数にあり、手元のビルドには入らない。手元から出した版は解析をしない（「外部送信について」は「送信していません」と出る：ADR-0014）
-- GitHub Pages の版は `main` への push で今までどおり更新される。正式な URL の表示は `welfare.withub.jp` になる
+- アクセス解析の測定 ID などは、GitHub の Actions の変数にも置かれていなかった（2026-12-15 に確かめた）ので、どの版も解析をしていない（「外部送信について」は「送信していません」と出る：ADR-0014）。使うときは、Workers Builds のビルドの環境変数に `VITE_ANALYTICS_ID`・`VITE_ANALYTICS_MODE`・`VITE_ANALYTICS_ENDPOINT` を置く
+- GitHub Pages はやめた（P24-04）。Actions のワークフローは Pages に出さず、ドメインの直下に置く形（`BASE_PATH=/`）でビルドして検査と E2E だけを行う。Vite の `base` の既定も `/` にした
 - Workers の無料プランは1つの版で 20,000 ファイルまで。今は約 40

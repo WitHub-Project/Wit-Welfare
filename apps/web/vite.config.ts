@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { endpointOrigin, parseConfig } from './src/lib/analytics/hit.ts';
 
-const base = process.env.BASE_PATH ?? '/kaigo-test/';
+const base = process.env.BASE_PATH ?? '/';
 
 /** コンテンツの署名を確かめる公開鍵（pnpm content:build が作る。P2-14・ADR-0006） */
 const keyPath = resolve(import.meta.dirname, '../../content/build/content-public-key.json');
