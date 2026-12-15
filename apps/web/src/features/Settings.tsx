@@ -212,7 +212,7 @@ export function Settings() {
       <Card className="space-y-1 text-sm">
         <h2 className="text-lg font-bold">{M.t42 /* このアプリについて */}</h2>
         <p>
-          {M.t43 /* コンテンツの版 */}{c.contentVersion}（{c.channel === 'demo' ? M.t44 /* デモ・監修前の原案を含む */ : M.t45 /* 監修済み */}）
+          {M.t43 /* コンテンツの版 */}{c.contentVersion}
           {content.verified ? M.t46 /* ・署名を確認済み */ : ''}
         </p>
         <p>
