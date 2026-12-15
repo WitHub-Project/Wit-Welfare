@@ -32,7 +32,6 @@ test('ロック画面：利用者を選ぶと一覧を畳み、PINを忘れた�
   await page.getByLabel('お名前（表示用）').fill('新しい管理者');
   await page.getByLabel('PIN（6桁以上の数字）').fill('975310');
   await page.getByLabel('PIN（もう一度）').fill('975310');
-  await page.getByLabel('デモ版であることを理解しました').check();
   const submit = page.getByRole('button', { name: '記録を消して登録する' });
   await expect(submit).toBeDisabled();
   await page.getByLabel('この端末の記録がすべて消えることを理解しました').check();

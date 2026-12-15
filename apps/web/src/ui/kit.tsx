@@ -3,7 +3,7 @@
  */
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { demoBanner, t } from '../messages/ja';
+import { t } from '../messages/ja';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'soft';
 const VARIANT: Record<Variant, string> = {
@@ -49,14 +49,6 @@ export function Banner({ tone = 'info', children, className = '' }: { tone?: 'in
   return (
     <div role={tone === 'alert' ? 'alert' : 'status'} className={`rounded-xl px-4 py-3 text-sm ${c} ${className}`}>
       {children}
-    </div>
-  );
-}
-
-export function DemoBanner() {
-  return (
-    <div className="no-print bg-amber-50 px-4 py-1.5 text-center text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200" role="note">
-      {demoBanner}
     </div>
   );
 }

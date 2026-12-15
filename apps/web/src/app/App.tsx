@@ -22,7 +22,7 @@ import { Support } from '../features/support/Support';
 import { can } from '../lib/permissions';
 import { applyUpdateNow, useSwState } from '../lib/sw-register';
 import { APP_NAME, t } from '../messages/ja';
-import { Banner, Button, DemoBanner } from '../ui/kit';
+import { Banner, Button } from '../ui/kit';
 import { AppTitle, BrandLogo } from '../ui/AppTitle';
 import { store } from './services';
 import { useApp } from './state';
@@ -196,7 +196,6 @@ function Shell() {
   }, [user, settings.retentionDays]);
   return (
     <HashRouter>
-      <DemoBanner />
       <UpdateBanner />
       <TopBar />
       <Routes>
@@ -272,19 +271,9 @@ export function App() {
         </main>
       );
     case 'setup':
-      return (
-        <>
-          <DemoBanner />
-          <Setup />
-        </>
-      );
+      return <Setup />;
     case 'locked':
-      return (
-        <>
-          <DemoBanner />
-          <Lock />
-        </>
-      );
+      return <Lock />;
     case 'ready':
       return <Shell />;
   }

@@ -23,7 +23,6 @@ export async function setupWithPatient(page: Page, opts: { keepAnalyticsDefault?
   await page.getByLabel('お名前（表示用）').fill(TEST_ADMIN.name);
   await page.getByLabel('PIN（6桁以上の数字）').fill(TEST_ADMIN.pin);
   await page.getByLabel('PIN（もう一度）').fill(TEST_ADMIN.pin);
-  await page.getByLabel('デモ版であることを理解しました').check();
   await page.getByRole('button', { name: '始める' }).click();
   await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeVisible({ timeout: 60_000 });
 

@@ -11,9 +11,6 @@ export const APP_SUBTITLE = 'バリデーション・メソッド';
 /** ヘッダーの画像の代替テキスト（P11-09） */
 export const BRAND_NAME = 'Wit Welfare';
 
-export const demoBanner =
-  'デモ版です。声かけの文とアドバイスは、専門家の監修を受ける前の原案です。実際のケアでは、施設の方針と専門職の判断を優先してください。';
-
 export const reasonText: Record<ReasonCode, string> = {
   angerEmpathyFirst: '怒りが強いため共感を優先',
   agitationNoQuestion: '気持ちが高ぶっているため問いかけを控える',
@@ -89,7 +86,6 @@ export const t = {
     pinAgain: 'PIN（もう一度）',
     pinMismatch: 'PINが一致しません',
     pinNote: 'PINを忘れると、ほかの管理者がいない限り記録を開けません。紙に控えて安全な場所に保管してください。',
-    agree: 'デモ版であることを理解しました',
     start: '始める',
   },
   lock: {

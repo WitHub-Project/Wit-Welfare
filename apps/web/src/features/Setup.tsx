@@ -15,7 +15,6 @@ export function Setup() {
   const [name, setName] = useState('');
   const [pin, setPin] = useState('');
   const [pin2, setPin2] = useState('');
-  const [agree, setAgree] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const caps = detectCapabilities();
@@ -78,10 +77,9 @@ export function Setup() {
             <Field label={t.setup.pin} type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/gu, ''))} autoComplete="new-password" required />
             <Field label={t.setup.pinAgain} type="password" inputMode="numeric" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/gu, ''))} autoComplete="new-password" required />
             <Banner tone="warn">{t.setup.pinNote}</Banner>
-            <Toggle label={t.setup.agree} checked={agree} onChange={setAgree} />
             {reregister && <Toggle label={M.t05 /* この端末の記録がすべて消えることを理解しました */} checked={eraseOk} onChange={setEraseOk} />}
             {error && <Banner tone="alert">{error}</Banner>}
-            <Button type="submit" variant="primary" size="lg" className="w-full" disabled={busy || !agree || (reregister && !eraseOk) || !name || pin.length < 6}>
+            <Button type="submit" variant="primary" size="lg" className="w-full" disabled={busy || (reregister && !eraseOk) || !name || pin.length < 6}>
               {busy ? t.common.loading : reregister ? M.t07 /* 記録を消して登録する */ : t.setup.start}
             </Button>
           </form>
