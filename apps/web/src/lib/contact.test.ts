@@ -65,7 +65,7 @@ describe('メールアプリに渡す文面（P23-01）', () => {
       '一行目',
       '二行目',
       '',
-      '―― 寄り添いノート（https://withub-project.github.io/kaigo-test/）のお問い合わせフォームから作成',
+      '―― 寄り添いノート（https://welfare.withub.jp/）のお問い合わせフォームから作成',
     ]);
   });
 

@@ -12,6 +12,8 @@ export default tseslint.config(
       'content/build/**',
       'apps/web/public/**',
       'apps/web/dev-dist/**',
+      'tools/cloudflare/.stage/**',
+      '**/.cloudflare/**',
       '**/*.d.ts',
     ],
   },

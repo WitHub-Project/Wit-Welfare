@@ -39,7 +39,7 @@ export interface InfoPage {
 
 export const SITE_NAME = '寄り添いノート';
 export const OPERATOR = 'Wit Welfare';
-export const SITE_URL = 'https://withub-project.github.io/kaigo-test/';
+export const SITE_URL = 'https://welfare.withub.jp/';
 /** お問い合わせの宛先（Issue #10 で指定。フォームはこの宛先でメールアプリを開く：P23-01・ADR-0016） */
 export const CONTACT_EMAIL = 'withub.pro@gmail.com';
 

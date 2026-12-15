@@ -14,3 +14,7 @@ playwright-report/
 .env
 .env.*
 .claude/settings.local.json
+
+# Cloudflare Workers（P24-01）
+tools/cloudflare/.stage/
+.cloudflare/

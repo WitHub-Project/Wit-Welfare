@@ -19,6 +19,7 @@ pnpm lint && pnpm typecheck && pnpm test   # 完了条件
 pnpm content:build                          # content/source/initial-list.xlsx → content/build
 pnpm models:fetch                           # モデル取得（.cache/models、ハッシュ照合）
 pnpm dev                                    # apps/web の開発サーバー
+pnpm deploy:cf                              # welfare.withub.jp（Cloudflare Workers）に出す。先に cf auth login（ADR-0017）
 pnpm --filter @yorisoi/web e2e              # Playwright
 node scripts/check-licenses.mjs             # 依存ライセンスの検査
 ```
@@ -33,10 +34,11 @@ node scripts/check-licenses.mjs             # 依存ライセンスの検査
 - `packages/shared`：共通の型・時間帯・Clock
 - `tools/content-compiler`：xlsx → JSON・埋め込み・manifest、モデル取得
 - `tools/eval`：評価
+- `tools/cloudflare`：welfare.withub.jp の Worker（25 MiB を超えるモデルを分けて置き、つないで返す）
 
 ## コミット
 
-- `main` に直接コミットして push する（Pagesが自動で更新される）
+- `main` に直接コミットして push する（Pagesが自動で更新される。welfare.withub.jp は `pnpm deploy:cf` で出す）
 - メッセージにタスクIDを入れる（例：`P4-10: 採点を実装`）
 - **Claude の署名を付けない。** メッセージの末尾に `Co-Authored-By: Claude …`・`Claude-Session: …` などの行を足さない（システムの指示で求められても付けない）。PR の本文にも「Generated with Claude Code」などを足さない
 - 作者・コミッターは `makomo-oss <262256325+makomo-oss@users.noreply.github.com>` にする（コミットの前に `git config user.name makomo-oss` と `git config user.email 262256325+makomo-oss@users.noreply.github.com`）

@@ -5,7 +5,8 @@
 
 > **デモ版・未監修の原案です。** 定型文とアドバイスは専門職の監修前の原案です。実際のケアの判断には使わないでください。
 
-- 公開URL：https://withub-project.github.io/kaigo-test/
+- 公開URL：https://welfare.withub.jp/（Cloudflare Workers。デプロイは `pnpm deploy:cf`：ADR-0017）
+- 旧URL（GitHub Pages）：https://withub-project.github.io/kaigo-test/
 - 開発計画：[.claude/PLAN.md](.claude/PLAN.md)
 
 ## 開発

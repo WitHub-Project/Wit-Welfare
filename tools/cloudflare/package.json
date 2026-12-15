@@ -1,0 +1,21 @@
+{
+  "name": "@yorisoi/cloudflare",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cloudflare Workers での公開（welfare.withub.jp）。apps/web のビルドを置き、25 MiB を超えるモデルは分けて置いて Worker がつなげて返す",
+  "type": "module",
+  "scripts": {
+    "build:web": "tsx scripts/build-web.ts",
+    "stage": "tsx scripts/stage.ts",
+    "cf:build": "pnpm run build:web && pnpm run stage && cf build",
+    "cf:deploy": "pnpm run cf:build && cf deploy --prebuilt",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.3",
+    "cf": "^1.1.0",
+    "tsx": "^4.23.15",
+    "vite": "^8.4.1"
+  }
+}

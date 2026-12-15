@@ -2,7 +2,7 @@
 
 ## 環境
 
-- 実証版の URL：`https://withub-project.github.io/kaigo-test/`（`main` への push ごとに CI の検査・E2E を通ったものだけが出る）
+- 実証版の URL：`https://welfare.withub.jp/`（Cloudflare Workers。`pnpm deploy:cf` で出す：ADR-0017）。旧 URL の `https://withub-project.github.io/kaigo-test/` は、`main` への push ごとに CI の検査・E2E を通ったものが出る
 - GitHub Pages は1つのサイトしか持てないため、staging と本番を分けていない。公開中の版はすべて「デモ版・未監修の原案」と画面に出る。本番化のときは別の配信先を用意する（Q-014）
 - 使っている版は「設定 → このアプリについて」の「コンテンツの版」で確かめる。実証の記録には、この版を書き添える
 

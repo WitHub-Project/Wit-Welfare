@@ -526,6 +526,11 @@ score(t) = w_sim·f_sim + w_emo·f_emo + w_flow·f_flow + w_fit·f_fit
 - [x] **P23-01 お問い合わせフォーム** — 添付の contact-form（Express のサーバー版）の画面を React で作り直し、`/contact` に置く。メールアドレスは任意、種別は「製品・サービスについて／不具合の報告／その他」（「アカウント・ご契約について」は削除）。GitHub Pages にはサーバーがないので、入力をアプリから送らず、宛先（withub.pro@gmail.com）・件名・本文を入れた `mailto:` でメールアプリに渡し、開かないときのために宛先・件名・本文をコピーできるようにする。入力は React の状態にだけ持つ（保存・送信しない）。サーバーが要るもの（トークン・Turnstile・レート制限・受付番号・自動返信など）は作らない。プライバシーポリシーの「準備中」だったお問い合わせ先・保存場所・連絡先を直す（ADR-0016。サーバーで受け付ける形と保存期間は Q-022）。依存：なし（完了: 2026-12-15）
 - [x] **P23-02 原案の表示と画面の例をやめる** — サイトの情報のページの先頭の「この文書は、法務の確認を受ける前の原案です…」を消す。外部送信の「送信される情報」から「（例：「患者のプロフィール」。どの患者さんかを示す番号は付けません）」を消す（ADR-0016）。依存：なし（完了: 2026-12-15）
 
+### P24 Cloudflare Workers での公開（2026-12-15、依頼「Cloudflare Workers と繋いで、デプロイしてください。ドメインは、カスタムドメインの、サブドメインにしてください。welfare.withub.jp」）
+
+- [x] **P24-01 welfare.withub.jp の Worker** — `tools/cloudflare` に Worker と `cloudflare.config.ts`（`cf`）を置き、カスタムドメイン `welfare.withub.jp` に出す。アプリは `BASE_PATH=/` でビルドし、25 MiB 以上のモデルは 20 MiB ごとに分けて置いて、`/models/*` だけ Worker が元の URL でつないで返す（同じオリジン・バイト単位で同じ）。静的アセットには `_headers` で COOP/COEP などと `frame-ancestors 'none'` を付ける。`pnpm deploy:cf` で出す。Cloudflare が HTML に差し込む Web Analytics のスクリプトは、HTML に `no-transform` を付けて止める（ADR-0017）。依存：なし（完了: 2026-12-15。公開して、大きなモデルのハッシュ・Service Worker・クロスオリジン分離・外部への通信がないことを確かめた）
+- [x] **P24-02 サイトの URL を welfare.withub.jp にする** — `SITE_URL`（プライバシーポリシー・お問い合わせのメールの末尾）、README、導入・実証・通信の確かめ方の手引きを直す。GitHub Pages を残すかは後で決める（ADR-0017）。依存：P24-01（完了: 2026-12-15）
+
 ---
 
 ## 6. 依存関係の全体像
