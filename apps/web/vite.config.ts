@@ -96,9 +96,9 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: false,
       manifest: {
-        name: '寄り添いノート',
+        name: '寄り添いノート（デモ版）',
         short_name: '寄り添いノート',
-        description: 'バリデーション・メソッドにもとづく認知症ケアの声かけを、端末の中のAIで支える道具',
+        description: 'バリデーション・メソッドにもとづく認知症ケアの声かけを、端末の中のAIで支える道具（デモ版・未監修）',
         lang: 'ja',
         start_url: base,
         scope: base,

@@ -320,6 +320,7 @@ export function AdviceBody({
         </section>
       )}
       <FacilityNote caseId={a.id} />
+      {a.draftFields.length > 0 && <p className="text-xs text-amber-800 dark:text-amber-300">{M.t17 /* ※ 一部は原案から補った内容です（監修前）。 */}</p>}
     </div>
   );
 }

@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router';
 import { Backup } from '../features/Backup';
 import { CaseDetail, Cases } from '../features/Cases';
 import { Consult } from '../features/consult/Consult';
@@ -136,43 +136,6 @@ function BottomNav() {
   );
 }
 
-/** この高さ（px）より下へスクロールしたら、戻るボタンを出す（P26-01） */
-const SCROLL_BACK_THRESHOLD = 200;
-
-/**
- * 下へスクロールしたときに左下に出す「前の画面に戻る」ボタン（P26-01）。
- * ホーム画面に追加したアプリ（standalone）ではブラウザの戻るボタンがないため、アプリの中に置く。
- * ホームと、下に操作の段がある聞き取りの画面では出さない。アプリの中の履歴がなければホームへ戻る
- */
-function ScrollBackButton() {
-  const loc = useLocation();
-  const nav = useNavigate();
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const update = () => setShown(window.scrollY > SCROLL_BACK_THRESHOLD);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, [loc.pathname]);
-  if (!shown || loc.pathname === '/' || loc.pathname === '/support' || loc.pathname === '/quick') return null;
-  const back = () => {
-    // react-router は history.state.idx にアプリの中での位置を入れる。0 ならアプリの外から来たのでホームへ
-    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
-    if (idx > 0) void nav(-1);
-    else void nav('/');
-  };
-  return (
-    <button
-      type="button"
-      onClick={back}
-      aria-label={M.t13 /* 前の画面に戻る */}
-      className="no-print fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 z-20 grid size-14 place-items-center rounded-full bg-paper/95 text-2xl text-ink shadow-lg ring-1 ring-black/10 backdrop-blur dark:bg-[#1f2a27]/95 dark:text-[#e8ece9] dark:ring-white/15"
-    >
-      <span aria-hidden>‹</span>
-    </button>
-  );
-}
-
 /**
  * 上部のタイトル（アプリ名・ロゴ・利用者）。ロック・初回の登録の画面を除く、すべての画面で上に固定する（P17-03）。
  * 高さを CSS 変数 --top-bar-h に入れ、各画面の見出し（PageHeader・聞き取りの上部・緊急の知らせ）をその下に止める
@@ -269,7 +232,6 @@ function Shell() {
         <Route path="/bench" element={<Bench />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <ScrollBackButton />
       <BottomNav />
       <AnalyticsTracker />
     </HashRouter>

@@ -107,7 +107,7 @@ export function Print() {
             <p className="whitespace-pre-wrap text-sm">{p.note}</p>
           </section>
         )}
-        <footer className="border-t border-black pt-2 text-xs">{M.t26 /* 寄り添いノートで作成。個人情報を含むた… */}</footer>
+        <footer className="border-t border-black pt-2 text-xs">{M.t26 /* 寄り添いノート（デモ版）で作成。個人情報を含むた… */}</footer>
       </article>
     </Page>
   );
