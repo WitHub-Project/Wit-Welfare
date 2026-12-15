@@ -55,6 +55,9 @@ test('お問い合わせフォーム：メールアドレスは任意、種別�
   await email.fill('name.example.com');
   await form.getByRole('button', { name: 'メールの文面を作る' }).click();
   await expect(summary.getByRole('link').first()).toHaveText('メールアドレスに @ が含まれていません');
+  // 一覧へのフォーカスの移動（1フレーム後）を待ってから次の入力をする。待たずに入れると、Playwright が欄を選んでから Delete を押すまでの間に
+  // フォーカスが一覧へ移り、欄が空にならないことがある（CI の chromium・mobile で 2026-12-16 に起きた）
+  await expect(summary).toBeFocused();
 
   const text = '設定の画面で文字が小さく、読みにくいです。';
   await email.fill('');
