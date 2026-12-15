@@ -542,7 +542,7 @@ score(t) = w_sim·f_sim + w_emo·f_emo + w_flow·f_flow + w_fit·f_fit
 
 - [x] **P27-01 Search Console への登録** — withub.pro@gmail.com の Search Console に URL プレフィックスのプロパティ `https://welfare.withub.jp/` を足す。所有権は withub.jp の DNS にある既存の確認の記録で自動で確かめられた（確認用のファイル・タグはサイトに置かない）（ADR-0018）。依存：P24-01（完了: 2026-12-15）
 - [x] **P27-02 robots.txt・sitemap.xml・canonical・OGP** — `apps/web/public` に robots.txt（すべて許可、`/models/` だけ除く、サイトマップの場所）と sitemap.xml（トップの1件）を置く。index.html に `https://welfare.withub.jp/` の canonical（GitHub Pages の写しも正式な URL を指す）と OGP・Twitter カードを足す。外部へ送る通信・スクリプトは足さない（ADR-0018）。依存：P27-01
-- [ ] **P27-03 サイトマップの送信と URL 検査** — 公開後に Search Console へ sitemap.xml を送り、トップの URL 検査（公開 URL のテスト）で Google から見える画面を確かめる。依存：P27-02
+- [x] **P27-03 サイトマップの送信と URL 検査** — 公開後に Search Console へ sitemap.xml を送り、トップの URL 検査（公開 URL のテスト）で Google から見える画面を確かめる。依存：P27-02（完了: 2026-12-16。サイトマップは「成功しました」（1ページ）。公開 URL のテストは2回とも「ソフト 404」：Google の描画では content.json が「その他のエラー」で取れず「起動できませんでした」の画面になる。取れても初めての人には管理者の登録の画面が出て、検索に載せる中身がない（ADR-0018 の「影響」））
 
 ---
 
