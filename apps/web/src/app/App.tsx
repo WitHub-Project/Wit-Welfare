@@ -9,6 +9,7 @@ import { Help } from '../features/Help';
 import { History, SessionDetail } from '../features/History';
 import { Home } from '../features/Home';
 import { Navi, NaviArticle } from '../features/Navi';
+import { ContactForm } from '../features/Contact';
 import { SiteInfo } from '../features/SiteInfo';
 import { usePageViewTracking } from '../features/Analytics';
 import { Lock } from '../features/Lock';
@@ -216,11 +217,18 @@ function Shell() {
         <Route path="/help" element={<Help />} />
         <Route path="/navi" element={<Navi />} />
         <Route path="/navi/:id" element={<NaviArticle />} />
-        {/* このサイトについて・プライバシーポリシー・サイト利用規約・お問い合わせ（P18-03）・外部送信について（P20-02） */}
+        {/* このサイトについて・プライバシーポリシー・サイト利用規約・お問い合わせ（P18-03。フォーム：P23-01）・外部送信について（P20-02） */}
         <Route path="/about" element={<SiteInfo path="/about" />} />
         <Route path="/privacy" element={<SiteInfo path="/privacy" />} />
         <Route path="/terms" element={<SiteInfo path="/terms" />} />
-        <Route path="/contact" element={<SiteInfo path="/contact" />} />
+        <Route
+          path="/contact"
+          element={
+            <SiteInfo path="/contact">
+              <ContactForm />
+            </SiteInfo>
+          }
+        />
         <Route path="/external" element={<SiteInfo path="/external" />} />
         <Route path="/bench" element={<Bench />} />
         <Route path="*" element={<Navigate to="/" replace />} />

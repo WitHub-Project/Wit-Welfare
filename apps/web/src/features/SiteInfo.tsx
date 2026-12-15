@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { analyticsConfig } from '../lib/analytics/client';
 import { Banner, Card, Page } from '../ui/kit';
@@ -102,12 +103,15 @@ function SectionView({ s }: { s: InfoSection }) {
   );
 }
 
-/** このサイトについて・プライバシーポリシー・サイト利用規約・お問い合わせ（P18-03）・外部送信について（P20-02）。path で中身を選ぶ */
-export function SiteInfo({ path }: { path: string }) {
+/**
+ * このサイトについて・プライバシーポリシー・サイト利用規約・お問い合わせ（P18-03）・外部送信について（P20-02）。path で中身を選ぶ。
+ * children は本文のカードの下に出す（お問い合わせのフォーム：P23-01）。
+ * 先頭の「法務の確認を受ける前の原案です」の表示は Issue #10 でやめた（P23-02）
+ */
+export function SiteInfo({ path, children }: { path: string; children?: ReactNode }) {
   const page = pages.find((p) => p.path === path) ?? pages[0]!;
   return (
     <Page title={page.title}>
-      <Banner tone="warn">{M.draftNote}</Banner>
       {page.analyticsStatus && <Banner tone="info">{analyticsConfig ? M.analyticsOn : M.analyticsOff}</Banner>}
       <Card className="space-y-5">
         {page.sections.map((s, i) => (
@@ -115,6 +119,7 @@ export function SiteInfo({ path }: { path: string }) {
         ))}
         <p className="text-sm text-ink/75 dark:text-white/75">{page.updated}</p>
       </Card>
+      {children}
       <SiteInfoLinks />
       <p className="text-center">
         <Link to="/" className="underline">

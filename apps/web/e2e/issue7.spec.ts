@@ -45,7 +45,8 @@ test('「使い方とよくある質問」の下にサイトの情報のリン�
     await page.getByRole('navigation', { name: 'このサイトの情報' }).first().getByRole('link', { name }).click();
     await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
     await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-    await expect(page.getByText('法務の確認を受ける前の原案')).toBeVisible();
+    // ページの先頭の「法務の確認を受ける前の原案です」は Issue #10 で外した（P23-02）
+    await expect(page.getByText('法務の確認を受ける前の原案')).toHaveCount(0);
     await page.getByRole('link', { name: 'ホームへ戻る' }).click();
     await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeVisible();
   }
