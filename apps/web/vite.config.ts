@@ -33,7 +33,8 @@ const CSP = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self'",
-  "img-src 'self' data: blob:",
+  // 広告の画像（P29-01・ADR-0019）：楽天の商品画像と、A8.net の表示回数の計測の画像だけを外から読み込む
+  "img-src 'self' data: blob: https://thumbnail.image.rakuten.co.jp https://www14.a8.net",
   "font-src 'self'",
   // 解析を使うときだけ、収集先のオリジンを1つ足す（送るのは Service Worker だが、念のため画面の側も合わせる）
   analytics ? `connect-src 'self' ${endpointOrigin(analytics)}` : "connect-src 'self'",
@@ -127,13 +128,13 @@ export default defineConfig({
   server: {
     headers: {
       'Cross-Origin-Opener-Policy': 'same-origin',
-      'Cross-Origin-Embedder-Policy': 'require-corp',
+      'Cross-Origin-Embedder-Policy': 'credentialless',
     },
   },
   preview: {
     headers: {
       'Cross-Origin-Opener-Policy': 'same-origin',
-      'Cross-Origin-Embedder-Policy': 'require-corp',
+      'Cross-Origin-Embedder-Policy': 'credentialless',
     },
   },
   test: {

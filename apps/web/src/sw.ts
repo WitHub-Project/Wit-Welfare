@@ -9,7 +9,7 @@
  *   通信が戻ったら送る（Background Sync。対応していないブラウザでは SW の起動のたび）。48時間を過ぎたら捨てる（ADR-0013）
  */
 import { precacheAndRoute, cleanupOutdatedCaches, addPlugins } from 'workbox-precaching';
-import { registerRoute, setDefaultHandler } from 'workbox-routing';
+import { registerRoute } from 'workbox-routing';
 import { NetworkFirst, NetworkOnly } from 'workbox-strategies';
 import { Queue } from 'workbox-background-sync';
 import type { WorkboxPlugin } from 'workbox-core';
@@ -24,7 +24,7 @@ function withIsolation(response: Response): Response {
   if (response.type === 'opaque' || response.status === 0) return response;
   const headers = new Headers(response.headers);
   headers.set('Cross-Origin-Opener-Policy', 'same-origin');
-  headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
+  headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
   headers.set('Cross-Origin-Resource-Policy', 'same-origin');
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('Referrer-Policy', 'no-referrer');
@@ -56,7 +56,8 @@ registerRoute(
   new NetworkFirst({ cacheName: CONTENT_CACHE, plugins: [isolationHeaders] }),
 );
 
-setDefaultHandler(new NetworkOnly({ plugins: [isolationHeaders] }));
+// 同じオリジンの残り。外のサイトの要求（広告の画像：P29-01）は SW を通さず、ブラウザがそのまま読み込む
+registerRoute(({ url }) => url.origin === self.location.origin, new NetworkOnly({ plugins: [isolationHeaders] }));
 
 // ---- アクセス解析（P19-02・ADR-0013） ----
 

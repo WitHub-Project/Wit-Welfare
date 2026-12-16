@@ -76,7 +76,7 @@ describe('ヘッダー', () => {
   it('_headers はすべてのパスに分離のヘッダーを付ける', () => {
     const text = headersFile();
     expect(text.startsWith('/*\n')).toBe(true);
-    expect(text).toContain('  Cross-Origin-Embedder-Policy: require-corp');
+    expect(text).toContain('  Cross-Origin-Embedder-Policy: credentialless');
     expect(text).toContain("  Content-Security-Policy: frame-ancestors 'none'");
   });
 

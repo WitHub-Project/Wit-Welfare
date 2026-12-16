@@ -180,7 +180,7 @@ test('相談できる窓口：国の検索ページへのリンクと、画面�
   await expect(page.getByRole('radio', { name: '家族' })).not.toBeChecked();
 });
 
-test('食事・入浴・排せつの工夫：記事の最後に広告の文字のリンクがある（P29-01）', async ({ page }) => {
+test('食事・入浴・排せつの工夫：記事の最後に広告の枠（画像・リンク・価格）がある（P29-01）', async ({ page }) => {
   await setupWithPatient(page);
   await page.goto('./#/navi/daily');
   const ad = page.getByRole('region', { name: '広告' });
@@ -190,6 +190,10 @@ test('食事・入浴・排せつの工夫：記事の最後に広告の文字�
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', /sponsored/u);
   await expect(ad.getByText('価格:9834円 (2026/12/16 13:52時点) 感想(120件)')).toBeVisible();
-  // 外部の画像は出さない（CSP の img-src 'self'）
-  await expect(ad.locator('img')).toHaveCount(0);
+  // 素材の商品画像と、計測用の 1px の画像（P29-01・ADR-0019）
+  await expect(ad.locator('img')).toHaveCount(2);
+  await expect(ad.locator('img').first()).toHaveAttribute('src', /^https:\/\/thumbnail\.image\.rakuten\.co\.jp\//u);
+  await expect(ad.locator('img').nth(1)).toHaveAttribute('src', 'https://www14.a8.net/0.gif?a8mat=4BIS2Q+66O50Y+2HOM+BWGDT');
+  // 文字のリンクは1つだけが読み上げ・キーボードの対象（画像のリンクは隠す）
+  await expect(ad.getByRole('link')).toHaveCount(1);
 });

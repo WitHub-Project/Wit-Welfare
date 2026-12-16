@@ -43,7 +43,8 @@ export function partRanges(size: number, partSize = PART_SIZE): Array<[number, n
  */
 export const SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
   ['Cross-Origin-Opener-Policy', 'same-origin'],
-  ['Cross-Origin-Embedder-Policy', 'require-corp'],
+  // credentialless：広告の画像（外のサイト）を Cookie なしで読み込めるようにする（P29-01・ADR-0019）
+  ['Cross-Origin-Embedder-Policy', 'credentialless'],
   ['Cross-Origin-Resource-Policy', 'same-origin'],
   ['X-Content-Type-Options', 'nosniff'],
   ['Referrer-Policy', 'no-referrer'],

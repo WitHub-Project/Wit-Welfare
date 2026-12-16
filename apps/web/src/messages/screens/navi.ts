@@ -41,10 +41,14 @@ export interface NaviItem {
 export interface AffiliateLink {
   /** リンクの文字（例：「〇〇で老健を探す」） */
   label: string;
-  /** 提携先から渡された URL（https のみ。画像やスクリプトの広告タグは CSP で動かないので、文字のリンクにする） */
+  /** 提携先から渡された URL（https のみ。スクリプトの広告タグは CSP で動かない。画像は img-src に足したオリジンだけ） */
   url: string;
   /** 補足（任意） */
   note?: string;
+  /** 商品画像の URL（任意。CSP の img-src に足したオリジンだけ。P29-01・ADR-0019） */
+  image?: string;
+  /** 広告の事業者の、表示回数を数える 1px の画像の URL（任意。CSP の img-src に足したオリジンだけ） */
+  pixel?: string;
 }
 
 const basics: readonly NaviSection[] = [
@@ -565,8 +569,9 @@ const selfcare: readonly NaviSection[] = [
 
 /**
  * 「食事・入浴・排せつの工夫」の最後に出す広告（P29-01。依頼者から受け取った楽天の素材を A8 経由で）。
- * 素材の画像（楽天の商品画像）と計測用の 1px の画像は、CSP（img-src 'self'）と COEP で読み込めず、
- * プライバシーポリシーの「広告の事業者へ利用者の情報を送らない」とも合わないので、文字のリンクと価格の文だけにする
+ * 素材のとおり、商品画像・リンク・価格の文と、A8.net の計測用の 1px の画像を出す。
+ * 画像のために CSP の img-src に2つのオリジンを足し、COEP を credentialless にした（ADR-0019）。
+ * 素材のインラインの style は CSP（style-src 'self'）で効かないので、Tailwind のクラスで同じ見た目にする
  */
 const dailyAds: readonly AffiliateLink[] = [
   {
@@ -574,6 +579,8 @@ const dailyAds: readonly AffiliateLink[] = [
       '大人用紙おむつ ひまわり ニュープロパッドナイト (6回吸収) ケース(合計180枚入[30枚×6袋]) ｜ オムツパット 尿とりパッド 尿取りパッド 尿取りパット 尿とりパット 長時間 夜間 大人用 介護用 紙おむつ 介護用紙オムツ 尿漏れパッド 介護用品 ひまわり ｜',
     url: 'https://rpx.a8.net/svt/ejp?a8mat=4BIS2Q+66O50Y+2HOM+BWGDT&rakuten=y&a8ejpredirect=https%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2Fg00pve34.2bo112ef.g00pve34.2bo12827%2Fa26121600863_4BIS2Q_66O50Y_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252Fhimawari-kaigo%252F10005164%252F%26m%3Dhttp%253A%252F%252Fm.rakuten.co.jp%252Fhimawari-kaigo%252Fi%252F10005164%252F%26rafcid%3Dwsc_i_is_a9f492a7-8ef9-40e2-ab89-4bc43a1ee283',
     note: '価格:9834円 (2026/12/16 13:52時点) 感想(120件)',
+    image: 'https://thumbnail.image.rakuten.co.jp/@0_mall/himawari-kaigo/cabinet/himawari/g00016-2020case.jpg?_ex=64x64',
+    pixel: 'https://www14.a8.net/0.gif?a8mat=4BIS2Q+66O50Y+2HOM+BWGDT',
   },
 ];
 
@@ -616,7 +623,7 @@ export const naviText = {
     region: '広告',
     notes: [
       'この枠は広告です。リンク先は外部のサイト（楽天市場）で、当サイトが紹介料を受け取ることがあります。価格は表示の時点のもので、変わることがあります。',
-      'リンクを押しても、患者さんの情報（呼び名・記録など）は送られません。リンク先での情報の扱いは、リンク先の方針によります。',
+      'この枠を表示すると、楽天の商品画像と、A8.net の広告の表示回数を数える画像を読み込みます。患者さんの情報（呼び名・記録など）は送りません。くわしくは「外部送信について」をご覧ください。',
     ],
   },
   /** 相談できる窓口（P21-01）：国の検索ページへのリンクと、電話の前の相談メモ。メモは画面の中だけで使い、保存も送信もしない */

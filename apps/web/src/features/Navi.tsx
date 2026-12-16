@@ -27,7 +27,7 @@ export function Navi() {
 
 /**
  * 介護施設ナビ（P18-02）：老健施設の検索エンジンのアフィリエイトを貼る枠。
- * 外部の画像・スクリプトは CSP で止めているので、文字のリンクだけにする。患者の情報はリンクに付けない
+ * 外部のスクリプトは CSP で止め、画像も提携先のオリジンは許していないので、文字のリンクだけにする。患者の情報はリンクに付けない
  */
 function FacilityNavi() {
   const F = M.facility;
@@ -62,8 +62,13 @@ function FacilityNavi() {
   );
 }
 
+/** 外から読み込んでよい画像か（CSP の img-src に足したオリジンだけ。P29-01・ADR-0019） */
+const AD_IMAGE_ORIGINS = ['https://thumbnail.image.rakuten.co.jp/', 'https://www14.a8.net/'];
+const adImage = (u?: string) => (u && AD_IMAGE_ORIGINS.some((o) => u.startsWith(o)) ? u : undefined);
+
 /**
- * 記事の最後の広告（P29-01）。介護施設ナビと同じく、外部の画像・スクリプトは CSP で止めているので文字のリンクだけにする
+ * 記事の最後の広告（P29-01）。素材のとおり、商品画像・リンク・価格と、計測用の 1px の画像を出す。
+ * スクリプトの広告タグは使わない。画像の要求は Cookie なし（COEP credentialless）・参照元なし（Referrer-Policy）
  */
 function ArticleAds({ ads }: { ads: readonly AffiliateLink[] }) {
   const A = M.articleAds;
@@ -76,12 +81,21 @@ function ArticleAds({ ads }: { ads: readonly AffiliateLink[] }) {
       </p>
       <ul className="space-y-3">
         {links.map((l) => (
-          <li key={l.url}>
-            <a href={l.url} target="_blank" rel="sponsored noopener noreferrer" className="font-bold text-brand underline [overflow-wrap:anywhere] dark:text-[#9fd1bf]">
-              {l.label}
-              <span className="text-sm font-normal">{M.facility.newTab}</span>
-            </a>
-            {l.note && <p className="mt-1 text-sm">{l.note}</p>}
+          <li key={l.url} className="flex items-start gap-3">
+            {adImage(l.image) && (
+              // 同じリンクを画像にも付ける（素材のとおり）。読み上げとキーボードでは文字のリンクだけにする
+              <a href={l.url} target="_blank" rel="sponsored noopener noreferrer" tabIndex={-1} aria-hidden className="flex-none">
+                <img src={adImage(l.image)} alt="" width={64} height={64} className="size-16 rounded object-contain" />
+              </a>
+            )}
+            <div className="min-w-0">
+              <a href={l.url} target="_blank" rel="sponsored noopener noreferrer" className="font-bold text-brand underline [overflow-wrap:anywhere] dark:text-[#9fd1bf]">
+                {l.label}
+                <span className="text-sm font-normal">{M.facility.newTab}</span>
+              </a>
+              {l.note && <p className="mt-1 text-sm">{l.note}</p>}
+            </div>
+            {adImage(l.pixel) && <img src={adImage(l.pixel)} alt="" width={1} height={1} className="size-px" />}
           </li>
         ))}
       </ul>
