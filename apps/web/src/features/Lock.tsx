@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Navigate, useNavigate } from 'react-router';
 import { useApp } from '../app/state';
 import { store } from '../app/services';
 import type { UserRec } from '../db/types';
-import { VaultError } from '../db/vault';
+import { hasPin, VaultError } from '../db/vault';
 import { t } from '../messages/ja';
 import { AppTitle } from '../ui/AppTitle';
-import { Banner, Button, Card } from '../ui/kit';
+import { Banner, Button, Card, Field, PageHeader } from '../ui/kit';
 import { PinPad } from '../ui/PinPad';
 import { lockText as M } from '../messages/screens/lock';
 import { fmt } from '../messages/ja';
@@ -42,6 +43,22 @@ export function Lock() {
     }
   }
 
+  /** PIN を登録していない利用者を開く（P32-01） */
+  async function openPinless() {
+    if (!selected) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await afterUnlock(await store.vault.openWithoutPin(selected.id));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const anyPin = users.some((u) => hasPin(u));
+
   return (
     <main className="mx-auto max-w-md space-y-4 p-4">
       <AppTitle size="lg" logo />
@@ -75,17 +92,91 @@ export function Lock() {
           </div>
         </Card>
       )}
-      {selected && (
+      {selected && !hasPin(selected) && (
+        <Card className="space-y-3">
+          <p className="text-sm">{M.noPinUser}</p>
+          <Button variant="primary" size="lg" className="w-full" disabled={busy} onClick={() => void openPinless()}>
+            {M.open}
+          </Button>
+        </Card>
+      )}
+      {selected && hasPin(selected) && (
         <Card>
           <PinPad label={fmt(M.t05 /* {0}さんの{1} */, selected.displayName, t.lock.enterPin)} onSubmit={(p) => void unlock(p)} busy={busy} />
         </Card>
       )}
       {error && <Banner tone="alert">{error}</Banner>}
-      <p className="text-sm text-ink/70 dark:text-white/70">{t.lock.forgot}</p>
-      {/* 管理者がPINを忘れたら、記録を消して登録し直す（P16-02）。押しただけでは消さず、登録の画面で確かめる */}
-      <button type="button" className="whitespace-pre-line text-left text-sm font-bold text-brand underline dark:text-[#9fd1bf]" onClick={startReregister}>
-        {M.t06 /* 管理者がPINを忘れた時は、再度ご登録してください。 */}
-      </button>
+      {anyPin && (
+        <>
+          <p className="text-sm text-ink/70 dark:text-white/70">{t.lock.forgot}</p>
+          {/* 管理者がPINを忘れたら、記録を消して登録し直す（P16-02）。押しただけでは消さず、登録の画面で確かめる */}
+          <button type="button" className="whitespace-pre-line text-left text-sm font-bold text-brand underline dark:text-[#9fd1bf]" onClick={startReregister}>
+            {M.t06 /* 管理者がPINを忘れた時は、再度ご登録してください。 */}
+          </button>
+        </>
+      )}
+    </main>
+  );
+}
+
+/**
+ * PIN を登録していない利用者の「ロック」の画面（P32-01）。
+ * ロックは任意なので、ロックが必要になったらここで PIN を登録し、登録するとすぐにロックする
+ */
+export function LockRegister() {
+  const { user, lock } = useApp();
+  const nav = useNavigate();
+  const R = M.register;
+  const [pin, setPin] = useState('');
+  const [pin2, setPin2] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const already = hasPin(user);
+
+  async function submit() {
+    setError(null);
+    if (pin !== pin2) return setError(t.setup.pinMismatch);
+    setBusy(true);
+    try {
+      await store.vault.registerPin(pin);
+      if (user) await store.audit.append(user.id, 'pin-change', user.id, 'register');
+      lock();
+    } catch (e) {
+      setError(e instanceof VaultError ? e.message : String(e));
+      setBusy(false);
+    }
+  }
+
+  // PIN を登録済みの利用者は、メニューの「ロック」ですぐにロックする
+  if (already) return <Navigate to="/" replace />;
+
+  return (
+    <main className="pb-24">
+      <PageHeader title={R.title} />
+      <div className="mx-auto max-w-md space-y-4 p-4">
+        <p className="text-lg">🔓 {R.lead}</p>
+        <Card>
+          <form
+            className="space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit();
+            }}
+          >
+            <p className="text-sm">{R.how}</p>
+            <Field label={t.setup.pin} type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/gu, ''))} autoComplete="new-password" required />
+            <Field label={t.setup.pinAgain} type="password" inputMode="numeric" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/gu, ''))} autoComplete="new-password" required />
+            <Banner tone="warn">{t.setup.pinNote}</Banner>
+            {error && <Banner tone="alert">{error}</Banner>}
+            <Button type="submit" variant="primary" size="lg" className="w-full" disabled={busy || pin.length < 6}>
+              🔒 {R.submit}
+            </Button>
+          </form>
+        </Card>
+        <Button className="w-full" onClick={() => nav(-1)}>
+          {R.back}
+        </Button>
+      </div>
     </main>
   );
 }

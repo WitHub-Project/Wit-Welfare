@@ -69,3 +69,29 @@ export async function unwrapDek(
     'decrypt',
   ]);
 }
+
+const DEVICE_AAD = (userId: string) => `yorisoi:dek-device:${userId}`;
+
+/**
+ * PIN を使わない利用者の DEK を、端末ラップ鍵だけで包む（P32-01・ADR-0021）。
+ * 端末ラップ鍵は取り出せない CryptoKey なので、IndexedDB を写しても他の端末では開けない。
+ * ただし、この端末のこのブラウザを開ける人は誰でも開ける（個人の端末を前提にする）
+ */
+export async function sealDekForDevice(dek: CryptoKey, dwk: CryptoKey, userId: string): Promise<string> {
+  const raw = new Uint8Array(await crypto.subtle.exportKey('raw', dek));
+  try {
+    return toBase64(await seal(dwk, raw, DEVICE_AAD(userId)));
+  } finally {
+    raw.fill(0);
+  }
+}
+
+/** sealDekForDevice で包んだ DEK を取り出す。extractable=true は PIN を登録して包み直すときだけ使う */
+export async function openDekForDevice(sealed: string, dwk: CryptoKey, userId: string, extractable = false): Promise<CryptoKey> {
+  const raw = await open(dwk, fromBase64(sealed), DEVICE_AAD(userId));
+  try {
+    return await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM', length: 256 }, extractable, ['encrypt', 'decrypt']);
+  } finally {
+    raw.fill(0);
+  }
+}

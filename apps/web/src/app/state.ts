@@ -39,7 +39,9 @@ interface AppState {
   startReregister(): void;
   cancelReregister(): void;
   /** この端末の記録を消して、新しい管理者を登録する */
-  reregisterAdmin(name: string, pin: string): Promise<UserRec>;
+  reregisterAdmin(name: string, pin?: string): Promise<UserRec>;
+  /** 設定済みの端末を開く。PIN のない利用者が1人だけなら、そのまま開く（P32-01） */
+  openOrLock(): Promise<void>;
   refreshModels(): Promise<void>;
   downloadModels(group: ModelGroup): Promise<void>;
   loadModels(group: ModelGroup): Promise<boolean>;
@@ -66,7 +68,9 @@ export const useApp = create<AppState>((set, get) => ({
       await ai().init(content.bundle, content.embeddings, content.manifest.models);
       const priv = await detectPrivateMode();
       const setUp = await store.vault.isSetUp();
-      set({ phase: priv.likely && !get().privateIgnored ? 'private' : setUp ? 'locked' : 'setup' });
+      if (priv.likely && !get().privateIgnored) set({ phase: 'private' });
+      else if (setUp) await get().openOrLock();
+      else set({ phase: 'setup' });
       void get().refreshModels();
     } catch (e) {
       set({ phase: 'error', error: e instanceof Error ? e.message : String(e) });
@@ -75,7 +79,17 @@ export const useApp = create<AppState>((set, get) => ({
 
   ignorePrivate() {
     set({ privateIgnored: true });
-    void store.vault.isSetUp().then((s) => set({ phase: s ? 'locked' : 'setup' }));
+    void store.vault.isSetUp().then((s) => (s ? get().openOrLock() : set({ phase: 'setup' })));
+  },
+
+  async openOrLock() {
+    const pinless = await store.vault.autoOpenUser();
+    if (!pinless) return set({ phase: 'locked' });
+    try {
+      await get().afterUnlock(await store.vault.openWithoutPin(pinless.id));
+    } catch {
+      set({ phase: 'locked' });
+    }
   },
 
   startReregister() {
@@ -87,8 +101,8 @@ export const useApp = create<AppState>((set, get) => ({
   },
 
   async reregisterAdmin(name, pin) {
-    // 消してから PIN が使えないと分かることがないよう、先に確かめる
-    validatePin(pin);
+    // 消してから PIN が使えないと分かることがないよう、先に確かめる（PIN は任意：P32-01）
+    if (pin !== undefined) validatePin(pin);
     await store.eraseAll();
     sessionStorage.removeItem(LAST_PATIENT);
     set({ patientId: null, settings: DEFAULT_SETTINGS });

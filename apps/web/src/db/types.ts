@@ -15,7 +15,10 @@ export interface UserRec {
   role: Role;
   /** 家族の場合、見られる患者 */
   patientIds: string[];
-  wrapped: WrappedKey;
+  /** PIN で包んだデータ鍵（PIN を登録した利用者） */
+  wrapped?: WrappedKey;
+  /** PIN を使わない利用者の、端末ラップ鍵だけで包んだデータ鍵（P32-01・ADR-0021）。wrapped とどちらか一方だけを持つ */
+  deviceKey?: string;
   failedAttempts: number;
   lockedUntil: number;
   createdAt: number;

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { setupWithPatient, TEST_ADMIN, TEST_PATIENT } from './fixtures';
+import { registerPinAndLock, setupWithPatient, TEST_ADMIN, TEST_PATIENT } from './fixtures';
 
 test('患者・相談・履歴・設定でも上部のタイトルを出し、ロゴを押すとホームへ戻る（P16-01）', async ({ page }) => {
   await setupWithPatient(page);
@@ -17,7 +17,8 @@ test('患者・相談・履歴・設定でも上部のタイトルを出し、�
 
 test('ロック画面：利用者を選ぶと一覧を畳み、PINを忘れたときは確かめてから登録し直せる（P16-02）', async ({ page }) => {
   await setupWithPatient(page);
-  await page.getByRole('navigation', { name: 'メニュー' }).getByRole('button', { name: 'ロック' }).click();
+  // PIN を登録すると、すぐにロックする（P32-01）
+  await registerPinAndLock(page);
   // 利用者が1人なら選んだ状態で、一覧は出さない
   await expect(page.getByText('選んだ利用者')).toBeVisible();
   await expect(page.getByText('利用者を選んでください')).toBeHidden();
@@ -29,9 +30,9 @@ test('ロック画面：利用者を選ぶと一覧を畳み、PINを忘れた�
   await expect(page.getByText('選んだ利用者')).toBeVisible();
 
   await page.getByRole('button', { name: /管理者がPINを忘れた時は/ }).click();
+  // 登録し直すときも PIN は任意（P32-01）
   await page.getByLabel('お名前（表示用）').fill('新しい管理者');
-  await page.getByLabel('PIN（6桁以上の数字）').fill('975310');
-  await page.getByLabel('PIN（もう一度）').fill('975310');
+  await expect(page.getByLabel('PIN（6桁以上の数字）')).toHaveCount(0);
   const submit = page.getByRole('button', { name: '記録を消して登録する' });
   await expect(submit).toBeDisabled();
   await page.getByLabel('この端末の記録がすべて消えることを理解しました').check();

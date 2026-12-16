@@ -12,7 +12,8 @@ import { Navi, NaviArticle } from '../features/Navi';
 import { ContactForm } from '../features/Contact';
 import { SiteInfo } from '../features/SiteInfo';
 import { usePageViewTracking } from '../features/Analytics';
-import { Lock } from '../features/Lock';
+import { Lock, LockRegister } from '../features/Lock';
+import { hasPin } from '../db/vault';
 import { Patients } from '../features/Patients';
 import { Print } from '../features/Print';
 import { Profile } from '../features/Profile';
@@ -54,6 +55,8 @@ function useAutoLock() {
     const check = () => {
       const st = useApp.getState();
       if (st.phase !== 'ready') return;
+      // PIN を登録していない利用者はロックしない（ロックは任意：P32-01）
+      if (!hasPin(st.user)) return;
       if (st.busy) return touch();
       if (Date.now() - last.current > autoLockMinutes * 60_000) st.lock();
     };
@@ -126,12 +129,27 @@ function BottomNav() {
           {t.nav.dashboard}
         </NavLink>
       )}
-      <button type="button" onClick={lock} className="flex min-h-16 flex-1 flex-col items-center justify-center text-xs text-ink/70 dark:text-white/70">
-        <span aria-hidden className="text-xl">
-          🔒
-        </span>
-        {t.nav.lock}
-      </button>
+      {hasPin(user) ? (
+        <button type="button" onClick={lock} className="flex min-h-16 flex-1 flex-col items-center justify-center text-xs text-ink/70 dark:text-white/70">
+          <span aria-hidden className="text-xl">
+            🔒
+          </span>
+          {t.nav.lock}
+        </button>
+      ) : (
+        // PIN がないときは、ロックの画面でPINを登録してからロックする（P32-01）
+        <NavLink
+          to="/lock"
+          className={({ isActive }) =>
+            `flex min-h-16 flex-1 flex-col items-center justify-center text-xs ${isActive ? 'font-bold text-brand dark:text-[#9fd1bf]' : 'text-ink/70 dark:text-white/70'}`
+          }
+        >
+          <span aria-hidden className="text-xl">
+            🔒
+          </span>
+          {t.nav.lock}
+        </NavLink>
+      )}
     </nav>
   );
 }
@@ -230,6 +248,7 @@ function Shell() {
         />
         <Route path="/external" element={<SiteInfo path="/external" />} />
         <Route path="/bench" element={<Bench />} />
+        <Route path="/lock" element={<LockRegister />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <BottomNav />

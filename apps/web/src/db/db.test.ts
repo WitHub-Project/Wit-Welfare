@@ -86,6 +86,53 @@ describe('暗号化した保存', () => {
   });
 });
 
+describe('PIN を使わない利用者（P32-01）', () => {
+  async function pinless() {
+    const db = new YorisoiDB(`test-${n++}`);
+    const s = new DataStore(db, { kdf: fastKdf, now: () => 1_800_000_000_000 });
+    await s.vault.setup('使う方');
+    return s;
+  }
+
+  it('PIN なしで始められ、DEK は平文で残らず、読み直しても PIN なしで開ける', async () => {
+    const s = await pinless();
+    await s.savePatient({ ...patient('p1'), hometown: '信州' });
+    const me = s.vault.user!;
+    const rec = await s.db.users.get(me.id);
+    expect(rec!.wrapped).toBeUndefined();
+    expect(typeof rec!.deviceKey).toBe('string');
+    expect(rec!.deviceKey).not.toContain('信州');
+    s.vault.lock();
+    await expect(s.patients.get('p1')).rejects.toBeInstanceOf(LockedError);
+    expect((await s.vault.autoOpenUser())?.id).toBe(me.id);
+    await s.vault.openWithoutPin(me.id);
+    expect((await s.patients.get('p1'))!.hometown).toBe('信州');
+    await expect(s.vault.unlock(me.id, '246810')).rejects.toBeInstanceOf(VaultError);
+  });
+
+  it('あとから PIN を登録すると、PIN でしか開けなくなり、自動では開かない', async () => {
+    const s = await pinless();
+    await s.savePatient(patient('p1'));
+    const me = s.vault.user!;
+    await expect(s.vault.registerPin('123456')).rejects.toMatchObject({ code: 'weak-pin' });
+    await s.vault.registerPin('246810');
+    const rec = await s.db.users.get(me.id);
+    expect(rec!.wrapped).toBeDefined();
+    expect('deviceKey' in rec! && rec!.deviceKey !== undefined).toBe(false);
+    await expect(s.vault.registerPin('135790')).rejects.toMatchObject({ code: 'has-pin' });
+    s.vault.lock();
+    expect(await s.vault.autoOpenUser()).toBeNull();
+    await expect(s.vault.openWithoutPin(me.id)).rejects.toMatchObject({ code: 'has-pin' });
+    await s.vault.unlock(me.id, '246810');
+    expect((await s.patients.get('p1'))!.callName).toBe('患者p1');
+  });
+
+  it('PIN のない管理者は、ほかの利用者を追加できない', async () => {
+    const s = await pinless();
+    await expect(s.vault.addUser('246810', { displayName: 'スタッフ', role: 'staff', pin: '135790', patientIds: [] })).rejects.toMatchObject({ code: 'no-pin' });
+  });
+});
+
 describe('患者と記録', () => {
   it('「有効」の患者は上限（30名）まで', async () => {
     const s = await fresh();

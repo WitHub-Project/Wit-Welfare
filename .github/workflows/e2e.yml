@@ -57,3 +57,11 @@ jobs:
           name: e2e-results
           path: apps/web/test-results
           retention-days: 7
+      # 画面のイメージ（確認用。E2E で撮ったものがあるときだけ。P32-01）
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: apps/web/test-results/screens
+          if-no-files-found: ignore
+          retention-days: 7

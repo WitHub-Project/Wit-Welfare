@@ -28,12 +28,21 @@ export async function setupAdmin(page: Page, opts: { keepAnalyticsDefault?: bool
   }
   await page.goto('./');
   const tryAnyway = page.getByRole('button', { name: /このまま試す/ });
-  const setupTitle = page.getByRole('heading', { name: '管理者の登録' });
+  const setupTitle = page.getByRole('heading', { name: '使う方の登録' });
   await expect(tryAnyway.or(setupTitle)).toBeVisible();
   if (await tryAnyway.isVisible()) await tryAnyway.click();
+  // PIN は登録しない（ロックは任意：P32-01）
   await page.getByLabel('お名前（表示用）').fill(TEST_ADMIN.name);
-  await page.getByLabel('PIN（6桁以上の数字）').fill(TEST_ADMIN.pin);
-  await page.getByLabel('PIN（もう一度）').fill(TEST_ADMIN.pin);
   await page.getByRole('button', { name: '始める' }).click();
   await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeVisible({ timeout: 60_000 });
+}
+
+/** メニューの「ロック」から PIN を登録して、ロックする（P32-01）。ロック画面で止める */
+export async function registerPinAndLock(page: Page, pin = TEST_ADMIN.pin): Promise<void> {
+  await page.getByRole('navigation', { name: 'メニュー' }).getByRole('link', { name: 'ロック' }).click();
+  await expect(page.getByRole('heading', { name: 'ロック', level: 1 })).toBeVisible();
+  await page.getByLabel('PIN（6桁以上の数字）').fill(pin);
+  await page.getByLabel('PIN（もう一度）').fill(pin);
+  await page.getByRole('button', { name: /PINを登録してロックする/ }).click();
+  await expect(page.getByText('ロックされています')).toBeVisible();
 }

@@ -9,8 +9,10 @@ import {
   generateDeviceWrapKey,
   generateSigningKeyPair,
   open,
+  openDekForDevice,
   openJson,
   seal,
+  sealDekForDevice,
   sealJson,
   sha256Hex,
   sha256Stream,
@@ -62,6 +64,22 @@ describe('鍵の階層', () => {
     const dwk = await generateDeviceWrapKey();
     const w = await wrapDek(dek, '0000', dwk, 'u1', { alg: 'pbkdf2', iterations: 1000, salt: 'AAAAAAAAAAAAAAAAAAAAAA==' });
     await expect(unwrapDek(w, '0000', dwk, 'u1')).resolves.toBeTruthy();
+  });
+  it('PIN なしの利用者は、端末ラップ鍵だけで DEK を取り出せる（P32-01）', async () => {
+    const dek = await generateDek();
+    const dwk = await generateDeviceWrapKey();
+    const sealed = await sealDekForDevice(dek, dwk, 'u1');
+    const got = await openDekForDevice(sealed, dwk, 'u1');
+    expect(got.extractable).toBe(false);
+    const env = await seal(dek, utf8('記録'), 'x');
+    expect(new TextDecoder().decode(await open(got, env, 'x'))).toBe('記録');
+    await expect(openDekForDevice(sealed, dwk, 'u2')).rejects.toThrow();
+    await expect(openDekForDevice(sealed, await generateDeviceWrapKey(), 'u1')).rejects.toThrow();
+    // あとから PIN で包み直せる
+    const again = await openDekForDevice(sealed, dwk, 'u1', true);
+    const w = await wrapDek(again, '2468', dwk, 'u1', fastKdf());
+    const viaPin = await unwrapDek(w, '2468', dwk, 'u1');
+    expect(new TextDecoder().decode(await open(viaPin, env, 'x'))).toBe('記録');
   });
 });
 

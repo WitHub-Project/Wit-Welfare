@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { setupWithPatient } from './fixtures';
+import { setupWithPatient, registerPinAndLock } from './fixtures';
 
 /** 上部のタイトルが画面の一番上に止まっているか（P17-03） */
 async function expectTopBarPinned(page: Page, whileScrolled?: () => Promise<void>) {
@@ -45,8 +45,8 @@ test('上部のタイトルは、ロック画面を除くすべての画面で�
   await page.getByRole('button', { name: '終了' }).click();
   await page.getByRole('button', { name: '評価せずに終える' }).click();
   await expect(page).toHaveURL(/#\/$/u);
-  // ロック画面には出さない
-  await page.getByRole('navigation', { name: 'メニュー' }).getByRole('button', { name: 'ロック' }).click();
+  // ロック画面には出さない（PIN を登録してロックする：P32-01）
+  await registerPinAndLock(page);
   await expect(page.getByText('選んだ利用者')).toBeVisible();
   await expect(page.locator('[data-top-bar]')).toHaveCount(0);
 });

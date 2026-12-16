@@ -5,7 +5,7 @@ import { store } from '../app/services';
 import { useApp } from '../app/state';
 import { formatBytes, requestPersistence, storageStatus, type StorageStatus } from '../db/storage';
 import type { Role, UserRec } from '../db/types';
-import { VaultError } from '../db/vault';
+import { hasPin, VaultError } from '../db/vault';
 import { detectCapabilities } from '../lib/capabilities';
 import { download } from '../lib/backup';
 import { buildProfile, parseProfile, type FacilityProfile } from '../lib/facility-profile';
@@ -133,6 +133,8 @@ export function Settings() {
 
       <Card className="space-y-3">
         <h2 className="text-lg font-bold">{M.t23 /* 安全 */}</h2>
+        {hasPin(user) ? (
+          <>
         <Select
           label={M.t24 /* 自動ロック（操作がないとき） */}
           value={String(settings.autoLockMinutes)}
@@ -141,6 +143,16 @@ export function Settings() {
         />
         <p className="text-xs text-ink/75 dark:text-white/75">{M.t26 /* 聞き取り中は自動ロックしません。 */}</p>
         <ChangePin />
+          </>
+        ) : (
+          // ロックは任意（P32-01）。PIN を登録していないときは、ロックの画面へ案内する
+          <>
+            <p className="text-sm">{M.noPin}</p>
+            <Link to="/lock" className="block font-bold text-brand underline dark:text-[#9fd1bf]">
+              🔒 {M.noPinLink}
+            </Link>
+          </>
+        )}
       </Card>
 
       {can(user, 'users') && <Users />}
@@ -306,8 +318,10 @@ function Users() {
               {u.displayName}（{ROLE_LABEL[u.role]}）
               {u.role === 'family' && <span className="block text-xs">{M.t54 /* 見られる方： */}{patients?.filter((p) => u.patientIds.includes(p.id)).map((p) => p.callName).join('、') || M.t55 /* なし */}</span>}
             </span>
-            <Button size="sm" variant="ghost" onClick={() => setOpen({ reset: u })}>
-              {M.t56 /* PINを再設定 */}</Button>
+            {hasPin(user) && hasPin(u) && (
+              <Button size="sm" variant="ghost" onClick={() => setOpen({ reset: u })}>
+                {M.t56 /* PINを再設定 */}</Button>
+            )}
             {u.id !== user?.id && (
               <Button
                 size="sm"
@@ -324,8 +338,18 @@ function Users() {
           </li>
         ))}
       </ul>
-      <Button size="sm" variant="primary" onClick={() => setOpen('add')}>
-        {M.t59 /* ＋ 利用者を追加 */}</Button>
+      {hasPin(user) ? (
+        <Button size="sm" variant="primary" onClick={() => setOpen('add')}>
+          {M.t59 /* ＋ 利用者を追加 */}</Button>
+      ) : (
+        // ほかの利用者を加えるには、管理者の PIN が要る（P32-01）
+        <p className="text-sm">
+          {M.usersNeedPin}{' '}
+          <Link to="/lock" className="font-bold text-brand underline dark:text-[#9fd1bf]">
+            {M.noPinLink}
+          </Link>
+        </p>
+      )}
       <Modal open={open !== null} onClose={close} title={open === 'add' ? M.t60 /* 利用者を追加 */ : M.t56 /* PINを再設定 */}>
         <form
           className="space-y-3"
