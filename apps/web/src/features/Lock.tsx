@@ -140,6 +140,8 @@ export function LockRegister() {
     try {
       await store.vault.registerPin(pin);
       if (user) await store.audit.append(user.id, 'pin-change', user.id, 'register');
+      // 次に開いたとき（登録し直したときも）、この画面ではなくホームから始める
+      nav('/', { replace: true });
       lock();
     } catch (e) {
       setError(e instanceof VaultError ? e.message : String(e));
