@@ -36,8 +36,12 @@ const CSP = [
   // 広告の画像（P29-01・ADR-0019）：楽天の商品画像と、A8.net の表示回数の計測の画像だけを外から読み込む
   "img-src 'self' data: blob: https://thumbnail.image.rakuten.co.jp https://www14.a8.net",
   "font-src 'self'",
-  // 解析を使うときだけ、収集先のオリジンを1つ足す（送るのは Service Worker だが、念のため画面の側も合わせる）
-  analytics ? `connect-src 'self' ${endpointOrigin(analytics)}` : "connect-src 'self'",
+  // お問い合わせの受付先（P31-01・ADR-0020）：Google Apps Script のウェブアプリと、POST のあとの転送先の2つ。
+  // messages/screens/contact.ts の CONTACT_ORIGINS と同じ。解析を使うときは、収集先のオリジンも1つ足す
+  // （送るのは Service Worker だが、念のため画面の側も合わせる）
+  ["connect-src 'self' https://script.google.com https://script.googleusercontent.com", analytics ? endpointOrigin(analytics) : '']
+    .filter(Boolean)
+    .join(' '),
   "worker-src 'self' blob:",
   "media-src 'self' blob:",
   "manifest-src 'self'",

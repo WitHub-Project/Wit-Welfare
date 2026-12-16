@@ -1,26 +1,26 @@
 /**
- * お問い合わせフォームの入力チェックと、メールアプリに渡す mailto の組み立て（P23-01・ADR-0016）。
- * 規則は添付の contact-form（validate.js）に合わせ、メールアドレスを任意にした。
- * 入力は React の状態にだけ持ち、保存も送信もしない（送るのは利用者のメールアプリ）
+ * お問い合わせフォームの入力チェックと送信（P31-01・ADR-0020。前の版は mailto：P23-01・ADR-0016）。
+ * 項目と上限は Wit-Hub のホームページのフォームと受付先（Google Apps Script）に合わせた。
+ * 入力は React の状態にだけ持ち、端末には保存しない。送るのは利用者が「送信する」を押したときだけ
  */
 import {
-  CONTACT_CATEGORIES,
-  CONTACT_EMAIL,
+  CONTACT_ENDPOINT,
+  CONTACT_TOPICS,
+  CONTACT_TOPIC_PREFIX,
   EMAIL_MAX,
   MESSAGE_MAX,
-  MESSAGE_MIN,
   NAME_MAX,
   contactText,
-  type ContactCategory,
+  type ContactTopic,
 } from '../messages/screens/contact';
 
-export type ContactField = 'email' | 'category' | 'message' | 'name';
+export type ContactField = 'name' | 'email' | 'message';
 
 export interface ContactInput {
-  email: string;
-  category: ContactCategory | '';
-  message: string;
   name: string;
+  email: string;
+  topic: ContactTopic;
+  message: string;
 }
 
 export interface ContactError {
@@ -30,7 +30,6 @@ export interface ContactError {
 
 const EMAIL_RE =
   /^[^\s@"<>()[\]\\,;:]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/u;
-const URL_RE = /(https?:\/\/|www\.)/iu;
 const LINEBREAK_RE = /[\r\n]/u;
 
 /** 文字数（サロゲートペアを1文字と数える） */
@@ -38,7 +37,7 @@ export function charLength(s: string): number {
   return [...s].length;
 }
 
-/** 改行を \n にそろえ、前後の空白を除いた本文 */
+/** 改行を \n にそろえ、前後の空白を除いた本文（受付先のスクリプトと同じ） */
 export function normalizeMessage(s: string): string {
   return s.replace(/\r\n?/gu, '\n').trim();
 }
@@ -47,62 +46,61 @@ const E = contactText.errors;
 
 export function validateContactField(field: ContactField, input: ContactInput): string {
   switch (field) {
+    case 'name': {
+      const v = input.name.trim();
+      if (!v) return E.nameRequired;
+      return charLength(v) > NAME_MAX || LINEBREAK_RE.test(v) ? E.nameLong : '';
+    }
     case 'email': {
       const v = input.email.trim();
-      if (!v) return ''; // 任意（Issue #10）
+      if (!v) return E.emailRequired;
       if (LINEBREAK_RE.test(v)) return E.emailFormat;
       if (!v.includes('@')) return E.emailAt;
       if (v.length > EMAIL_MAX) return E.emailLong;
       return EMAIL_RE.test(v) ? '' : E.emailFormat;
     }
-    case 'category':
-      return CONTACT_CATEGORIES.some((c) => c.value === input.category) ? '' : E.categoryRequired;
     case 'message': {
-      const n = charLength(normalizeMessage(input.message));
-      if (n < MESSAGE_MIN) return E.messageShort;
-      return n > MESSAGE_MAX ? E.messageLong : '';
-    }
-    case 'name': {
-      const v = input.name.trim();
-      if (!v) return '';
-      if (charLength(v) > NAME_MAX || LINEBREAK_RE.test(v)) return E.nameLong;
-      return URL_RE.test(v) ? E.nameUrl : '';
+      const v = normalizeMessage(input.message);
+      if (!v) return E.messageRequired;
+      return charLength(v) > MESSAGE_MAX ? E.messageLong : '';
     }
   }
 }
 
-export const CONTACT_FIELDS: readonly ContactField[] = ['email', 'category', 'message', 'name'];
+/** 画面の並び順 */
+export const CONTACT_FIELDS: readonly ContactField[] = ['name', 'email', 'message'];
 
 /** 画面の並び順で、すべての項目のエラーを返す */
 export function validateContact(input: ContactInput): ContactError[] {
   return CONTACT_FIELDS.map((field) => ({ field, message: validateContactField(field, input) })).filter((e) => e.message);
 }
 
-export interface ContactMail {
-  to: string;
-  subject: string;
-  body: string;
-  href: string;
+/**
+ * 受付先に送る本文（application/x-www-form-urlencoded）。項目名はホームページのフォームと同じ。
+ * 種別には頭の語を付け、スプレッドシートでホームページからのお問い合わせと見分けられるようにする。
+ * honeypot は人には見えない欄の値（ボットが埋めると、受付先は記録せずに成功を返す）
+ */
+export function buildContactBody(input: ContactInput, honeypot = ''): URLSearchParams {
+  const topic = CONTACT_TOPICS.includes(input.topic) ? input.topic : CONTACT_TOPICS[CONTACT_TOPICS.length - 1];
+  return new URLSearchParams({
+    name: input.name.trim(),
+    email: input.email.trim(),
+    topic: CONTACT_TOPIC_PREFIX + topic,
+    message: normalizeMessage(input.message),
+    _gotcha: honeypot,
+  });
 }
 
-/** メールの件名と本文を、入力した値の差し込みだけで作る。入力チェックを通ったあとに呼ぶ */
-export function buildContactMail(input: ContactInput): ContactMail {
-  const M = contactText.mail;
-  const category = CONTACT_CATEGORIES.find((c) => c.value === input.category)?.label ?? M.unset;
-  const name = input.name.trim();
-  const email = input.email.trim();
-  const subject = M.subject.replace('{category}', category);
-  const body = [
-    M.category + category,
-    M.name + (name || M.unset),
-    M.replyTo + (email || M.replyToUnset),
-    '',
-    M.message,
-    normalizeMessage(input.message),
-    '',
-    M.footer,
-  ].join('\n');
-  // RFC 6068：本文の改行は %0D%0A にする
-  const href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/gu, '\r\n'))}`;
-  return { to: CONTACT_EMAIL, subject, body, href };
+/**
+ * 受付先へ送る。Apps Script はプリフライト（OPTIONS）に応えられないので、独自のヘッダーを付けずに送る。
+ * 失敗しても HTTP 200 が返ることがあるため、応答の ok が true のときだけ成功とする
+ */
+export async function sendContact(body: URLSearchParams, fetcher: typeof fetch = fetch): Promise<boolean> {
+  try {
+    const res = await fetcher(CONTACT_ENDPOINT, { method: 'POST', body, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    const data = (await res.json().catch(() => null)) as { ok?: unknown } | null;
+    return res.ok && data?.ok === true;
+  } catch {
+    return false;
+  }
 }

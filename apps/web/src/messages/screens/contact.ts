@@ -1,86 +1,69 @@
 /**
- * src/features/Contact.tsx の文言（P23-01・Issue #10「修正11」）。
- * 添付の contact-form（Express のサーバー版）の画面を元にした。GitHub Pages にはサーバーがないため、
- * 入力をアプリから送らず、利用者のメールアプリに宛先・件名・本文を入れて渡す（ADR-0016）
+ * src/features/Contact.tsx の文言（P31-01。前の版：P23-01・ADR-0016）。
+ * Wit-Hub のホームページのお問い合わせフォームを元にした。入力は同じ受付先（Google Apps Script のウェブアプリ）へ送り、
+ * 運営者の Google スプレッドシートに記録する（ADR-0020）。注意書きの「個別のご相談」からは「投資判断・税務」を除いた（ユーザーの指定）
  */
-import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from './siteInfo';
+import { CONTACT_EMAIL } from './siteInfo';
 
 export { CONTACT_EMAIL };
 
-/** お問い合わせ種別（添付の「アカウント・ご契約について」は Issue #10 で削除） */
-export const CONTACT_CATEGORIES = [
-  { value: 'service', label: '製品・サービスについて' },
-  { value: 'bug', label: '不具合の報告' },
-  { value: 'other', label: 'その他' },
-] as const;
+/**
+ * 受付先（ホームページの src/config/site.ts の contactFormEndpoint と同じ）。
+ * 変えるときは vite.config.ts の CSP（connect-src）と、プライバシーポリシー・外部送信のページも合わせて直す
+ */
+export const CONTACT_ENDPOINT =
+  'https://script.google.com/macros/s/AKfycbwhW6xZYQW321OyLf9C1d32zXPYVwQIzdk0I5Ts4LWzPnurrSius_1HOc4l9sHMqxgr/exec';
 
-export type ContactCategory = (typeof CONTACT_CATEGORIES)[number]['value'];
+/** 受付先と、その返事が来るオリジン（Apps Script は POST のあと script.googleusercontent.com へ転送する）。CSP の connect-src に足す */
+export const CONTACT_ORIGINS = ['https://script.google.com', 'https://script.googleusercontent.com'] as const;
 
-/** お問い合わせ内容の文字数（メールアプリに渡す URL が長くなりすぎないよう、添付の 3,000 文字より短くする） */
-export const MESSAGE_MIN = 10;
-export const MESSAGE_MAX = 2000;
-export const NAME_MAX = 50;
-export const EMAIL_MAX = 254;
+/** スプレッドシートの「種別」の列で、ホームページからのお問い合わせと見分けるための頭の語 */
+export const CONTACT_TOPIC_PREFIX = '寄り添いノート：';
+
+/** お問い合わせ種別（ホームページと同じ3つ。最初のものを選んだ状態で始める） */
+export const CONTACT_TOPICS = ['プロダクトの不具合・機能要望', '記事について', 'その他のお問い合わせ'] as const;
+
+export type ContactTopic = (typeof CONTACT_TOPICS)[number];
+
+/** 各項目の最大文字数（ホームページのフォームと受付先のスクリプトに合わせる） */
+export const NAME_MAX = 80;
+export const EMAIL_MAX = 200;
+export const MESSAGE_MAX = 4000;
 
 export const contactText = {
   heading: 'お問い合わせフォーム',
-  lead: '2項目の入力で、メールの文面ができます。',
+  lead: 'プロダクトの不具合報告・機能要望、記事内容に関するご連絡（誤りのご指摘など）、その他のお問い合わせは、以下のフォームよりお送りください。',
+  notes: {
+    reply: '内容を確認のうえ、必要に応じてご入力のメールアドレスへご返信します。返信までお時間をいただく場合があります。',
+    consult: '医療・介護に関する個別のご相談にはお答えできません。',
+    privacy: { before: 'ご入力いただいた情報は', label: 'プライバシーポリシー', after: 'に従って取り扱います。' },
+  },
   reqNote: 'は入力が必要な項目です。',
   req: '必須',
-  opt: '任意',
-  howItWorks:
-    '「メールの文面を作る」を押すと、お使いのメールアプリに宛先・件名・本文が入ります。内容を確かめて、メールアプリから送信してください。入力した内容は、このアプリには保存せず、このアプリから送信もしません。',
-  email: {
-    label: 'メールアドレス',
-    hint: 'ご返信先として本文に書き添えます。空欄のときは、送信に使ったメールアドレスにご返信します',
-  },
-  category: { legend: 'お問い合わせ種別' },
+  name: { label: 'お名前（ニックネーム可）', placeholder: '例：山田 太郎' },
+  email: { label: 'メールアドレス', placeholder: 'example@domain.com' },
+  topic: { label: 'お問い合わせ種別' },
   message: {
-    label: 'お問い合わせ内容',
-    hint: `${MESSAGE_MIN}〜${MESSAGE_MAX.toLocaleString('ja-JP')}文字。患者さんの呼び名・発言・記録など、個人の情報は書かないでください`,
+    label: '内容',
+    hint: '患者さんの呼び名・発言・記録など、個人の情報は書かないでください',
+    placeholder: 'お問い合わせ内容をご記入ください',
     rest: '残り {n} 文字',
     over: '{n} 文字オーバーしています',
   },
-  name: { label: 'お名前', hint: 'ご返信の宛名に使います' },
-  privacy: { before: 'お問い合わせの情報の扱いは', label: 'プライバシーポリシー', after: 'をご覧ください。' },
-  submit: 'メールの文面を作る',
+  honeypot: 'この欄は空のままにしてください',
+  submit: '送信する',
+  sending: '送信しています…',
   errorTitle: '入力内容をご確認ください',
   errors: {
+    nameRequired: 'お名前を入力してください',
+    nameLong: `お名前は${NAME_MAX}文字以内で入力してください`,
+    emailRequired: 'メールアドレスを入力してください',
     emailAt: 'メールアドレスに @ が含まれていません',
     emailFormat: 'メールアドレスの形式が正しくありません（例：name@example.com）',
     emailLong: `メールアドレスは${EMAIL_MAX}文字以内で入力してください`,
-    categoryRequired: 'お問い合わせ種別を選んでください',
-    messageShort: `お問い合わせ内容を${MESSAGE_MIN}文字以上で入力してください`,
-    messageLong: `お問い合わせ内容は${MESSAGE_MAX.toLocaleString('ja-JP')}文字以内で入力してください`,
-    nameLong: `お名前は${NAME_MAX}文字以内で入力してください`,
-    nameUrl: 'お名前にURLは入力できません',
+    messageRequired: '内容を入力してください',
+    messageLong: `内容は${MESSAGE_MAX.toLocaleString('ja-JP')}文字以内で入力してください`,
   },
-  ready: {
-    heading: 'メールアプリで送信してください',
-    body: '下のボタンを押すと、お使いのメールアプリが開き、宛先・件名・本文が入ります。内容を確かめて送信してください。送信が終わるまで、お問い合わせは届きません。',
-    open: 'メールアプリで送る',
-    fallbackHeading: 'メールアプリが開かないとき',
-    fallbackBody:
-      'メールアプリが開かないときや、本文が途中で切れるときは、次の宛先に、件名と本文をコピーして送ってください。返信は数日かかることがあります。',
-    toLabel: '宛先',
-    subjectLabel: '件名',
-    bodyLabel: '本文',
-    copyTo: '宛先をコピー',
-    copySubject: '件名をコピー',
-    copyBody: '本文をコピー',
-    copied: 'コピーしました',
-    copyFailed: 'コピーできませんでした。文字を長押し（または選択）してコピーしてください',
-    edit: '入力を直す',
-  },
-  /** メールの件名と本文（入力した値を差し込むだけで、文は作らない） */
-  mail: {
-    subject: `【${SITE_NAME}】お問い合わせ（{category}）`,
-    category: '【お問い合わせ種別】',
-    name: '【お名前】',
-    replyTo: '【ご返信先】',
-    message: '【お問い合わせ内容】',
-    unset: '（未入力）',
-    replyToUnset: '（未入力：送信に使ったメールアドレス）',
-    footer: `―― ${SITE_NAME}（${SITE_URL}）のお問い合わせフォームから作成`,
-  },
+  sent: 'お問い合わせを受け付けました。内容を確認のうえ、必要に応じてご連絡いたします。',
+  failed: '送信に失敗しました。時間をおいて再度お試しください。',
 } as const;

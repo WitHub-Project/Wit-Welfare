@@ -7,7 +7,12 @@ async function analyticsConfigured(page: Page): Promise<boolean> {
   return page.evaluate(() => {
     const csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') ?? '';
     const connect = csp.split(';').find((d) => d.trim().startsWith('connect-src')) ?? '';
-    return connect.trim().split(/\s+/u).length > 2;
+    // 'self' と、お問い合わせの受付先の2つ（P31-01）のほかにオリジンがあれば、解析の収集先
+    const fixed = ['connect-src', "'self'", 'https://script.google.com', 'https://script.googleusercontent.com'];
+    return connect
+      .trim()
+      .split(/\s+/u)
+      .some((t) => !fixed.includes(t));
   });
 }
 
@@ -46,7 +51,7 @@ test('「外部送信について」のページで、送信先・送る情報�
   await setupWithPatient(page);
   await openInfo(page, '外部送信について');
   const configured = await analyticsConfigured(page);
-  await expect(page.getByText(configured ? /この版では、下の「外部送信」を行っています/u : /外部への送信は行っていません/u)).toBeVisible();
+  await expect(page.getByText(configured ? /この版では、下の「外部送信」を行っています/u : /アクセス解析の送信は行っていません/u)).toBeVisible();
   for (const h of ['アクセス解析（Google アナリティクス）', '送信を止める方法', '広告について', '外部へ送信しない情報']) {
     await expect(page.getByRole('heading', { name: h, exact: true })).toBeVisible();
   }
