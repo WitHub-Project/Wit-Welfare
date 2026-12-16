@@ -10,6 +10,17 @@ export const TEST_PATIENT = '花子';
  * （初回の同意の確認はない。既定のオンのままを試すときは keepAnalyticsDefault。P19-02・P20-01）
  */
 export async function setupWithPatient(page: Page, opts: { keepAnalyticsDefault?: boolean } = {}): Promise<void> {
+  await setupAdmin(page, opts);
+  await page.getByRole('button', { name: '患者を選ぶ' }).click();
+  await page.getByRole('button', { name: '＋ 登録' }).click();
+  await page.getByLabel('呼ばれたい名前（必須）').fill(TEST_PATIENT);
+  await page.getByLabel(/同意を得ました/).check();
+  await page.getByRole('button', { name: '登録する' }).click();
+  await expect(page.getByText(`${TEST_PATIENT}さん`).first()).toBeVisible();
+}
+
+/** 初回の準備（管理者の登録）だけをして、患者を選んでいないホームで止める */
+export async function setupAdmin(page: Page, opts: { keepAnalyticsDefault?: boolean } = {}): Promise<void> {
   if (!opts.keepAnalyticsDefault) {
     await page.addInitScript(() => {
       if (!localStorage.getItem('yorisoi:analytics-consent')) localStorage.setItem('yorisoi:analytics-consent', 'denied');
@@ -25,11 +36,4 @@ export async function setupWithPatient(page: Page, opts: { keepAnalyticsDefault?
   await page.getByLabel('PIN（もう一度）').fill(TEST_ADMIN.pin);
   await page.getByRole('button', { name: '始める' }).click();
   await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeVisible({ timeout: 60_000 });
-
-  await page.getByRole('button', { name: '患者を選ぶ' }).click();
-  await page.getByRole('button', { name: '＋ 登録' }).click();
-  await page.getByLabel('呼ばれたい名前（必須）').fill(TEST_PATIENT);
-  await page.getByLabel(/同意を得ました/).check();
-  await page.getByRole('button', { name: '登録する' }).click();
-  await expect(page.getByText(`${TEST_PATIENT}さん`).first()).toBeVisible();
 }

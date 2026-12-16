@@ -35,7 +35,8 @@ export function Home() {
         <Button onClick={() => nav('/patients')}>{t.home.choosePatient}</Button>
       </Card>
 
-      <Button variant="primary" size="xl" className="w-full" disabled={!usable} onClick={() => nav('/support')}>
+      {/* 患者を選んでいないときも押せる。聞き取りの画面が、クイック入力と同じく「患者を選んでください」と「患者を選ぶ」を出す（P30-01） */}
+      <Button variant="primary" size="xl" className="w-full" disabled={Boolean(patient) && !usable} onClick={() => nav('/support')}>
         🎙️ {t.home.start}
       </Button>
 

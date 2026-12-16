@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { setupWithPatient, TEST_PATIENT } from './fixtures';
+import { setupAdmin, setupWithPatient, TEST_PATIENT } from './fixtures';
 
 test('クイック入力で共感・傾聴・転換の3枚（各6件）が出て、評価まで記録できる', async ({ page }) => {
   await setupWithPatient(page);
@@ -196,4 +196,15 @@ test('食事・入浴・排せつの工夫：記事の最後に広告の枠（�
   await expect(ad.locator('img').nth(1)).toHaveAttribute('src', 'https://www14.a8.net/0.gif?a8mat=4BIS2Q+66O50Y+2HOM+BWGDT');
   // 文字のリンクは1つだけが読み上げ・キーボードの対象（画像のリンクは隠す）
   await expect(ad.getByRole('link')).toHaveCount(1);
+});
+
+test('患者を選ばずに「聞き取り開始」を押すと、クイック入力と同じく「患者を選んでください」と「患者を選ぶ」が出る（P30-01）', async ({ page }) => {
+  await setupAdmin(page);
+  const start = page.getByRole('button', { name: /聞き取り開始/ });
+  await expect(start).toBeEnabled();
+  await start.click();
+  await expect(page).toHaveURL(/#\/support$/u);
+  await expect(page.getByText('患者を選んでください')).toBeVisible();
+  await page.getByRole('button', { name: '患者を選ぶ' }).click();
+  await expect(page).toHaveURL(/#\/patients$/u);
 });
