@@ -35,7 +35,8 @@ export class VaultError extends Error {
       | 'not-setup'
       | 'already-setup'
       | 'no-pin'
-      | 'has-pin',
+      | 'has-pin'
+      | 'bad-name',
     message: string,
     readonly retryAt?: number,
   ) {
@@ -54,6 +55,11 @@ export function validatePin(pin: string): void {
 }
 
 /** PIN を登録しているか（PIN を使わない利用者は deviceKey だけを持つ） */
+/** 初めての登録で名前を入れなかったときの名前（P33-01） */
+export const DEFAULT_ADMIN_NAME = '管理人';
+/** 表示名の長さの上限 */
+export const NAME_MAX = 40;
+
 export function hasPin(user: Pick<UserRec, 'wrapped'> | null | undefined): boolean {
   return Boolean(user?.wrapped);
 }
@@ -138,7 +144,7 @@ export class Vault implements KeySource {
     const keys = pin === undefined ? { deviceKey: await sealDekForDevice(dek, dwk, id) } : { wrapped: await wrapDek(dek, pin, dwk, id, kdf) };
     const user: UserRec = {
       id,
-      displayName: displayName.trim() || '管理者',
+      displayName: displayName.trim().slice(0, NAME_MAX) || DEFAULT_ADMIN_NAME,
       role: 'admin',
       patientIds: [],
       ...keys,
@@ -282,6 +288,19 @@ export class Vault implements KeySource {
     const wrapped = await wrapDek(dek, newPin, dwk, me.id, this.kdf());
     await this.db.users.update(me.id, { wrapped });
     this.current = { ...me, wrapped };
+  }
+
+  /** 今の利用者が自分の表示名を変える（P33-01）。役割にかかわらずできる */
+  async renameMe(displayName: string): Promise<UserRec> {
+    const me = this.current;
+    if (!me) throw new VaultError('no-user', 'ロックを解除してください');
+    const name = displayName.trim();
+    if (!name) throw new VaultError('bad-name', '名前を入力してください');
+    if (name.length > NAME_MAX) throw new VaultError('bad-name', `名前は${NAME_MAX}文字までにしてください`);
+    await this.db.users.update(me.id, { displayName: name });
+    this.current = { ...me, displayName: name };
+    this.emit();
+    return this.current;
   }
 
   async updateUser(userId: string, patch: Partial<Pick<UserRec, 'displayName' | 'role' | 'patientIds'>>): Promise<void> {

@@ -79,3 +79,34 @@ test('PINのロックは任意：初めての画面は名前だけで始め、�
   await passPrivate(page, page.getByText('ロックされています'));
   await expect(page.getByText('ロックされています')).toBeVisible();
 });
+
+test('名前の登録は任意：入れずに始めると「管理人」と表示し、あとから設定で名前を変えられる（P33-01）', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('yorisoi:analytics-consent')) localStorage.setItem('yorisoi:analytics-consent', 'denied');
+  });
+  await page.goto('./');
+  await passPrivate(page, page.getByRole('heading', { name: '使う方の登録' }));
+  await expect(page.getByText(/入れなくても始められます/u)).toBeVisible();
+  // 名前を入れなくても「始める」を押せる
+  await page.getByRole('button', { name: '始める' }).click();
+  const home = page.getByRole('button', { name: /聞き取り開始/ });
+  await expect(home).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('管理人さん')).toBeVisible();
+
+  // 設定で名前を変える
+  await page.getByRole('navigation', { name: 'メニュー' }).getByRole('link', { name: '設定' }).click();
+  await expect(page.getByRole('heading', { name: '使う方の名前' })).toBeVisible();
+  const field = page.getByRole('textbox', { name: /お名前（表示用）/u });
+  await expect(field).toHaveValue('管理人');
+  const save = page.getByRole('button', { name: '名前を変える' });
+  await expect(save).toBeDisabled();
+  await field.fill('まこと');
+  await save.click();
+  await expect(page.getByText('名前を変えました')).toBeVisible();
+  await expect(page.getByText('まことさん')).toBeVisible();
+
+  // 読み直しても変えた名前のまま
+  await page.reload();
+  await passPrivate(page, page.getByText('まことさん'));
+  await expect(page.getByText('まことさん')).toBeVisible();
+});

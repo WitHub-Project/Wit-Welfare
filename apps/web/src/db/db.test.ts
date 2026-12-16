@@ -127,6 +127,19 @@ describe('PIN を使わない利用者（P32-01）', () => {
     expect((await s.patients.get('p1'))!.callName).toBe('患者p1');
   });
 
+  it('名前を入れずに始めると「管理人」になり、あとで自分の名前を変えられる（P33-01）', async () => {
+    const db = new YorisoiDB(`test-${n++}`);
+    const s = new DataStore(db, { kdf: fastKdf, now: () => 1_800_000_000_000 });
+    const me = await s.vault.setup('  ');
+    expect(me.displayName).toBe('管理人');
+    await expect(s.vault.renameMe(' ')).rejects.toMatchObject({ code: 'bad-name' });
+    await expect(s.vault.renameMe('あ'.repeat(41))).rejects.toMatchObject({ code: 'bad-name' });
+    expect((await s.vault.renameMe(' まこと ')).displayName).toBe('まこと');
+    expect((await s.db.users.get(me.id))!.displayName).toBe('まこと');
+    s.vault.lock();
+    await expect(s.vault.renameMe('だれか')).rejects.toMatchObject({ code: 'no-user' });
+  });
+
   it('PIN のない管理者は、ほかの利用者を追加できない', async () => {
     const s = await pinless();
     await expect(s.vault.addUser('246810', { displayName: 'スタッフ', role: 'staff', pin: '135790', patientIds: [] })).rejects.toMatchObject({ code: 'no-pin' });

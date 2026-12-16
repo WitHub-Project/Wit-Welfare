@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '../app/state';
 import { store } from '../app/services';
-import { VaultError } from '../db/vault';
+import { NAME_MAX, VaultError } from '../db/vault';
 import { detectCapabilities } from '../lib/capabilities';
 import { t } from '../messages/ja';
 import { AppTitle } from '../ui/AppTitle';
@@ -103,11 +103,11 @@ export function Setup() {
               void submit();
             }}
           >
-            <Field label={t.setup.adminName} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" required />
+            <Field label={t.setup.adminName} hint={M.nameHint} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" maxLength={NAME_MAX} />
             <p className="text-sm">{M.lockNote}</p>
             {reregister && <Toggle label={M.t05 /* この端末の記録がすべて消えることを理解しました */} checked={eraseOk} onChange={setEraseOk} />}
             {error && <Banner tone="alert">{error}</Banner>}
-            <Button type="submit" variant="primary" size="lg" className="w-full" disabled={busy || (reregister && !eraseOk) || !name.trim()}>
+            <Button type="submit" variant="primary" size="lg" className="w-full" disabled={busy || (reregister && !eraseOk)}>
               {busy ? t.common.loading : reregister ? M.t07 /* 記録を消して登録する */ : t.setup.start}
             </Button>
           </form>

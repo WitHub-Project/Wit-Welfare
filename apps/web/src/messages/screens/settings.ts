@@ -89,6 +89,12 @@ export const settingsText = {
   profileDone: "設定を読み込みました",
   benchLink: "この端末の性能を測る（実機の確認用）",
   tuningExport: "声かけの選び方の調整用の記録を書き出す（発話の文字・名前・日時は含みません）",
+  // 使う方の名前（P33-01）
+  nameTitle: "使う方の名前",
+  nameLabel: "お名前（表示用）",
+  nameHint: "画面の右上と、ロック画面に出る名前です。",
+  nameSave: "名前を変える",
+  nameDone: "名前を変えました",
   // PIN を登録していないとき（P32-01）
   noPin: "PINを登録していないため、ロックはかかりません（自動ロックもしません）。ロックが必要になったら、PINを登録してください。",
   noPinLink: "PINを登録してロックを使う",

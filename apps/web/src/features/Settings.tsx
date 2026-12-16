@@ -5,7 +5,7 @@ import { store } from '../app/services';
 import { useApp } from '../app/state';
 import { formatBytes, requestPersistence, storageStatus, type StorageStatus } from '../db/storage';
 import type { Role, UserRec } from '../db/types';
-import { hasPin, VaultError } from '../db/vault';
+import { hasPin, NAME_MAX, VaultError } from '../db/vault';
 import { detectCapabilities } from '../lib/capabilities';
 import { download } from '../lib/backup';
 import { buildProfile, parseProfile, type FacilityProfile } from '../lib/facility-profile';
@@ -41,6 +41,8 @@ export function Settings() {
   return (
     <Page title={M.t04 /* 設定 */}>
       {msg && <Banner tone="ok">{msg}</Banner>}
+
+      <RenameMe />
 
       <Card className="space-y-3">
         <h2 className="text-lg font-bold">{M.t05 /* 表示 */}</h2>
@@ -244,6 +246,52 @@ export function Settings() {
         </p>
       </Card>
     </Page>
+  );
+}
+
+/** 使う方の名前を変える（P33-01）。初めての画面で名前を入れなかったとき（「管理人」）も、ここで変えられる */
+function RenameMe() {
+  const { user, renameMe } = useApp();
+  const [name, setName] = useState(user?.displayName ?? '');
+  const [err, setErr] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  return (
+    <Card className="space-y-3">
+      <h2 className="text-lg font-bold">{M.nameTitle}</h2>
+      <form
+        className="space-y-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setErr(null);
+          setDone(false);
+          try {
+            await renameMe(name);
+            setDone(true);
+          } catch (x) {
+            setErr(x instanceof VaultError ? x.message : String(x));
+          }
+        }}
+      >
+        <Field
+          label={M.nameLabel}
+          hint={M.nameHint}
+          value={name}
+          onChange={(e) => (setName(e.target.value), setDone(false))}
+          autoComplete="off"
+          maxLength={NAME_MAX}
+          required
+        />
+        {err && <Banner tone="alert">{err}</Banner>}
+        {done && (
+          <p role="status" className="text-sm font-bold text-brand dark:text-[#9fd1bf]">
+            {M.nameDone}
+          </p>
+        )}
+        <Button type="submit" size="sm" variant="primary" disabled={!name.trim() || name.trim() === user?.displayName}>
+          {M.nameSave}
+        </Button>
+      </form>
+    </Card>
   );
 }
 

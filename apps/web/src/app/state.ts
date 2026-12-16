@@ -40,6 +40,8 @@ interface AppState {
   cancelReregister(): void;
   /** この端末の記録を消して、新しい管理者を登録する */
   reregisterAdmin(name: string, pin?: string): Promise<UserRec>;
+  /** 今の利用者の表示名を変える（P33-01） */
+  renameMe(name: string): Promise<void>;
   /** 設定済みの端末を開く。PIN のない利用者が1人だけなら、そのまま開く（P32-01） */
   openOrLock(): Promise<void>;
   refreshModels(): Promise<void>;
@@ -80,6 +82,12 @@ export const useApp = create<AppState>((set, get) => ({
   ignorePrivate() {
     set({ privateIgnored: true });
     void store.vault.isSetUp().then((s) => (s ? get().openOrLock() : set({ phase: 'setup' })));
+  },
+
+  async renameMe(name) {
+    const user = await store.vault.renameMe(name);
+    set({ user });
+    await store.audit.append(user.id, 'settings', user.id, 'displayName');
   },
 
   async openOrLock() {
