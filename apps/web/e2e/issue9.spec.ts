@@ -52,17 +52,20 @@ test('「外部送信について」のページで、送信先・送る情報�
   await openInfo(page, '外部送信について');
   const configured = await analyticsConfigured(page);
   await expect(page.getByText(configured ? /この版では、下の「外部送信」を行っています/u : /アクセス解析の送信は行っていません/u)).toBeVisible();
-  for (const h of ['アクセス解析（Google アナリティクス）', '送信を止める方法', '広告について', '外部へ送信しない情報']) {
+  for (const h of ['アクセス解析（Google アナリティクス）', '送信を止める方法', '広告について', 'お問い合わせフォーム', '外部へ送信しない情報']) {
     await expect(page.getByRole('heading', { name: h, exact: true })).toBeVisible();
   }
-  // 表は2つ：アクセス解析と、広告の画像（P29-01）
-  await expect(page.getByRole('table')).toHaveCount(2);
+  // 表は3つ：アクセス解析と、広告の画像（P29-01）と、お問い合わせフォーム（P31-01）
+  await expect(page.getByRole('table')).toHaveCount(3);
   const table = page.getByRole('table').first();
   await expect(table.getByRole('rowheader', { name: '送信先' })).toBeVisible();
   await expect(table.getByRole('cell', { name: /Google LLC/u })).toBeVisible();
   const ads = page.getByRole('table').nth(1);
   await expect(ads.getByRole('cell', { name: /楽天グループ株式会社/u })).toBeVisible();
   await expect(ads.getByRole('cell', { name: /株式会社ファンコミュニケーションズ/u })).toBeVisible();
+  const contact = page.getByRole('table').nth(2);
+  await expect(contact.getByRole('cell', { name: /Google Apps Script/u })).toBeVisible();
+  await expect(contact.getByRole('cell', { name: /「送信する」を押したときだけ/u })).toBeVisible();
   await expect(page.getByText(/初めに同意の確認を出しません/u)).toBeVisible();
   await expect(page.getByText(/広告を配信するためのスクリプトのタグを使わず/u)).toBeVisible();
   // Google の方針への外部リンクは新しいタブで開く
