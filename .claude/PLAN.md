@@ -549,6 +549,10 @@ score(t) = w_sim·f_sim + w_emo·f_emo + w_flow·f_flow + w_fit·f_fit
 
 - [x] **P28-01 新しい名前に合わせる** — 依頼者が GitHub のリポジトリを `WitHub-Project/kaigo-test` から `WitHub-Project/Wit-Welfare` に、Cloudflare の Worker を `yorisoi-note` から `wit-welfare` に変えた。`tools/cloudflare/cloudflare.config.ts` の Worker 名を `wit-welfare` にする（Workers Builds と `pnpm deploy:cf` が古い名前で別の Worker を作らないように）。手元の origin を新しい URL にし、ADR-0017・PLAN 10.1・実証の手引きの名前を直す。手元のフォルダ名とパッケージ名（`yorisoi-note`・`@yorisoi/*`）は変えない。依存：P24-03
 
+### P29 記事の広告
+
+- [ ] **P29-01 「食事・入浴・排せつの工夫」に楽天の広告** — 依頼「上の素材を、「知って得する！お役立ちナビ」内の、「食事・入浴・排せつの工夫」の説明文に添付してほしい。添付場所は、説明文の最後に添付して。」（2026-12-16、A8 経由の楽天の素材）。記事の最後に「広告」のラベルを付けた枠を出し、素材のリンク（URL はそのまま）・商品名・価格の文を文字のリンクで載せる。素材の商品画像と計測用の 1px の画像は、CSP（`img-src 'self'`）と COEP で読み込めず、プライバシーポリシーの「広告の事業者へ利用者の情報を送らない」とも合わないので入れない（ADR-0012 と同じ。画像も出すかは依頼者に確かめる）。依存：P21-01
+
 ---
 
 ## 6. 依存関係の全体像

@@ -179,3 +179,17 @@ test('相談できる窓口：国の検索ページへのリンクと、画面�
   await expect(memo).not.toContainText('施設を探したい');
   await expect(page.getByRole('radio', { name: '家族' })).not.toBeChecked();
 });
+
+test('食事・入浴・排せつの工夫：記事の最後に広告の文字のリンクがある（P29-01）', async ({ page }) => {
+  await setupWithPatient(page);
+  await page.goto('./#/navi/daily');
+  const ad = page.getByRole('region', { name: '広告' });
+  await expect(ad).toBeVisible();
+  const link = ad.getByRole('link', { name: /ひまわり ニュープロパッドナイト/ });
+  await expect(link).toHaveAttribute('href', /^https:\/\/rpx\.a8\.net\/svt\/ejp\?a8mat=4BIS2Q\+66O50Y\+2HOM\+BWGDT&rakuten=y&a8ejpredirect=/u);
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', /sponsored/u);
+  await expect(ad.getByText('価格:9834円 (2026/12/16 13:52時点) 感想(120件)')).toBeVisible();
+  // 外部の画像は出さない（CSP の img-src 'self'）
+  await expect(ad.locator('img')).toHaveCount(0);
+});

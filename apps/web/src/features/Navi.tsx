@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Button, Card, Empty, NavTile, Page, TextArea } from '../ui/kit';
-import { naviText as M, type NaviItem, type NaviSection } from '../messages/screens/navi';
+import { naviText as M, type AffiliateLink, type NaviItem, type NaviSection } from '../messages/screens/navi';
 import { buildConsultMemo } from '../lib/consult-memo';
 
 const items: readonly NaviItem[] = M.items;
@@ -55,6 +55,38 @@ function FacilityNavi() {
       )}
       <ul className="list-disc space-y-1 pl-5 text-sm text-ink/80 dark:text-white/80">
         {F.notes.map((n) => (
+          <li key={n}>{n}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * 記事の最後の広告（P29-01）。介護施設ナビと同じく、外部の画像・スクリプトは CSP で止めているので文字のリンクだけにする
+ */
+function ArticleAds({ ads }: { ads: readonly AffiliateLink[] }) {
+  const A = M.articleAds;
+  const links = ads.filter((l) => l.url.startsWith('https://'));
+  if (!links.length) return null;
+  return (
+    <section aria-label={A.region} className="space-y-3 rounded-xl border-2 border-black/15 p-4 dark:border-white/20">
+      <p>
+        <span className="rounded bg-ink/80 px-2 py-0.5 text-xs font-bold text-white dark:bg-white/80 dark:text-ink">{M.facility.pr}</span>
+      </p>
+      <ul className="space-y-3">
+        {links.map((l) => (
+          <li key={l.url}>
+            <a href={l.url} target="_blank" rel="sponsored noopener noreferrer" className="font-bold text-brand underline [overflow-wrap:anywhere] dark:text-[#9fd1bf]">
+              {l.label}
+              <span className="text-sm font-normal">{M.facility.newTab}</span>
+            </a>
+            {l.note && <p className="mt-1 text-sm">{l.note}</p>}
+          </li>
+        ))}
+      </ul>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-ink/80 dark:text-white/80">
+        {A.notes.map((n) => (
           <li key={n}>{n}</li>
         ))}
       </ul>
@@ -210,6 +242,7 @@ export function NaviArticle() {
             <p className="mt-2">{M.wipBody}</p>
           </div>
         )}
+        {item.ads && <ArticleAds ads={item.ads} />}
         {item.consult && <ConsultTools />}
       </Card>
       <p className="text-center">

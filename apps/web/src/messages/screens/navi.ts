@@ -33,6 +33,8 @@ export interface NaviItem {
   affiliate?: boolean;
   /** true なら、記事のあとに相談窓口の検索ページへのリンクと相談メモを出す（P21-01） */
   consult?: boolean;
+  /** 記事の最後に出す広告（アフィリエイト）の文字のリンク（P29-01）。「広告」のラベルを付けて囲んで出す */
+  ads?: readonly AffiliateLink[];
 }
 
 /** 介護施設ナビに載せる外部の検索サービス（アフィリエイトのリンク）。決まったら facility.links に足す */
@@ -561,6 +563,20 @@ const selfcare: readonly NaviSection[] = [
   },
 ];
 
+/**
+ * 「食事・入浴・排せつの工夫」の最後に出す広告（P29-01。依頼者から受け取った楽天の素材を A8 経由で）。
+ * 素材の画像（楽天の商品画像）と計測用の 1px の画像は、CSP（img-src 'self'）と COEP で読み込めず、
+ * プライバシーポリシーの「広告の事業者へ利用者の情報を送らない」とも合わないので、文字のリンクと価格の文だけにする
+ */
+const dailyAds: readonly AffiliateLink[] = [
+  {
+    label:
+      '大人用紙おむつ ひまわり ニュープロパッドナイト (6回吸収) ケース(合計180枚入[30枚×6袋]) ｜ オムツパット 尿とりパッド 尿取りパッド 尿取りパット 尿とりパット 長時間 夜間 大人用 介護用 紙おむつ 介護用紙オムツ 尿漏れパッド 介護用品 ひまわり ｜',
+    url: 'https://rpx.a8.net/svt/ejp?a8mat=4BIS2Q+66O50Y+2HOM+BWGDT&rakuten=y&a8ejpredirect=https%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2Fg00pve34.2bo112ef.g00pve34.2bo12827%2Fa26121600863_4BIS2Q_66O50Y_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252Fhimawari-kaigo%252F10005164%252F%26m%3Dhttp%253A%252F%252Fm.rakuten.co.jp%252Fhimawari-kaigo%252Fi%252F10005164%252F%26rafcid%3Dwsc_i_is_a9f492a7-8ef9-40e2-ab89-4bc43a1ee283',
+    note: '価格:9834円 (2026/12/16 13:52時点) 感想(120件)',
+  },
+];
+
 export const naviText = {
   title: '知って得する！お役立ちナビ',
   homeSub: '介護に役立つ情報',
@@ -572,7 +588,7 @@ export const naviText = {
   items: [
     { id: 'basics', icon: '🧠', title: '認知症の基礎知識', sub: 'もの忘れとの違い・症状・原因・予防', body: basics },
     { id: 'validation', icon: '🤝', title: 'バリデーションのコツ', sub: '傾聴・共感・転換の3つのステップ', body: validation },
-    { id: 'daily', icon: '🍚', title: '食事・入浴・排せつの工夫', sub: '毎日のケアを楽にするヒント', body: daily },
+    { id: 'daily', icon: '🍚', title: '食事・入浴・排せつの工夫', sub: '毎日のケアを楽にするヒント', body: daily, ads: dailyAds },
     { id: 'sleep', icon: '🌙', title: '夕方・夜の落ち着かなさ', sub: '眠りと生活リズムの整え方', body: sleep },
     { id: 'home', icon: '🏠', title: '住まいと安全の工夫', sub: '転倒・火の元・誤飲・外出への備え', body: home },
     { id: 'insurance', icon: '📄', title: '介護保険・制度の使い方', sub: '申請の流れ・サービス・お金のルール', body: insurance },
@@ -594,6 +610,14 @@ export const naviText = {
     ],
     newTab: '（新しいタブで開きます）',
     links: [] as readonly AffiliateLink[],
+  },
+  /** 記事の最後の広告の枠（P29-01） */
+  articleAds: {
+    region: '広告',
+    notes: [
+      'この枠は広告です。リンク先は外部のサイト（楽天市場）で、当サイトが紹介料を受け取ることがあります。価格は表示の時点のもので、変わることがあります。',
+      'リンクを押しても、患者さんの情報（呼び名・記録など）は送られません。リンク先での情報の扱いは、リンク先の方針によります。',
+    ],
   },
   /** 相談できる窓口（P21-01）：国の検索ページへのリンクと、電話の前の相談メモ。メモは画面の中だけで使い、保存も送信もしない */
   consult: {
