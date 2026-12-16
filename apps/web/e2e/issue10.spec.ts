@@ -97,8 +97,11 @@ test('「法務の確認を受ける前の原案です」を出さず、外部�
     await openInfo(page, name);
     await expect(page.getByText(/法務の確認を受ける前の原案/u)).toHaveCount(0);
   }
-  const cell = page.getByRole('row', { name: /送信される情報/u }).getByRole('cell');
-  await expect(cell).toHaveText(/^開いた画面の種類、開いた日時、/u);
+  // 表は2つ（アクセス解析と、広告の画像：P29-01）。どちらにも画面の例は載せない
+  const cells = page.getByRole('row', { name: /送信される情報/u }).getByRole('cell');
+  await expect(cells).toHaveCount(2);
+  await expect(cells.first()).toHaveText(/^開いた画面の種類、開いた日時、/u);
+  await expect(cells.nth(1)).toHaveText(/^画像の URL に含まれる広告の番号、/u);
   await expect(page.getByText(/患者のプロフィール/u)).toHaveCount(0);
   await expect(page.getByText(/お問い合わせのフォームの入力も、本アプリからは送りません/u)).toBeVisible();
 
