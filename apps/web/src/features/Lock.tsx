@@ -132,6 +132,10 @@ export function LockRegister() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const already = hasPin(user);
+  // 設定などの下の方から来ても、説明が見えるよう上から出す
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   async function submit() {
     setError(null);
