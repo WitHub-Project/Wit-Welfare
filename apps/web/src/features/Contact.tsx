@@ -110,9 +110,6 @@ export function ContactForm() {
   const rest = MESSAGE_MAX - charLength(input.message);
   const counter = rest >= 0 ? fill(C.message.rest, { n: rest.toLocaleString('ja-JP') }) : fill(C.message.over, { n: (-rest).toLocaleString('ja-JP') });
   const invalid = (f: ContactField) => (errors[f] ? true : undefined);
-  const ref = (f: ContactField) => (el: HTMLElement | null) => {
-    controls.current[f] = el;
-  };
 
   return (
     <Card className="space-y-4" aria-labelledby={id('title')}>
@@ -168,7 +165,9 @@ export function ContactForm() {
           </label>
           <input
             id={id('name')}
-            ref={ref('name')}
+            ref={(el) => {
+              controls.current.name = el;
+            }}
             type="text"
             autoComplete="name"
             maxLength={NAME_MAX}
@@ -192,7 +191,9 @@ export function ContactForm() {
           </label>
           <input
             id={id('email')}
-            ref={ref('email')}
+            ref={(el) => {
+              controls.current.email = el;
+            }}
             type="email"
             inputMode="email"
             autoComplete="email"
@@ -241,7 +242,9 @@ export function ContactForm() {
           </p>
           <textarea
             id={id('message')}
-            ref={ref('message')}
+            ref={(el) => {
+              controls.current.message = el;
+            }}
             rows={7}
             placeholder={C.message.placeholder}
             value={input.message}
