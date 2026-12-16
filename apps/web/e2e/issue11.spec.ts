@@ -29,8 +29,9 @@ test('PINのロックは任意：初めての画面は名前だけで始め、�
   await expect(page.getByText(/PINによるロックは任意です/u)).toBeVisible();
   await expect(page.getByText(/デモ/u)).toHaveCount(0);
   await expect(page.getByLabel('PIN（6桁以上の数字）')).toHaveCount(0);
+  // 名前は任意なので、入れる前から押せる（P33-01）
   const start = page.getByRole('button', { name: '始める' });
-  await expect(start).toBeDisabled();
+  await expect(start).toBeEnabled();
   await shot(page, info, '01-first-visit');
 
   await page.getByLabel('お名前（表示用）').fill(TEST_ADMIN.name);
