@@ -1,4 +1,17 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+/** 初めての画面まで進む。プライベートブラウズと推定された端末（WebKit など）では「このまま試す」を押す */
+async function toSetup(page: Page): Promise<void> {
+  const tryAnyway = page.getByRole('button', { name: /このまま試す/ });
+  const setupTitle = page.getByRole('heading', { name: '使う方の登録' });
+  await expect(tryAnyway.or(setupTitle)).toBeVisible({ timeout: 60_000 });
+  if (await tryAnyway.isVisible()) {
+    // プライベートブラウズの案内のあいだは、紹介文を残す
+    await expect(page.locator('#seo-intro')).toHaveCount(1);
+    await tryAnyway.click();
+  }
+  await expect(setupTitle).toBeVisible({ timeout: 60_000 });
+}
 
 /**
  * 検索向けのページ（P35-01〜03、ADR-0022）：記事ごとの静的なページ、トップの紹介文、構造化データ、サイトマップ
@@ -22,7 +35,7 @@ test('記事ごとのページが、アプリを読み込まずに本文と構�
 
   // ほかの記事・一覧・アプリへ移れる
   await page.getByRole('link', { name: '寄り添いノートを開く' }).first().click();
-  await expect(page.getByRole('heading', { name: '使う方の登録' })).toBeVisible({ timeout: 60_000 });
+  await toSetup(page);
 });
 
 test('記事の一覧とサイトマップがある（P35-01・P35-03）', async ({ page, request }) => {
@@ -46,6 +59,6 @@ test('トップの紹介文は、初めての画面が出ると消える（P35-0
   expect(html).toContain('"@type":"WebApplication"');
 
   await page.goto('./');
-  await expect(page.getByRole('heading', { name: '使う方の登録' })).toBeVisible({ timeout: 60_000 });
+  await toSetup(page);
   await expect(page.locator('#seo-intro')).toHaveCount(0);
 });
