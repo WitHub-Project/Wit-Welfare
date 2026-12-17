@@ -28,6 +28,9 @@ export async function storageStatus(): Promise<StorageStatus> {
  * シークレット（プライベート）モードらしいかを推定する。閉じるとデータが消えるため、記録を止めて警告する。
  * 確実ではないため、判定の根拠も返す
  */
+/** Firefox（Gecko）か。iPhone の Firefox は中身が Safari と同じなので含めない（P34-01） */
+export const isDesktopOrAndroidFirefox = (ua: string): boolean => /Firefox\//u.test(ua) && !/FxiOS/u.test(ua);
+
 export async function detectPrivateMode(): Promise<{ likely: boolean; reason?: string }> {
   try {
     const est = await navigator.storage?.estimate?.();
@@ -39,8 +42,10 @@ export async function detectPrivateMode(): Promise<{ likely: boolean; reason?: s
   } catch {
     /* 続けて別の方法で確かめる */
   }
-  // Firefox のプライベートでは Service Worker が使えない
-  if (window.isSecureContext && !('serviceWorker' in navigator)) return { likely: true, reason: 'serviceWorker' };
+  // Firefox のプライベートでは Service Worker が使えない。
+  // iPhone のアプリの中のブラウザ（Googleアプリなど）にも Service Worker はないため、Firefox のときだけ見る（P34-01）
+  if (window.isSecureContext && !('serviceWorker' in navigator) && isDesktopOrAndroidFirefox(navigator.userAgent))
+    return { likely: true, reason: 'serviceWorker' };
   // Safari のプライベートでは OPFS が使えない
   try {
     await navigator.storage?.getDirectory?.();

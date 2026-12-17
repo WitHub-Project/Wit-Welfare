@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { installGuideKey } from './install-guide';
+import { inAppBrowserName, installGuideKey } from './install-guide';
 
 const ua = (userAgent: string, platform = '', maxTouchPoints = 0) => ({ userAgent, platform, maxTouchPoints });
 
@@ -26,5 +26,20 @@ describe('installGuideKey（P11-04）', () => {
     expect(installGuideKey(ua('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:124.0) Gecko/20100101 Firefox/124.0'))).toBe('desktopFirefox');
     expect(installGuideKey(ua('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15', 'MacIntel', 0))).toBe('macSafari');
     expect(installGuideKey(ua('SomethingElse/1.0'))).toBe('other');
+  });
+});
+
+describe('inAppBrowserName（P34-01）', () => {
+  it('iPhone・iPad のアプリの中のブラウザの名前を返す', () => {
+    expect(inAppBrowserName(ua('Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) GSA/380.0.756128529 Mobile/15E148 Safari/604.1'))).toBe('Googleアプリ');
+    expect(inAppBrowserName(ua('Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/14.3.0'))).toBe('LINE');
+    expect(inAppBrowserName(ua('Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 320.0.0'))).toBe('Instagram');
+    expect(inAppBrowserName(ua('Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/450.0]'))).toBe('Facebook');
+  });
+
+  it('Safari・Chrome や Android では null', () => {
+    expect(inAppBrowserName(ua('Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1'))).toBeNull();
+    expect(inAppBrowserName(ua('Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/122.0 Mobile/15E148 Safari/604.1'))).toBeNull();
+    expect(inAppBrowserName(ua('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Mobile Safari/537.36 GSA/15.0'))).toBeNull();
   });
 });

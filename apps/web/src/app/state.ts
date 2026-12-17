@@ -11,8 +11,9 @@ import { DEFAULT_SETTINGS } from '../db/store';
 import { validatePin } from '../db/vault';
 import { store } from './services';
 import { migrateQuickButtons } from '../lib/quick-buttons';
+import { inAppBrowserName } from '../lib/install-guide';
 
-export type Phase = 'loading' | 'error' | 'private' | 'setup' | 'locked' | 'ready';
+export type Phase = 'loading' | 'error' | 'inapp' | 'private' | 'setup' | 'locked' | 'ready';
 export type ModelState = 'unknown' | 'missing' | 'downloading' | 'ready' | 'loading' | 'error';
 
 interface AppState {
@@ -25,6 +26,8 @@ interface AppState {
   /** 聞き取り中は自動ロックを止める */
   busy: boolean;
   privateIgnored: boolean;
+  /** アプリの中のブラウザで開いたときの、そのアプリの名前（P34-01） */
+  inAppName: string | null;
   /** ロック画面から「登録し直す」を選んだ（P16-02）。登録を済ませたときに記録を消す */
   reregister: boolean;
   models: Record<ModelGroup, { state: ModelState; progress?: DownloadProgress; error?: string; size?: number }>;
@@ -35,6 +38,8 @@ interface AppState {
   setBusy(b: boolean): void;
   updateSettings(patch: Partial<Settings>): Promise<void>;
   ignorePrivate(): void;
+  /** アプリの中のブラウザのまま使う（P34-01）。この端末では次から案内しない */
+  continueInApp(): Promise<void>;
   /** ロック画面から登録し直す画面へ（まだ何も消さない） */
   startReregister(): void;
   cancelReregister(): void;
@@ -50,159 +55,192 @@ interface AppState {
 }
 
 const LAST_PATIENT = 'yorisoi:last-patient';
+/** アプリの中のブラウザの案内を「このまま使う」で閉じた印（記録ではない。P34-01） */
+const INAPP_OK = 'yorisoi:inapp-ok';
 
-export const useApp = create<AppState>((set, get) => ({
-  phase: 'loading',
-  error: null,
-  content: null,
-  settings: DEFAULT_SETTINGS,
-  user: null,
-  patientId: null,
-  busy: false,
-  privateIgnored: false,
-  reregister: false,
-  models: { embed: { state: 'unknown' }, speech: { state: 'unknown' } },
+const inAppOk = (): boolean => {
+  try {
+    return localStorage.getItem(INAPP_OK) === '1';
+  } catch {
+    return false;
+  }
+};
 
-  async boot() {
-    try {
-      const content = await loadContent();
-      set({ content });
-      await ai().init(content.bundle, content.embeddings, content.manifest.models);
-      const priv = await detectPrivateMode();
-      const setUp = await store.vault.isSetUp();
-      if (priv.likely && !get().privateIgnored) set({ phase: 'private' });
-      else if (setUp) await get().openOrLock();
-      else set({ phase: 'setup' });
-      void get().refreshModels();
-    } catch (e) {
-      set({ phase: 'error', error: e instanceof Error ? e.message : String(e) });
-    }
-  },
+export const useApp = create<AppState>((set, get) => {
+  /** アプリの中のブラウザの案内のあと：プライベートブラウズかを確かめてから開く */
+  const afterInApp = async (): Promise<void> => {
+    const priv = await detectPrivateMode();
+    const setUp = await store.vault.isSetUp();
+    if (priv.likely && !get().privateIgnored) set({ phase: 'private' });
+    else if (setUp) await get().openOrLock();
+    else set({ phase: 'setup' });
+  };
+  return {
+    phase: 'loading',
+    error: null,
+    content: null,
+    settings: DEFAULT_SETTINGS,
+    user: null,
+    patientId: null,
+    busy: false,
+    privateIgnored: false,
+    inAppName: null,
+    reregister: false,
+    models: { embed: { state: 'unknown' }, speech: { state: 'unknown' } },
 
-  ignorePrivate() {
-    set({ privateIgnored: true });
-    void store.vault.isSetUp().then((s) => (s ? get().openOrLock() : set({ phase: 'setup' })));
-  },
-
-  async renameMe(name) {
-    const user = await store.vault.renameMe(name);
-    set({ user });
-    await store.audit.append(user.id, 'settings', user.id, 'displayName');
-  },
-
-  async openOrLock() {
-    const pinless = await store.vault.autoOpenUser();
-    if (!pinless) return set({ phase: 'locked' });
-    try {
-      await get().afterUnlock(await store.vault.openWithoutPin(pinless.id));
-    } catch {
-      set({ phase: 'locked' });
-    }
-  },
-
-  startReregister() {
-    set({ phase: 'setup', reregister: true });
-  },
-
-  cancelReregister() {
-    set({ phase: 'locked', reregister: false });
-  },
-
-  async reregisterAdmin(name, pin) {
-    // 消してから PIN が使えないと分かることがないよう、先に確かめる（PIN は任意：P32-01）
-    if (pin !== undefined) validatePin(pin);
-    await store.eraseAll();
-    sessionStorage.removeItem(LAST_PATIENT);
-    set({ patientId: null, settings: DEFAULT_SETTINGS });
-    const user = await store.vault.setup(name, pin);
-    set({ reregister: false });
-    return user;
-  },
-
-  async afterUnlock(user) {
-    const settings = await store.settings();
-    const content = get().content;
-    if (settings.quickButtons.length === 0 && content) settings.quickButtons = content.bundle.quickButtons;
-    // 以前の既定の名前で保存されたボタンは、今の名前にする（P15-01）
-    if (content) {
-      const migrated = migrateQuickButtons(settings.quickButtons, content.bundle.quickButtons);
-      if (migrated !== settings.quickButtons) {
-        settings.quickButtons = migrated;
-        await store.saveSettings({ quickButtons: migrated });
-      }
-    }
-    const last = sessionStorage.getItem(LAST_PATIENT);
-    set({ user, settings, phase: 'ready', patientId: last });
-    await store.audit.append(user.id, 'unlock');
-    void requestPersistence();
-    // 文の埋め込みのモデルがあれば先に読み込む（状況相談・分類の精度が上がる）
-    void get().loadModels('embed');
-  },
-
-  lock() {
-    const u = get().user;
-    if (u) void store.audit.append(u.id, 'lock').catch(() => undefined);
-    store.vault.lock();
-    set({ user: null, phase: 'locked', busy: false });
-  },
-
-  setPatient(id) {
-    if (id) sessionStorage.setItem(LAST_PATIENT, id);
-    else sessionStorage.removeItem(LAST_PATIENT);
-    set({ patientId: id });
-  },
-
-  setBusy(b) {
-    set({ busy: b });
-  },
-
-  async updateSettings(patch) {
-    const settings = await store.saveSettings(patch);
-    set({ settings });
-  },
-
-  async refreshModels() {
-    const api = ai();
-    const next = { ...get().models };
-    for (const g of ['embed', 'speech'] as ModelGroup[]) {
-      if (next[g].state === 'downloading' || next[g].state === 'loading') continue;
-      const loaded = (await api.status())[g === 'embed' ? 'embedder' : 'speech'];
-      const cached = loaded || (await api.modelsCached(g));
-      let size: number | undefined;
+    async boot() {
       try {
-        size = await api.modelSize(g);
-      } catch {
-        size = undefined;
+        const content = await loadContent();
+        set({ content });
+        await ai().init(content.bundle, content.embeddings, content.manifest.models);
+        const inAppName = inAppBrowserName({ userAgent: navigator.userAgent, platform: navigator.platform, maxTouchPoints: navigator.maxTouchPoints });
+        set({ inAppName });
+        if (inAppName && !inAppOk()) set({ phase: 'inapp' });
+        else await afterInApp();
+        void get().refreshModels();
+      } catch (e) {
+        set({ phase: 'error', error: e instanceof Error ? e.message : String(e) });
       }
-      next[g] = { state: cached ? 'ready' : 'missing', size };
-    }
-    set({ models: next });
-  },
+    },
 
-  async downloadModels(group) {
-    set({ models: { ...get().models, [group]: { ...get().models[group], state: 'downloading' } } });
-    try {
-      await ai().downloadModels(
-        group,
-        Comlink.proxy((p: DownloadProgress) => set({ models: { ...get().models, [group]: { ...get().models[group], state: 'downloading', progress: p } } })),
-      );
-      set({ models: { ...get().models, [group]: { ...get().models[group], state: 'ready', progress: undefined } } });
-      if (group === 'embed') void get().loadModels('embed');
-    } catch (e) {
-      set({ models: { ...get().models, [group]: { ...get().models[group], state: 'error', error: e instanceof Error ? e.message : String(e) } } });
-    }
-  },
+    async continueInApp() {
+      try {
+        localStorage.setItem(INAPP_OK, '1');
+      } catch {
+        /* 残せなくても、そのまま進む */
+      }
+      try {
+        await afterInApp();
+      } catch (e) {
+        set({ phase: 'error', error: e instanceof Error ? e.message : String(e) });
+      }
+    },
 
-  async loadModels(group) {
-    const api = ai();
-    try {
-      return group === 'embed' ? await api.loadEmbedder() : await api.loadSpeech();
-    } catch (e) {
-      set({ models: { ...get().models, [group]: { ...get().models[group], state: 'error', error: e instanceof Error ? e.message : String(e) } } });
-      return false;
-    }
-  },
-}));
+    ignorePrivate() {
+      set({ privateIgnored: true });
+      void store.vault.isSetUp().then((s) => (s ? get().openOrLock() : set({ phase: 'setup' })));
+    },
+
+    async renameMe(name) {
+      const user = await store.vault.renameMe(name);
+      set({ user });
+      await store.audit.append(user.id, 'settings', user.id, 'displayName');
+    },
+
+    async openOrLock() {
+      const pinless = await store.vault.autoOpenUser();
+      if (!pinless) return set({ phase: 'locked' });
+      try {
+        await get().afterUnlock(await store.vault.openWithoutPin(pinless.id));
+      } catch {
+        set({ phase: 'locked' });
+      }
+    },
+
+    startReregister() {
+      set({ phase: 'setup', reregister: true });
+    },
+
+    cancelReregister() {
+      set({ phase: 'locked', reregister: false });
+    },
+
+    async reregisterAdmin(name, pin) {
+      // 消してから PIN が使えないと分かることがないよう、先に確かめる（PIN は任意：P32-01）
+      if (pin !== undefined) validatePin(pin);
+      await store.eraseAll();
+      sessionStorage.removeItem(LAST_PATIENT);
+      set({ patientId: null, settings: DEFAULT_SETTINGS });
+      const user = await store.vault.setup(name, pin);
+      set({ reregister: false });
+      return user;
+    },
+
+    async afterUnlock(user) {
+      const settings = await store.settings();
+      const content = get().content;
+      if (settings.quickButtons.length === 0 && content) settings.quickButtons = content.bundle.quickButtons;
+      // 以前の既定の名前で保存されたボタンは、今の名前にする（P15-01）
+      if (content) {
+        const migrated = migrateQuickButtons(settings.quickButtons, content.bundle.quickButtons);
+        if (migrated !== settings.quickButtons) {
+          settings.quickButtons = migrated;
+          await store.saveSettings({ quickButtons: migrated });
+        }
+      }
+      const last = sessionStorage.getItem(LAST_PATIENT);
+      set({ user, settings, phase: 'ready', patientId: last });
+      await store.audit.append(user.id, 'unlock');
+      void requestPersistence();
+      // 文の埋め込みのモデルがあれば先に読み込む（状況相談・分類の精度が上がる）
+      void get().loadModels('embed');
+    },
+
+    lock() {
+      const u = get().user;
+      if (u) void store.audit.append(u.id, 'lock').catch(() => undefined);
+      store.vault.lock();
+      set({ user: null, phase: 'locked', busy: false });
+    },
+
+    setPatient(id) {
+      if (id) sessionStorage.setItem(LAST_PATIENT, id);
+      else sessionStorage.removeItem(LAST_PATIENT);
+      set({ patientId: id });
+    },
+
+    setBusy(b) {
+      set({ busy: b });
+    },
+
+    async updateSettings(patch) {
+      const settings = await store.saveSettings(patch);
+      set({ settings });
+    },
+
+    async refreshModels() {
+      const api = ai();
+      const next = { ...get().models };
+      for (const g of ['embed', 'speech'] as ModelGroup[]) {
+        if (next[g].state === 'downloading' || next[g].state === 'loading') continue;
+        const loaded = (await api.status())[g === 'embed' ? 'embedder' : 'speech'];
+        const cached = loaded || (await api.modelsCached(g));
+        let size: number | undefined;
+        try {
+          size = await api.modelSize(g);
+        } catch {
+          size = undefined;
+        }
+        next[g] = { state: cached ? 'ready' : 'missing', size };
+      }
+      set({ models: next });
+    },
+
+    async downloadModels(group) {
+      set({ models: { ...get().models, [group]: { ...get().models[group], state: 'downloading' } } });
+      try {
+        await ai().downloadModels(
+          group,
+          Comlink.proxy((p: DownloadProgress) => set({ models: { ...get().models, [group]: { ...get().models[group], state: 'downloading', progress: p } } })),
+        );
+        set({ models: { ...get().models, [group]: { ...get().models[group], state: 'ready', progress: undefined } } });
+        if (group === 'embed') void get().loadModels('embed');
+      } catch (e) {
+        set({ models: { ...get().models, [group]: { ...get().models[group], state: 'error', error: e instanceof Error ? e.message : String(e) } } });
+      }
+    },
+
+    async loadModels(group) {
+      const api = ai();
+      try {
+        return group === 'embed' ? await api.loadEmbedder() : await api.loadSpeech();
+      } catch (e) {
+        set({ models: { ...get().models, [group]: { ...get().models[group], state: 'error', error: e instanceof Error ? e.message : String(e) } } });
+        return false;
+      }
+    },
+  };
+});
 
 store.vault.subscribe(() => {
   if (!store.vault.unlocked && useApp.getState().phase === 'ready') useApp.setState({ phase: 'locked', user: null, busy: false });

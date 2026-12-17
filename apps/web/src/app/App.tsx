@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router';
 import { Backup } from '../features/Backup';
 import { CaseDetail, Cases } from '../features/Cases';
@@ -22,7 +22,7 @@ import { Setup } from '../features/Setup';
 import { Support } from '../features/support/Support';
 import { can } from '../lib/permissions';
 import { applyUpdateNow, useSwState } from '../lib/sw-register';
-import { APP_NAME, t } from '../messages/ja';
+import { APP_NAME, fmt, t } from '../messages/ja';
 import { Banner, Button } from '../ui/kit';
 import { AppTitle, BrandLogo } from '../ui/AppTitle';
 import { store } from './services';
@@ -257,6 +257,37 @@ function Shell() {
   );
 }
 
+/** アプリの中のブラウザで開いたときの案内（P34-01）。Safari で開くよう勧め、このまま使うこともできる */
+function InAppNotice() {
+  const { inAppName, continueInApp } = useApp();
+  const [copied, setCopied] = useState<'ok' | 'ng' | null>(null);
+  const address = `${window.location.origin}${window.location.pathname}`;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      setCopied('ok');
+    } catch {
+      setCopied('ng');
+    }
+  };
+  return (
+    <main className="mx-auto max-w-xl space-y-4 p-6">
+      <AppTitle size="lg" logo />
+      <h2 className="text-xl font-bold">{fmt(M.t13 /* {0}の中で開いています */, inAppName ?? '')}</h2>
+      <Banner tone="warn">{M.t14}</Banner>
+      <p>{M.t15}</p>
+      <div className="flex flex-wrap gap-3">
+        <Button variant="primary" onClick={() => void copy()}>
+          {M.t16}
+        </Button>
+        <Button onClick={() => void continueInApp()}>{M.t19}</Button>
+      </div>
+      {copied === 'ok' && <Banner tone="ok">{M.t17}</Banner>}
+      {copied === 'ng' && <Banner tone="alert">{fmt(M.t18 /* コピーできませんでした… */, window.location.host)}</Banner>}
+    </main>
+  );
+}
+
 export function App() {
   const { phase, error, ignorePrivate } = useApp();
   useTheme();
@@ -280,6 +311,8 @@ export function App() {
             {M.t09 /* 読み直す */}</Button>
         </main>
       );
+    case 'inapp':
+      return <InAppNotice />;
     case 'private':
       return (
         <main className="mx-auto max-w-xl space-y-4 p-6">

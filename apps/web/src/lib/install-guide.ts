@@ -28,6 +28,20 @@ export function isIosUa({ userAgent, platform, maxTouchPoints }: UaInfo): boolea
   return /iPad|iPhone|iPod/u.test(userAgent) || (platform === 'MacIntel' && (maxTouchPoints ?? 0) > 1);
 }
 
+/**
+ * iPhone・iPad のアプリの中のブラウザなら、そのアプリの名前を返す（P34-01）。
+ * そこで付けた記録は Safari やホーム画面のアプリとは別の場所に保存されるため、Safari で開くよう案内する
+ */
+export function inAppBrowserName(ua: UaInfo): string | null {
+  if (!isIosUa(ua)) return null;
+  const u = ua.userAgent;
+  if (/GSA\//u.test(u)) return 'Googleアプリ';
+  if (/Line\//u.test(u)) return 'LINE';
+  if (/Instagram/u.test(u)) return 'Instagram';
+  if (/FBAN|FBAV/u.test(u)) return 'Facebook';
+  return null;
+}
+
 export function installGuideKey(ua: UaInfo): InstallGuideKey {
   const u = ua.userAgent;
   if (isIosUa(ua)) {
