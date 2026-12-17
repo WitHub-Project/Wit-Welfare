@@ -25,4 +25,6 @@ export const staticPagesText = {
     'この記事は一般的な情報です。医療行為・診断・専門的な介護の助言に代わるものではありません。実際のケアの方針は、医師・ケアマネジャーなどの専門家にご相談ください。',
   /** 相談できる窓口の記事で、アプリの中だけにある「相談メモ」への案内 */
   consultMemoNote: '電話の前に相談したいことを整理する「相談メモ」は、アプリの「お役立ちナビ」→「相談できる窓口」で使えます。',
+  /** 構造化データ（WebApplication）の動作環境 */
+  browserRequirements: 'Chrome・Edge・Safari・Firefox の最新版',
 } as const;

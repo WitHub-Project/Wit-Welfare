@@ -72,7 +72,7 @@ export function topJsonLd() {
         description: setupText.intro.overview,
         applicationCategory: 'HealthApplication',
         operatingSystem: 'Any',
-        browserRequirements: 'Chrome・Edge・Safari・Firefox の最新版',
+        browserRequirements: M.browserRequirements,
         inLanguage: 'ja',
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
