@@ -44,7 +44,8 @@ export async function detectPrivateMode(): Promise<{ likely: boolean; reason?: s
   }
   // Firefox のプライベートでは Service Worker が使えない。
   // iPhone のアプリの中のブラウザ（Googleアプリなど）にも Service Worker はないため、Firefox のときだけ見る（P34-01）
-  if (window.isSecureContext && !('serviceWorker' in navigator) && isDesktopOrAndroidFirefox(navigator.userAgent))
+  const ua = navigator.userAgent;
+  if (window.isSecureContext && !('serviceWorker' in navigator) && isDesktopOrAndroidFirefox(ua))
     return { likely: true, reason: 'serviceWorker' };
   // Safari のプライベートでは OPFS が使えない
   try {
