@@ -116,7 +116,7 @@ export const siteInfoText = {
     {
       path: '/about',
       title: 'このサイトについて',
-      updated: '制定：2026年12月11日（原案）・改定：2026年12月15日（原案）',
+      updated: '制定：2026年12月11日（原案）・改定：2026年12月17日（原案）',
       sections: [
         {
           heading: '寄り添いノートとは',
@@ -145,6 +145,14 @@ export const siteInfoText = {
           links: [
             { label: '外部送信について', href: '/external' },
             { label: 'プライバシーポリシー', href: '/privacy' },
+          ],
+        },
+        {
+          heading: 'ほかのツール',
+          paras: ['寄り添いノートは、ホームページ「Wit-Hub」で紹介している無料ツールの1つです。同じホームページから、不動産投資の判定ツール「大家さんになる前に」も使えます。'],
+          links: [
+            { label: 'Wit-Hub（ホームページ）', href: 'https://withub.jp/' },
+            { label: '大家さんになる前に', href: 'https://landlord.withub.jp/' },
           ],
         },
       ],

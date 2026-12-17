@@ -261,10 +261,11 @@ function articleList(ctx: PageContext, items: readonly NaviItem[]): string {
   return `<ul class="sp-list">${lis.join('')}</ul>`;
 }
 
-/** フッター：サイトの情報（アプリの中のページ）と運営者 */
+/** フッター：サイトの情報（アプリの中のページ）・同じ運営のほかのサイト（P36-01）・運営者 */
 function siteFooter(ctx: PageContext): string {
   const links = siteInfoText.pages.map((p) => `<li><a href="${ctx.base}#${p.path}">${esc(p.title)}</a></li>`).join('');
-  return `<footer class="sp-footer"><nav aria-label="${esc(M.siteInfoLabel)}"><ul>${links}</ul></nav><p>${esc(M.operatorLabel)}：${esc(OPERATOR)}</p></footer>`;
+  const sites = M.relatedSites.map((x) => `<li><a href="${esc(x.href)}">${esc(x.label)}</a></li>`).join('');
+  return `<footer class="sp-footer"><nav aria-label="${esc(M.siteInfoLabel)}"><ul>${links}</ul></nav><nav class="sp-sites" aria-label="${esc(M.relatedSitesLabel)}"><ul>${sites}</ul></nav><p>${esc(M.operatorLabel)}：${esc(OPERATOR)}</p></footer>`;
 }
 
 /** 記事のページ（/navi/<id>/） */

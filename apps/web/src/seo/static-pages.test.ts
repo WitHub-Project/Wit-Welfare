@@ -133,3 +133,14 @@ describe('トップの紹介を取り除く（P35-02）', () => {
     expect(() => removeIntro()).not.toThrow();
   });
 });
+
+describe('ほかのサイトへのリンク（P36-01）', () => {
+  it('記事・一覧・トップの紹介のフッターに、Wit-Hub と大家さんになる前にへのリンクがある', () => {
+    const items = articleItems();
+    for (const html of [renderArticlePage(items[0]!, ctx, items), renderNaviIndexPage(ctx, items), renderTopIntro(ctx, items)]) {
+      expect(html).toContain('aria-label="Wit-Hub のサイト"');
+      expect(html).toContain('<a href="https://withub.jp/">');
+      expect(html).toContain('<a href="https://landlord.withub.jp/">');
+    }
+  });
+});

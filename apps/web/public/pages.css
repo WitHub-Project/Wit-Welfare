@@ -278,6 +278,9 @@ body.sp {
   padding: 0;
   list-style: none;
 }
+.sp-footer .sp-sites {
+  margin-top: 0.5rem;
+}
 .sp-intro {
   border-top: 1px solid rgb(0 0 0 / 0.1);
 }

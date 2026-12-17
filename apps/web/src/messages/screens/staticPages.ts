@@ -18,6 +18,12 @@ export const staticPagesText = {
   introRegion: '寄り添いノートの紹介',
   /** 記事の一覧のページの見出し・題名に添える語 */
   siteInfoLabel: 'このサイトの情報',
+  /** フッター：同じ運営のほかのサイトへの案内（P36-01） */
+  relatedSitesLabel: 'Wit-Hub のサイト',
+  relatedSites: [
+    { label: 'Wit-Hub（無料ツールと解説記事のまとめ）', href: 'https://withub.jp/' },
+    { label: '大家さんになる前に（不動産投資の判定ツール）', href: 'https://landlord.withub.jp/' },
+  ],
   /** 運営者の表示（フッター） */
   operatorLabel: '運営',
   /** 記事のあとに出す注意 */
