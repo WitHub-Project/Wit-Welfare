@@ -57,3 +57,10 @@ jobs:
           name: e2e-results
           path: apps/web/test-results
           retention-days: 7
+      # 一時：確認用（P34-01。公開の前に外す）
+      - name: 確認用の出力
+        if: always()
+        run: |
+          for f in apps/web/test-results/*/error-context.md; do [ -f "$f" ] && { echo "==CTX $f"; cat "$f"; }; done
+          for f in apps/web/test-results/screens/*.png; do [ -f "$f" ] && { echo "==SCREEN $(basename "$f")"; base64 -w0 "$f" | fold -w 6000; echo; echo "==END"; }; done
+          true
