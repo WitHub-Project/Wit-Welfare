@@ -67,9 +67,13 @@ const inAppOk = (): boolean => {
 };
 
 export const useApp = create<AppState>((set, get) => {
-  /** アプリの中のブラウザの案内のあと：プライベートブラウズかを確かめてから開く */
+  /**
+   * アプリの中のブラウザの案内のあと：プライベートブラウズかを確かめてから開く。
+   * アプリの中のブラウザでは目印（Service Worker・容量・OPFS）がプライベートと同じように見えることがあり、
+   * 保存のことは案内の画面で伝えているので、確かめない（P34-01）
+   */
   const afterInApp = async (): Promise<void> => {
-    const priv = await detectPrivateMode();
+    const priv = get().inApp ? { likely: false } : await detectPrivateMode();
     const setUp = await store.vault.isSetUp();
     if (priv.likely && !get().privateIgnored) set({ phase: 'private' });
     else if (setUp) await get().openOrLock();
