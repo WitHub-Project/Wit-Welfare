@@ -1,0 +1,135 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { naviText } from '../messages/screens/navi';
+import { setupText } from '../messages/screens/setup';
+import { INTRO_ID, keepIntro, removeIntro } from './intro';
+import {
+  articleItems,
+  articleJsonLd,
+  describe as describeItem,
+  esc,
+  jsonLdScript,
+  renderArticlePage,
+  renderNaviIndexPage,
+  renderSitemap,
+  renderTopIntro,
+  topJsonLd,
+} from './static-pages';
+
+const ctx = { csp: "default-src 'self'", base: '/' };
+
+/** JSON-LD を取り出して読む */
+function ldOf(html: string): { '@graph': { '@type': string }[] } {
+  const m = /<script type="application\/ld\+json">(.*?)<\/script>/su.exec(html);
+  expect(m).not.toBeNull();
+  return JSON.parse(m![1]!) as { '@graph': { '@type': string }[] };
+}
+
+describe('検索エンジン向けのページ（P35）', () => {
+  it('本文のある記事だけをページにする（介護施設ナビは除く）', () => {
+    const ids = articleItems().map((x) => x.id);
+    expect(ids).toContain('daily');
+    expect(ids).not.toContain('facility');
+    expect(ids.length).toBe(naviText.items.filter((x) => !x.affiliate && x.body.length).length);
+  });
+
+  it('HTML と JSON-LD の中の文字を逃がす', () => {
+    expect(esc('<a href="x">&\'')).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&#39;');
+    const s = jsonLdScript({ t: '</script><b>&' });
+    expect(s).not.toContain('</script><b>');
+    expect(JSON.parse(s.replace(/^<script[^>]*>/u, '').replace(/<\/script>$/u, ''))).toEqual({ t: '</script><b>&' });
+  });
+
+  it('記事のページ：題名・説明・canonical・見出し・本文・アプリへのリンク・構造化データ', () => {
+    const items = articleItems();
+    const daily = items.find((x) => x.id === 'daily')!;
+    const html = renderArticlePage(daily, ctx, items);
+    expect(html).toContain('<title>食事・入浴・排せつの工夫｜寄り添いノート</title>');
+    expect(html).toContain('<link rel="canonical" href="https://welfare.withub.jp/navi/daily/">');
+    expect(html).toContain(`content="${esc(describeItem(daily))}"`);
+    expect(html).toContain('食卓をシンプルにする');
+    expect(html).toContain('<h1>');
+    expect(html).toContain('href="/"');
+    // スクリプトは JSON-LD だけ
+    expect(html.match(/<script/gu)).toHaveLength(1);
+    // 広告はアプリと同じく「広告」のラベルと sponsored を付ける
+    expect(html).toContain('rel="sponsored noopener noreferrer"');
+    expect(html).toContain(esc(naviText.articleAds.notes[0]!));
+    // ほかの記事へのリンク（自分は除く）
+    expect(html).toContain('href="/navi/sleep/"');
+    expect(html).not.toContain('href="/navi/daily/"');
+    const graph = ldOf(html)['@graph'];
+    expect(graph.map((g) => g['@type'])).toEqual(['Article', 'Organization', 'BreadcrumbList']);
+  });
+
+  it('記事の構造化データ：見出し・URL・パンくずの3段', () => {
+    const daily = articleItems().find((x) => x.id === 'daily')!;
+    const ld = articleJsonLd(daily)['@graph'];
+    const article = ld[0] as { headline: string; url: string };
+    expect(article.headline).toBe('食事・入浴・排せつの工夫');
+    expect(article.url).toBe('https://welfare.withub.jp/navi/daily/');
+    const crumbs = ld[2] as { itemListElement: { position: number; item: string }[] };
+    expect(crumbs.itemListElement.map((c) => c.item)).toEqual([
+      'https://welfare.withub.jp/',
+      'https://welfare.withub.jp/navi/',
+      'https://welfare.withub.jp/navi/daily/',
+    ]);
+  });
+
+  it('説明文は120文字まで', () => {
+    for (const item of articleItems()) expect(describeItem(item).length).toBeLessThanOrEqual(120);
+  });
+
+  it('相談できる窓口のページには、国の検索ページへのリンクを出す', () => {
+    const consult = articleItems().find((x) => x.consult)!;
+    expect(renderArticlePage(consult, ctx)).toContain(`href="${naviText.consult.searchUrl}"`);
+  });
+
+  it('一覧のページ：すべての記事へのリンク', () => {
+    const items = articleItems();
+    const html = renderNaviIndexPage(ctx, items);
+    for (const x of items) expect(html).toContain(`href="/navi/${x.id}/"`);
+    expect(ldOf(html)['@graph'][0]!['@type']).toBe('CollectionPage');
+  });
+
+  it('トップの紹介：初めての画面と同じ説明・免責と、記事へのリンク', () => {
+    const html = renderTopIntro(ctx);
+    expect(html).toContain(`id="${INTRO_ID}"`);
+    expect(html).toContain(esc(setupText.intro.overview));
+    expect(html).toContain(esc(setupText.intro.disclaimer));
+    expect(html).toContain('href="/navi/basics/"');
+    expect(html).not.toContain('<main');
+    expect(html).not.toContain('<script');
+  });
+
+  it('トップの構造化データ：サイト・運営者・アプリ（無料）', () => {
+    const graph = topJsonLd()['@graph'];
+    expect(graph.map((g) => g['@type'])).toEqual(['WebSite', 'Organization', 'WebApplication']);
+    expect((graph[2] as { offers: { price: string } }).offers.price).toBe('0');
+  });
+
+  it('サイトマップ：トップ・一覧・記事', () => {
+    const xml = renderSitemap();
+    expect(xml).toContain('<loc>https://welfare.withub.jp/</loc>');
+    expect(xml).toContain('<loc>https://welfare.withub.jp/navi/</loc>');
+    for (const x of articleItems()) expect(xml).toContain(`<loc>https://welfare.withub.jp/navi/${x.id}/</loc>`);
+    expect(xml).not.toContain('lastmod');
+  });
+});
+
+describe('トップの紹介を取り除く（P35-02）', () => {
+  it('起動中・起動できない・プライベートの警告では残し、ほかの画面では取り除く', () => {
+    expect(keepIntro('loading')).toBe(true);
+    expect(keepIntro('error')).toBe(true);
+    expect(keepIntro('private')).toBe(true);
+    for (const p of ['setup', 'locked', 'ready', 'inapp'] as const) expect(keepIntro(p)).toBe(false);
+  });
+
+  it('紹介の要素を取り除く（なくても失敗しない）', () => {
+    document.body.innerHTML = `<div id="root"></div>${renderTopIntro(ctx)}`;
+    expect(document.getElementById(INTRO_ID)).not.toBeNull();
+    removeIntro();
+    expect(document.getElementById(INTRO_ID)).toBeNull();
+    expect(() => removeIntro()).not.toThrow();
+  });
+});

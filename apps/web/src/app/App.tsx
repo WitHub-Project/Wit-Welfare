@@ -28,6 +28,7 @@ import { AppTitle, BrandLogo } from '../ui/AppTitle';
 import { store } from './services';
 import { useApp } from './state';
 import { appText as M, inAppNames } from '../messages/screens/app';
+import { keepIntro, removeIntro } from '../seo/intro';
 
 /** 配色（8.1）：端末に合わせる・明るい・暗い */
 function useTheme() {
@@ -294,6 +295,10 @@ export function App() {
   useEffect(() => {
     void useApp.getState().boot();
   }, []);
+  // 検索エンジン向けにトップに入れておいた紹介を、アプリの画面になったら取り除く（P35-02）
+  useEffect(() => {
+    if (!keepIntro(phase)) removeIntro();
+  }, [phase]);
   switch (phase) {
     case 'loading':
       return (

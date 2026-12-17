@@ -7,6 +7,17 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { endpointOrigin, parseConfig } from './src/lib/analytics/hit.ts';
+import {
+  articleItems,
+  articlePath,
+  jsonLdScript,
+  NAVI_INDEX_PATH,
+  renderArticlePage,
+  renderNaviIndexPage,
+  renderSitemap,
+  renderTopIntro,
+  topJsonLd,
+} from './src/seo/static-pages.ts';
 
 const base = process.env.BASE_PATH ?? '/';
 
@@ -64,6 +75,35 @@ function cspMeta(): Plugin {
 }
 
 /**
+ * 検索エンジン向けのページ（P35-01〜P35-03・ADR-0022）。本番ビルドだけで行う。
+ * - index.html：紹介と記事へのリンクを #root の後ろに最初から入れ、構造化データ（JSON-LD）と pages.css を足す
+ * - /navi/ と /navi/<id>/：記事を、スクリプトなしで読める HTML として出す（CSP は index.html と同じ）
+ * - sitemap.xml：トップ・一覧・記事の URL
+ * Service Worker の precache にも入る（vite-plugin-pwa はこのあとで dist を見る）
+ */
+function seoPages(): Plugin {
+  const ctx = { csp: CSP, base };
+  const ROOT = '<div id="root"></div>';
+  return {
+    name: 'yorisoi-seo-pages',
+    apply: 'build',
+    transformIndexHtml(html) {
+      if (!html.includes(ROOT) || !html.includes('</head>')) throw new Error('index.html に #root か </head> がありません。seoPages を直してください');
+      return html
+        .replace('</head>', `  <link rel="stylesheet" href="${base}pages.css" />\n    ${jsonLdScript(topJsonLd())}\n  </head>`)
+        .replace(ROOT, `${ROOT}\n    ${renderTopIntro(ctx)}`);
+    },
+    generateBundle() {
+      const items = articleItems();
+      const emit = (fileName: string, source: string) => this.emitFile({ type: 'asset', fileName, source });
+      emit(`${NAVI_INDEX_PATH}index.html`, renderNaviIndexPage(ctx, items));
+      for (const item of items) emit(`${articlePath(item.id)}index.html`, renderArticlePage(item, ctx, items));
+      emit('sitemap.xml', renderSitemap(items));
+    },
+  };
+}
+
+/**
  * onnxruntime-web の WASM が確保するメモリの上限を下げる（P11-10）。
  * 同梱版は共有メモリの上限を 4GB（65536 ページ）にしている。iPhone・iPad の Safari は共有メモリの上限分を
  * 先に確保しようとして「RangeError: Out of memory」で失敗するため、上限を ORT_MAX_PAGES にする
@@ -94,6 +134,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     cspMeta(),
+    seoPages(),
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',

@@ -1,0 +1,300 @@
+/*
+ * 検索エンジン向けの静的なページ（/navi/…/）と、トップに最初から入れておく紹介の見た目（P35・ADR-0022）。
+ * アプリ（Tailwind）とぶつからないよう、すべて .sp の下だけに効かせる。色はアプリの配色（index.css の @theme）と同じ
+ */
+html:has(body.sp) {
+  font-size: 18px;
+  -webkit-text-size-adjust: 100%;
+}
+body.sp {
+  margin: 0;
+  min-height: 100dvh;
+  background: #f7f5f0;
+}
+.sp {
+  --sp-brand: #2f5d50;
+  --sp-brand-soft: #dbe7e2;
+  --sp-ink: #1f2a27;
+  color: var(--sp-ink);
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'BIZ UDPGothic', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, system-ui, sans-serif;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+.sp *,
+.sp *::before,
+.sp *::after {
+  box-sizing: border-box;
+}
+.sp a {
+  color: var(--sp-brand);
+}
+.sp a:focus-visible {
+  outline: 3px solid var(--sp-brand);
+  outline-offset: 2px;
+}
+.sp h1,
+.sp h2 {
+  line-height: 1.4;
+  color: var(--sp-brand);
+}
+.sp h1 {
+  font-size: 1.6rem;
+  margin: 0.5rem 0;
+}
+.sp h2 {
+  font-size: 1.2rem;
+  margin: 1.5rem 0 0.5rem;
+}
+.sp small {
+  font-size: 0.85em;
+  font-weight: normal;
+}
+.sp-header {
+  border-bottom: 1px solid rgb(0 0 0 / 0.1);
+  background: rgb(247 245 240 / 0.95);
+}
+.sp-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  text-decoration: none;
+}
+.sp-brand img {
+  height: 2rem;
+  width: auto;
+}
+.sp-brand > span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.sp-name {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: var(--sp-brand);
+}
+.sp-subtitle {
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: rgb(31 42 39 / 0.75);
+}
+.sp-main {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.sp-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.sp-crumbs li + li::before {
+  content: '›';
+  margin-right: 0.25rem;
+  color: rgb(31 42 39 / 0.6);
+}
+.sp-article {
+  margin-top: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+.sp-lead {
+  margin-top: 0;
+  color: rgb(31 42 39 / 0.8);
+}
+.sp-tagline {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: var(--sp-brand);
+}
+.sp-points {
+  padding-left: 1.25rem;
+}
+.sp-points > li {
+  margin-bottom: 0.75rem;
+}
+.sp-points strong,
+.sp-points span {
+  display: block;
+}
+.sp-sub {
+  list-style: circle;
+  padding-left: 1.25rem;
+}
+.sp-tip,
+.sp-box {
+  margin-top: 1.5rem;
+  padding: 0.25rem 1rem 0.75rem;
+  border: 2px solid rgb(47 93 80 / 0.4);
+  border-radius: 0.75rem;
+  background: rgb(219 231 226 / 0.5);
+}
+.sp-tip h2,
+.sp-box h2 {
+  margin-top: 0.75rem;
+}
+.sp-muted,
+.sp-disclaimer {
+  font-size: 0.9rem;
+  color: rgb(31 42 39 / 0.8);
+}
+.sp-disclaimer {
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(0 0 0 / 0.1);
+}
+.sp-ad {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid rgb(0 0 0 / 0.15);
+  border-radius: 0.75rem;
+}
+.sp-badge {
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.25rem;
+  background: rgb(31 42 39 / 0.8);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+.sp-ad-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-ad-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.sp-ad-list img {
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+  border-radius: 0.25rem;
+}
+.sp-ad-list a {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.sp-ad-list p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+.sp-ad-list .sp-pixel {
+  width: 1px;
+  height: 1px;
+}
+.sp-notes {
+  padding-left: 1.25rem;
+  font-size: 0.85rem;
+  color: rgb(31 42 39 / 0.8);
+}
+.sp-notes-dl div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+.sp-notes-dl dt {
+  font-weight: bold;
+}
+.sp-notes-dl dd {
+  margin: 0;
+}
+.sp-cta {
+  margin-top: 1.5rem;
+  padding: 0.25rem 1rem 1rem;
+  border-radius: 1rem;
+  background: var(--sp-brand-soft);
+}
+.sp-button {
+  display: inline-block;
+  min-height: 3rem;
+  padding: 0.6rem 1.5rem;
+  border-radius: 0.75rem;
+  background: var(--sp-brand);
+  color: #fff !important;
+  font-weight: bold;
+  text-decoration: none;
+}
+.sp-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .sp-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.sp-list a {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  height: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid rgb(0 0 0 / 0.1);
+  border-radius: 0.75rem;
+  background: #fff;
+  text-decoration: none;
+}
+.sp-list strong,
+.sp-list small {
+  display: block;
+}
+.sp-list small {
+  color: rgb(31 42 39 / 0.75);
+}
+.sp-icon {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.sp-more {
+  margin-top: 1.5rem;
+}
+.sp-footer {
+  max-width: 48rem;
+  margin: 1rem auto 0;
+  padding: 1rem 1rem 2rem;
+  border-top: 1px solid rgb(0 0 0 / 0.1);
+  font-size: 0.85rem;
+}
+.sp-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-intro {
+  border-top: 1px solid rgb(0 0 0 / 0.1);
+}
+/* トップの紹介はアプリのページの中に出るので、アプリの暗い配色（<html class="dark">）に合わせる */
+.dark .sp-intro {
+  --sp-brand: #9fd1bf;
+  --sp-ink: #e8ece9;
+}
+.dark .sp-intro .sp-list a {
+  border-color: rgb(255 255 255 / 0.15);
+  background: rgb(255 255 255 / 0.05);
+}
+.dark .sp-intro .sp-list small,
+.dark .sp-intro .sp-footer {
+  color: rgb(232 236 233 / 0.8);
+}
+.dark .sp-intro .sp-box {
+  border-color: rgb(255 255 255 / 0.2);
+  background: rgb(255 255 255 / 0.05);
+}

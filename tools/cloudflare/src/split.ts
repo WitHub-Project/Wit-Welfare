@@ -57,7 +57,7 @@ export const SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
  * 患者データを端末の外へ送らない方針（CLAUDE.md）と合わない（CSP でも止まるが、差し込ませない）。
  * no-transform を付けると、Cloudflare は応答の中身を書き換えない
  */
-export const HTML_PATHS = ['/', '/index.html'] as const;
+export const HTML_PATHS = ['/', '/index.html', '/navi/*'] as const; // /navi/*：検索エンジン向けの記事のページ（P35-01・ADR-0022）
 export const HTML_CACHE_CONTROL = 'public, max-age=0, must-revalidate, no-transform';
 
 /** 静的アセットに付ける _headers ファイルの中身 */
