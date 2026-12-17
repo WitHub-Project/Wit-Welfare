@@ -27,7 +27,7 @@ import { Banner, Button } from '../ui/kit';
 import { AppTitle, BrandLogo } from '../ui/AppTitle';
 import { store } from './services';
 import { useApp } from './state';
-import { appText as M } from '../messages/screens/app';
+import { appText as M, inAppNames } from '../messages/screens/app';
 
 /** 配色（8.1）：端末に合わせる・明るい・暗い */
 function useTheme() {
@@ -259,7 +259,7 @@ function Shell() {
 
 /** アプリの中のブラウザで開いたときの案内（P34-01）。Safari で開くよう勧め、このまま使うこともできる */
 function InAppNotice() {
-  const { inAppName, continueInApp } = useApp();
+  const { inApp, continueInApp } = useApp();
   const [copied, setCopied] = useState<'ok' | 'ng' | null>(null);
   const address = `${window.location.origin}${window.location.pathname}`;
   const copy = async () => {
@@ -273,7 +273,7 @@ function InAppNotice() {
   return (
     <main className="mx-auto max-w-xl space-y-4 p-6">
       <AppTitle size="lg" logo />
-      <h2 className="text-xl font-bold">{fmt(M.t13 /* {0}の中で開いています */, inAppName ?? '')}</h2>
+      <h2 className="text-xl font-bold">{fmt(M.t13 /* {0}の中で開いています */, inApp ? inAppNames[inApp] : '')}</h2>
       <Banner tone="warn">{M.t14}</Banner>
       <p>{M.t15}</p>
       <div className="flex flex-wrap gap-3">

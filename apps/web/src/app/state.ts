@@ -11,7 +11,7 @@ import { DEFAULT_SETTINGS } from '../db/store';
 import { validatePin } from '../db/vault';
 import { store } from './services';
 import { migrateQuickButtons } from '../lib/quick-buttons';
-import { inAppBrowserName } from '../lib/install-guide';
+import { inAppBrowser, type InAppBrowser } from '../lib/install-guide';
 
 export type Phase = 'loading' | 'error' | 'inapp' | 'private' | 'setup' | 'locked' | 'ready';
 export type ModelState = 'unknown' | 'missing' | 'downloading' | 'ready' | 'loading' | 'error';
@@ -26,8 +26,8 @@ interface AppState {
   /** 聞き取り中は自動ロックを止める */
   busy: boolean;
   privateIgnored: boolean;
-  /** アプリの中のブラウザで開いたときの、そのアプリの名前（P34-01） */
-  inAppName: string | null;
+  /** アプリの中のブラウザで開いたときの、そのアプリ（P34-01） */
+  inApp: InAppBrowser | null;
   /** ロック画面から「登録し直す」を選んだ（P16-02）。登録を済ませたときに記録を消す */
   reregister: boolean;
   models: Record<ModelGroup, { state: ModelState; progress?: DownloadProgress; error?: string; size?: number }>;
@@ -84,7 +84,7 @@ export const useApp = create<AppState>((set, get) => {
     patientId: null,
     busy: false,
     privateIgnored: false,
-    inAppName: null,
+    inApp: null,
     reregister: false,
     models: { embed: { state: 'unknown' }, speech: { state: 'unknown' } },
 
@@ -93,9 +93,9 @@ export const useApp = create<AppState>((set, get) => {
         const content = await loadContent();
         set({ content });
         await ai().init(content.bundle, content.embeddings, content.manifest.models);
-        const inAppName = inAppBrowserName({ userAgent: navigator.userAgent, platform: navigator.platform, maxTouchPoints: navigator.maxTouchPoints });
-        set({ inAppName });
-        if (inAppName && !inAppOk()) set({ phase: 'inapp' });
+        const inApp = inAppBrowser({ userAgent: navigator.userAgent, platform: navigator.platform, maxTouchPoints: navigator.maxTouchPoints });
+        set({ inApp });
+        if (inApp && !inAppOk()) set({ phase: 'inapp' });
         else await afterInApp();
         void get().refreshModels();
       } catch (e) {

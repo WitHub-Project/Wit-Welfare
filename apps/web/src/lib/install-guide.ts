@@ -28,17 +28,19 @@ export function isIosUa({ userAgent, platform, maxTouchPoints }: UaInfo): boolea
   return /iPad|iPhone|iPod/u.test(userAgent) || (platform === 'MacIntel' && (maxTouchPoints ?? 0) > 1);
 }
 
+export type InAppBrowser = 'google' | 'line' | 'instagram' | 'facebook';
+
 /**
- * iPhone・iPad のアプリの中のブラウザなら、そのアプリの名前を返す（P34-01）。
+ * iPhone・iPad のアプリの中のブラウザなら、どのアプリかを返す（P34-01）。
  * そこで付けた記録は Safari やホーム画面のアプリとは別の場所に保存されるため、Safari で開くよう案内する
  */
-export function inAppBrowserName(ua: UaInfo): string | null {
+export function inAppBrowser(ua: UaInfo): InAppBrowser | null {
   if (!isIosUa(ua)) return null;
   const u = ua.userAgent;
-  if (/GSA\//u.test(u)) return 'Googleアプリ';
-  if (/Line\//u.test(u)) return 'LINE';
-  if (/Instagram/u.test(u)) return 'Instagram';
-  if (/FBAN|FBAV/u.test(u)) return 'Facebook';
+  if (/GSA\//u.test(u)) return 'google';
+  if (/Line\//u.test(u)) return 'line';
+  if (/Instagram/u.test(u)) return 'instagram';
+  if (/FBAN|FBAV/u.test(u)) return 'facebook';
   return null;
 }
 

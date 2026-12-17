@@ -21,3 +21,11 @@ export const appText = {
   t18: "コピーできませんでした。Safari で {0} を開いてください。",
   t19: "このまま使う",
 } as const;
+
+/** アプリの中のブラウザの名前（P34-01） */
+export const inAppNames = {
+  google: "Googleアプリ",
+  line: "LINE",
+  instagram: "Instagram",
+  facebook: "Facebook",
+} as const;
