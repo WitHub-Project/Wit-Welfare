@@ -33,6 +33,7 @@ export function Hero({ onStart, scene, home = false }: { onStart: () => void; sc
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const root = document.documentElement;
     let pending = false;
+    let raf = 0;
     // ホームでは、少しでも下へ進んだら、ヘッダーをふだんの地に戻す
     // 絵（昼・夜）も渡す。夜は、ヘッダーのロゴに白いふちを付ける（index.css）
     if (home) root.dataset.heroHome = scene;
@@ -64,13 +65,15 @@ export function Hero({ onStart, scene, home = false }: { onStart: () => void; sc
       mark();
       if (pending) return;
       pending = true;
-      requestAnimationFrame(update);
+      raf = requestAnimationFrame(update);
     };
     addEventListener('scroll', on, { passive: true });
     addEventListener('resize', on);
     reduce.addEventListener('change', on);
     update();
     return () => {
+      // 画面を離れたあとに、待っていた描き直しが html の印を付け直さないよう止める
+      cancelAnimationFrame(raf);
       if (home) {
         delete root.dataset.hero;
         delete root.dataset.heroHome;
