@@ -6,7 +6,11 @@ import { setupWithPatient } from './fixtures';
 async function check(page: Page, name: string) {
   // 色の切り替えの途中（transition）を測らないよう、動きが止まるのを待つ
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
-  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  const axe = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+  // Firefox では、ホームの写真入りの見出し（P37-02）があると axe の途中でページが落ちることがある（CI で何度も試して確かめた。
+  // 見出しを除くと落ちない）。見出しは Chromium・WebKit の検査で確かめるので、Firefox だけ見出しを除いて検査する
+  if (page.context().browser()?.browserType().name() === 'firefox') axe.exclude('.yh');
+  const r = await axe.analyze();
   const issues = r.violations.map((v) => `${name}: ${v.id} (${v.impact}) ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
   expect(issues).toEqual([]);
 }
