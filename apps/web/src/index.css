@@ -72,7 +72,7 @@ body {
 .yh {
   --yh-deep: #173a31;
   /* スマホ・縦長の画面での絵の高さ。2つのキャラクターの顔が左右で切れない横長さにする */
-  --yh-pic-h: calc(3.5rem + 76vw);
+  --yh-pic-h: min(calc(3.5rem + 76vw), 600px);
   position: relative;
   height: 140vh;
   height: 140svh;
