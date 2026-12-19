@@ -264,8 +264,9 @@ body {
   color: var(--yh-accent);
   box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.5);
 }
+/* 指を置いたときはオレンジ。白い文字との差が WCAG AA（4.5:1）に届く濃さにする */
 .yh .yh-btn-main:hover {
-  background: #e47020;
+  background: #b4530f;
   color: #fff;
 }
 .yh .yh-btn-sub {
