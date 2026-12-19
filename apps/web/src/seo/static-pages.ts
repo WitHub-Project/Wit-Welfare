@@ -48,6 +48,16 @@ export function describe(item: NaviItem, max = 120): string {
 
 const abs = (path: string) => new URL(path, SITE_URL).href;
 
+/**
+ * SNS・検索で共有されたときの画像（P38-01・ADR-0025）。昼の見出しの絵とロゴから作った横長（1.91:1）の絵。
+ * index.html の og:image も同じもの（static-pages.test.ts で確かめる）
+ */
+export const SHARE_IMAGE = { path: 'brand/share.jpg', width: 1200, height: 630, alt: M.shareImageAlt } as const;
+export const shareImageUrl = () => abs(SHARE_IMAGE.path);
+
+/** 検索結果に大きな画像を出してよいことを伝える（P38-01） */
+export const ROBOTS_META = 'max-image-preview:large';
+
 /** 運営者（構造化データの publisher・author） */
 export function organizationLd() {
   return {
@@ -105,7 +115,7 @@ export function articleJsonLd(item: NaviItem) {
         inLanguage: 'ja',
         url,
         mainEntityOfPage: url,
-        image: abs('icons/icon-512.png'),
+        image: { '@type': 'ImageObject', url: shareImageUrl(), width: SHARE_IMAGE.width, height: SHARE_IMAGE.height },
         isAccessibleForFree: true,
         isPartOf: { '@type': 'WebSite', '@id': `${SITE_URL}#website`, name: APP_NAME, url: SITE_URL },
         author: { '@id': `${SITE_URL}#organization` },
@@ -229,9 +239,13 @@ function head(o: { title: string; description: string; path: string; ld: unknown
     `<meta property="og:title" content="${esc(o.title)}">`,
     `<meta property="og:description" content="${esc(o.description)}">`,
     `<meta property="og:url" content="${esc(url)}">`,
-    `<meta property="og:image" content="${esc(abs('icons/icon-512.png'))}">`,
+    `<meta property="og:image" content="${esc(shareImageUrl())}">`,
+    `<meta property="og:image:width" content="${SHARE_IMAGE.width}">`,
+    `<meta property="og:image:height" content="${SHARE_IMAGE.height}">`,
+    `<meta property="og:image:alt" content="${esc(SHARE_IMAGE.alt)}">`,
     '<meta property="og:locale" content="ja_JP">',
-    '<meta name="twitter:card" content="summary">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="robots" content="${ROBOTS_META}">`,
     '<meta name="referrer" content="no-referrer">',
     `<link rel="icon" type="image/png" href="${o.ctx.base}icons/icon-192.png">`,
     `<link rel="apple-touch-icon" href="${o.ctx.base}icons/icon-180.png">`,

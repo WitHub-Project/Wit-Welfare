@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { heroText } from '../messages/screens/hero';
 import { naviText } from '../messages/screens/navi';
@@ -14,6 +16,9 @@ import {
   renderNaviIndexPage,
   renderSitemap,
   renderTopIntro,
+  ROBOTS_META,
+  SHARE_IMAGE,
+  shareImageUrl,
   topJsonLd,
 } from './static-pages';
 
@@ -149,5 +154,55 @@ describe('ほかのサイトへのリンク（P36-01）', () => {
       expect(html).toContain('<a href="https://withub.jp/">');
       expect(html).toContain('<a href="https://landlord.withub.jp/">');
     }
+  });
+});
+
+describe('共有したときの画像（P38-01）', () => {
+  // テストは apps/web で動く（jsdom の環境では import.meta.url を file: の URL として使えない）
+  const webFile = (p: string) => resolve(process.cwd(), p);
+  const publicFile = (p: string) => webFile(`public/${p}`);
+
+  /** JPEG の大きさ（SOF の幅・高さ）を読む */
+  function jpegSize(buf: Buffer): { width: number; height: number } {
+    let i = 2;
+    while (i < buf.length) {
+      const marker = buf[i + 1]!;
+      const len = buf.readUInt16BE(i + 2);
+      if (marker >= 0xc0 && marker <= 0xc3) return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+      i += 2 + len;
+    }
+    throw new Error('JPEG の大きさを読めませんでした');
+  }
+
+  it('画像は横長の 1200×630 で、軽い（200 KB 未満）', () => {
+    const file = publicFile(SHARE_IMAGE.path);
+    expect(jpegSize(readFileSync(file))).toEqual({ width: SHARE_IMAGE.width, height: SHARE_IMAGE.height });
+    expect(statSync(file).size).toBeLessThan(200 * 1024);
+  });
+
+  it('記事と一覧のページ：大きな画像のカード・画像の大きさと説明・大きな画像の許可', () => {
+    const items = articleItems();
+    for (const html of [renderArticlePage(items[0]!, ctx, items), renderNaviIndexPage(ctx, items)]) {
+      expect(html).toContain(`<meta property="og:image" content="${shareImageUrl()}">`);
+      expect(html).toContain('<meta property="og:image:width" content="1200">');
+      expect(html).toContain('<meta property="og:image:height" content="630">');
+      expect(html).toContain(`<meta property="og:image:alt" content="${esc(SHARE_IMAGE.alt)}">`);
+      expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
+      expect(html).toContain(`<meta name="robots" content="${ROBOTS_META}">`);
+      expect(html).not.toContain('icon-512');
+    }
+    const article = articleJsonLd(items[0]!)['@graph'][0] as { image: { url: string; width: number } };
+    expect(article.image.url).toBe(shareImageUrl());
+    expect(article.image.width).toBe(1200);
+  });
+
+  it('トップ（index.html）も同じ画像・カード・許可', () => {
+    const html = readFileSync(webFile('index.html'), 'utf8');
+    expect(html).toContain(`<meta property="og:image" content="${shareImageUrl()}" />`);
+    expect(html).toContain(`<meta property="og:image:width" content="${SHARE_IMAGE.width}" />`);
+    expect(html).toContain(`<meta property="og:image:height" content="${SHARE_IMAGE.height}" />`);
+    expect(html).toContain(`<meta property="og:image:alt" content="${esc(SHARE_IMAGE.alt)}" />`);
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
+    expect(html).toContain(`<meta name="robots" content="${ROBOTS_META}" />`);
   });
 });
