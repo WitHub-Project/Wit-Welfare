@@ -1,9 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
-import { test } from '@playwright/test';
+import { test, type Page } from '@playwright/test';
 import { setupWithPatient } from './fixtures';
 
 // 一時：Firefox で、ホームの見出しがあると axe の途中でページが落ちる件の避け方を試す（公開の前に消す）
-type V = { pre?: (p: import('@playwright/test').Page) => Promise<void>; exclude?: string };
+type V = { pre?: (p: Page) => Promise<void>; exclude?: string };
 const variants: Record<string, V> = {
   base: {},
   excludeHero: { exclude: '.yh' },
