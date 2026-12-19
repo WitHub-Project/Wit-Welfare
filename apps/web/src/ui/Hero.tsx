@@ -2,17 +2,19 @@ import { useEffect, useRef } from 'react';
 import { APP_NAME } from '../messages/ja';
 import { heroText as M } from '../messages/screens/hero';
 import { BrandLogo } from './AppTitle';
+import { HERO_IMAGES, type HeroScene } from './hero-images';
 
 /**
  * トップ（初めての画面）の写真入りの大きな見出し（P37-01）。大家さんになる前に（landlord.withub.jp）のトップと同じ作り：
  * 画面いっぱいの絵の上に、左上にサイト名・右上にロゴ、小見出し・見出し・説明・2つのボタン。
- * 絵は下（パソコンの横長の画面では下）へ向かって濃い緑に溶けていき、文字はその上に乗る。
+ * 絵は下へ向かって、絵に合わせた濃い色（昼は緑、夜は紺）に溶けていき、文字はその上に乗る。
  * 下へ進むと、絵の枠が角丸に縮みながら少し引いて、見出しの文字が上へ動きながら薄れていく（動きを減らす設定では動かさない）。
- * 絵はこのサイトの中（/hero/）から読むだけで、外への送信は増えない。動きを減らす設定では、動かない1枚の絵にする。
+ * 絵は昼（ピクニック）と夜（月の上で眠る）の2つ。下の溶け込む色も、それぞれの絵に合わせる（index.css の .yh-day・.yh-night）。
+ * 絵はこのサイトの中（/hero/）から読むだけで、外への送信は増えない。
  * 文字の位置などは style 属性ではなく CSSOM で書くので、CSP（style-src 'self'）でも止まらない。
  * 同じ見た目をトップに最初から入れておく紹介（seo/static-pages.ts）でも使う（クラス名を合わせる）
  */
-export function Hero({ onStart }: { onStart: () => void }) {
+export function Hero({ onStart, scene }: { onStart: () => void; scene: HeroScene }) {
   const runway = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const img = useRef<HTMLImageElement>(null);
@@ -61,14 +63,14 @@ export function Hero({ onStart }: { onStart: () => void }) {
   }, []);
 
   const base = import.meta.env.BASE_URL;
+  const pic = HERO_IMAGES[scene];
   return (
-    <section className="yh" ref={runway} aria-labelledby="yh-heading">
+    <section className={`yh yh-${scene}`} ref={runway} aria-labelledby="yh-heading" data-scene={scene}>
       <div className="yh-stage">
         <div className="yh-frame" ref={frame}>
-          <picture className="yh-pic">
-            <source media="(prefers-reduced-motion: reduce)" srcSet={`${base}hero/hero-still.webp`} />
-            <img className="yh-img" ref={img} src={`${base}hero/hero.webp`} width={960} height={540} alt="" fetchPriority="high" decoding="async" />
-          </picture>
+          <div className="yh-pic">
+            <img className="yh-img" ref={img} src={`${base}${pic.src}`} width={pic.width} height={pic.height} alt="" fetchPriority="high" decoding="async" />
+          </div>
           <div className="yh-shade" aria-hidden />
           <div className="yh-bar">
             <p className="yh-name">{APP_NAME}</p>
@@ -80,9 +82,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
             <div className="yh-text" ref={text}>
               <h1 id="yh-heading" className="yh-h1">
                 <span className="yh-kicker">{M.kicker}</span>
-                <span className="yh-nw">{M.lines[0]}</span>
-                <br />
-                <span className="yh-nw">{M.lines[1]}</span>
+                <span className="yh-nw">{M.title}</span>
               </h1>
               <div className="yh-side">
                 <p className="yh-lead">{M.lead}</p>

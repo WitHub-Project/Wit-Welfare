@@ -63,22 +63,35 @@ body {
 
 /*
  * トップ（初めての画面）の写真入りの見出し（P37-01・ui/Hero.tsx）：大家さんになる前に（landlord.withub.jp）のトップと同じ作り。
- * スマホ・縦長の画面では、絵を上に置き、下へ向かって濃い緑に溶かして、その上に文字を乗せる。
- * パソコン・横長の画面では、絵を画面いっぱいに出し、下を濃い緑に溶かして、その上に文字を横に並べる。
+ * 絵は昼（ピクニック）と夜（月の上で眠る）の2つ（.yh-day・.yh-night）。溶け込む色とボタンの文字の色を、それぞれの絵に合わせる。
+ * スマホ・縦長の画面では、絵を上に置き、下へ向かって濃い色に溶かして、その上に文字を乗せる。
+ * パソコン・横長の画面では、絵を画面いっぱいに出し、下を濃い色に溶かして、その上に文字を横に並べる。
  * 下へ進むと、絵の枠が角丸に縮み、文字が薄れる（Hero.tsx）。絵と文字の色は、昼・夜どちらの配色でも同じ。
  * トップに最初から入れておく紹介（seo/static-pages.ts・pages.css の .sp の下）でも同じクラスを使うので、
  * .sp の決まり（見出しの色・リンクの色など）に負けないよう、すべて .yh の下に書く
  */
 .yh {
-  --yh-deep: #173a31;
-  /* スマホ・縦長の画面での絵の高さ。2つのキャラクターの顔が左右で切れない横長さにする */
-  --yh-pic-h: min(calc(3.5rem + 76vw), 600px);
+  /* 溶け込む色（R G B）とボタンの文字の色。昼は濃い緑、夜は濃い紺 */
+  --yh-rgb: 23 58 49;
+  --yh-deep: rgb(var(--yh-rgb));
+  --yh-accent: #2f5d50;
+  /* 絵の位置（スマホ・縦長／パソコン・横長） */
+  --yh-pos: 50% 62%;
+  --yh-pos-wide: 50% 52%;
+  /* スマホ・縦長の画面での絵の高さ。絵がほぼ正方形なので、ほぼ画面の幅と同じ高さにする */
+  --yh-pic-h: min(calc(2rem + 92vw), 640px);
   position: relative;
   height: 140vh;
   height: 140svh;
   color: #fff;
   font-family: var(--font-sans, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'BIZ UDPGothic', 'Noto Sans JP', sans-serif);
   line-height: 1.6;
+}
+.yh.yh-night {
+  --yh-rgb: 29 34 74;
+  --yh-accent: #2b3270;
+  --yh-pos: 50% 50%;
+  --yh-pos-wide: 50% 42%;
 }
 .yh .yh-stage {
   position: sticky;
@@ -95,7 +108,7 @@ body {
   height: 100%;
   overflow: hidden;
   background: var(--yh-deep);
-  box-shadow: 0 32px 80px -24px rgb(23 58 49 / 0.45);
+  box-shadow: 0 32px 80px -24px rgb(var(--yh-rgb) / 0.45);
   will-change: transform;
 }
 .yh .yh-pic,
@@ -116,7 +129,7 @@ body {
   height: 100%;
   max-width: none;
   object-fit: cover;
-  object-position: 49% 45%;
+  object-position: var(--yh-pos);
   transform: scale(1.04);
   will-change: transform;
 }
@@ -126,10 +139,10 @@ body {
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgb(23 58 49 / 0.55) 0%,
-    rgb(23 58 49 / 0) 24%,
-    rgb(23 58 49 / 0) 50%,
-    rgb(23 58 49 / 0.72) 80%,
+    rgb(var(--yh-rgb) / 0.55) 0%,
+    rgb(var(--yh-rgb) / 0) 24%,
+    rgb(var(--yh-rgb) / 0) 50%,
+    rgb(var(--yh-rgb) / 0.72) 80%,
     var(--yh-deep) 100%
   );
 }
@@ -248,7 +261,7 @@ body {
 .yh .yh-btn-main {
   border: 0;
   background: #fff;
-  color: #2f5d50;
+  color: var(--yh-accent);
   box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.5);
 }
 .yh .yh-btn-main:hover {
@@ -273,14 +286,17 @@ body {
   .yh .yh-shade {
     height: 100%;
   }
+  .yh .yh-img {
+    object-position: var(--yh-pos-wide);
+  }
   .yh .yh-shade {
     background: linear-gradient(
       180deg,
-      rgb(23 58 49 / 0.5) 0%,
-      rgb(23 58 49 / 0) 18%,
-      rgb(23 58 49 / 0) 46%,
-      rgb(23 58 49 / 0.66) 64%,
-      rgb(23 58 49 / 0.9) 80%,
+      rgb(var(--yh-rgb) / 0.5) 0%,
+      rgb(var(--yh-rgb) / 0) 18%,
+      rgb(var(--yh-rgb) / 0) 46%,
+      rgb(var(--yh-rgb) / 0.66) 64%,
+      rgb(var(--yh-rgb) / 0.9) 80%,
       var(--yh-deep) 100%
     );
   }

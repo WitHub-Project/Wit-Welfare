@@ -6,6 +6,7 @@ import { detectCapabilities } from '../lib/capabilities';
 import { t } from '../messages/ja';
 import { AppTitle } from '../ui/AppTitle';
 import { Hero } from '../ui/Hero';
+import { heroSceneAt } from '../ui/hero-images';
 import { Banner, Button, Card, Field, Toggle } from '../ui/kit';
 import { setupText as M } from '../messages/screens/setup';
 
@@ -20,6 +21,8 @@ export function Setup() {
   const blocked = caps.some((c) => c.required && !c.ok);
   /** 写真入りの見出しの「はじめる」で移る先（使う方の登録。使えないブラウザでは、その案内） */
   const startRef = useRef<HTMLDivElement>(null);
+  /** 見出しの絵（昼・夜）。開いたときの時刻で決め、画面を開いているあいだは変えない */
+  const [scene] = useState(() => heroSceneAt(new Date()));
 
   function toStart() {
     const el = startRef.current;
@@ -47,7 +50,7 @@ export function Setup() {
   return (
     <main>
       {/* 初めての画面のいちばん上に、写真入りの大きな見出し（P37-01）。登録し直すときは出さず、ふだんのタイトルにする */}
-      {!reregister && <Hero onStart={toStart} />}
+      {!reregister && <Hero onStart={toStart} scene={scene} />}
       <div className="mx-auto max-w-2xl space-y-4 p-4">
         {reregister && <AppTitle size="xl" logo />}
         <p>{t.setup.lead}</p>

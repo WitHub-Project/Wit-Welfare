@@ -1,7 +1,9 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
 /** 初めての画面まで進む。プライベートブラウズと推定された端末（WebKit など）では「このまま試す」を押す */
-async function toSetup(page: Page): Promise<void> {
+async function toSetup(page: Page, at?: string): Promise<void> {
+  // 見出しの絵は開いたときの時刻で決まる（昼・夜）。時刻だけを決め、タイマーはそのまま動かす
+  if (at) await page.clock.setFixedTime(new Date(at));
   await page.addInitScript(() => {
     if (!localStorage.getItem('yorisoi:analytics-consent')) localStorage.setItem('yorisoi:analytics-consent', 'denied');
   });
@@ -23,9 +25,9 @@ async function shot(page: Page, info: TestInfo, name: string): Promise<void> {
  * トップの写真入りの見出し（P37-01・ADR-0024）：大家さんになる前にと同じ作り。サイト名・ロゴ・見出し・説明・2つのボタン。
  * 下へ進むと文字が薄れ、「はじめる」で使う方の登録へ移る
  */
-test('初めての画面のいちばん上に、写真入りの見出しを出す（P37-01）', async ({ page }, info) => {
-  await toSetup(page);
-  const h1 = page.getByRole('heading', { level: 1, name: /正すより、\s*気持ちに寄り添う。/u });
+test('初めての画面のいちばん上に、写真入りの見出しを出す（P37-01。昼の絵）', async ({ page }, info) => {
+  await toSetup(page, '2026-12-19T10:00:00+09:00');
+  const h1 = page.getByRole('heading', { level: 1, name: /笑顔で寄り添う。/u });
   await expect(h1).toBeVisible();
   await expect(h1).toBeInViewport();
   await expect(page.locator('.yh-name')).toHaveText('寄り添いノート');
@@ -34,15 +36,14 @@ test('初めての画面のいちばん上に、写真入りの見出しを出�
   // 絵はこのサイトの中から読む
   const img = page.locator('.yh-img');
   await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  expect(await img.evaluate((el) => new URL((el as HTMLImageElement).currentSrc).pathname)).toBe('/hero/hero.webp');
+  expect(await img.evaluate((el) => new URL((el as HTMLImageElement).currentSrc).pathname)).toBe('/hero/day.webp');
   await expect(page.getByRole('link', { name: 'お役立ちナビを読む' })).toHaveAttribute('href', '/navi/');
-  await shot(page, info, '1-top');
+  await shot(page, info, 'day');
 
   // 下へ進むと、見出しの文字が薄れる
   const room = await page.evaluate(() => document.querySelector('.yh')!.getBoundingClientRect().height - innerHeight);
   await page.evaluate((y) => scrollTo(0, y), Math.round(room * 0.45));
   await expect.poll(() => page.locator('.yh-text').evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(0.7);
-  await shot(page, info, '2-scroll');
 
   // 「はじめる」で、使う方の登録へ移る
   await page.evaluate(() => scrollTo(0, 0));
@@ -50,11 +51,19 @@ test('初めての画面のいちばん上に、写真入りの見出しを出�
   await expect(page.getByRole('heading', { name: '使う方の登録' })).toBeInViewport();
 });
 
-test('動きを減らす設定では、動かない絵にして、文字も薄れさせない（P37-01）', async ({ page }) => {
+test('夜は、月の上で眠る絵にして、溶け込む色も夜に合わせる（P37-01）', async ({ page }, info) => {
+  await toSetup(page, '2026-12-19T22:00:00+09:00');
+  await expect(page.locator('section.yh')).toHaveAttribute('data-scene', 'night');
+  const img = page.locator('.yh-img');
+  await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(await img.evaluate((el) => new URL((el as HTMLImageElement).currentSrc).pathname)).toBe('/hero/night.webp');
+  await expect(page.locator('.yh-frame')).toHaveCSS('background-color', 'rgb(29, 34, 74)');
+  await shot(page, info, 'night');
+});
+
+test('動きを減らす設定では、下へ進んでも文字を薄れさせない（P37-01）', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toSetup(page);
-  const img = page.locator('.yh-img');
-  await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).currentSrc)).toContain('/hero/hero-still.webp');
   await page.evaluate(() => scrollTo(0, 300));
   await expect(page.locator('.yh-text')).toHaveCSS('opacity', '1');
 });

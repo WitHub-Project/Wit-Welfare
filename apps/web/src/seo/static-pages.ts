@@ -15,6 +15,7 @@ import { naviText, type AffiliateLink, type NaviItem, type NaviSection } from '.
 import { setupText } from '../messages/screens/setup';
 import { OPERATOR, SITE_URL, siteInfoText } from '../messages/screens/siteInfo';
 import { staticPagesText as M } from '../messages/screens/staticPages';
+import { HERO_IMAGES } from '../ui/hero-images';
 import { INTRO_ID } from './intro';
 
 /** 静的なページにする記事（本文のあるものだけ。介護施設ナビは広告の枠だけなので除く） */
@@ -325,13 +326,15 @@ export function renderNaviIndexPage(ctx: PageContext, items: readonly NaviItem[]
  */
 export function renderHero(ctx: PageContext, startHref: string): string {
   const H = heroText;
+  // スクリプトなしで時刻はわからないので、昼の絵にする
+  const pic = HERO_IMAGES.day;
   return [
-    '<section class="yh" aria-labelledby="yh-heading"><div class="yh-stage"><div class="yh-frame">',
-    `<picture class="yh-pic"><source media="(prefers-reduced-motion: reduce)" srcset="${ctx.base}hero/hero-still.webp" /><img class="yh-img" src="${ctx.base}hero/hero.webp" width="960" height="540" alt="" fetchpriority="high" decoding="async" /></picture>`,
+    '<section class="yh yh-day" aria-labelledby="yh-heading" data-scene="day"><div class="yh-stage"><div class="yh-frame">',
+    `<div class="yh-pic"><img class="yh-img" src="${ctx.base}${pic.src}" width="${pic.width}" height="${pic.height}" alt="" fetchpriority="high" decoding="async" /></div>`,
     '<div class="yh-shade" aria-hidden="true"></div>',
     `<div class="yh-bar"><p class="yh-name">${esc(APP_NAME)}</p><span class="yh-logo"><img class="yh-logo-img" src="${ctx.base}brand/wit-welfare.png" alt="${esc(BRAND_NAME)}" width="495" height="96" /></span></div>`,
     '<div class="yh-body"><div class="yh-text">',
-    `<h1 id="yh-heading" class="yh-h1"><span class="yh-kicker">${esc(H.kicker)}</span><span class="yh-nw">${esc(H.lines[0])}</span><br /><span class="yh-nw">${esc(H.lines[1])}</span></h1>`,
+    `<h1 id="yh-heading" class="yh-h1"><span class="yh-kicker">${esc(H.kicker)}</span><span class="yh-nw">${esc(H.title)}</span></h1>`,
     `<div class="yh-side"><p class="yh-lead">${esc(H.lead)}</p><div class="yh-go">`,
     `<a class="yh-btn yh-btn-main" href="${esc(startHref)}">${esc(H.start)}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8l5 5 5-5" /></svg></a>`,
     `<a class="yh-btn yh-btn-sub" href="${ctx.base}${NAVI_INDEX_PATH}">${esc(H.navi)}</a>`,

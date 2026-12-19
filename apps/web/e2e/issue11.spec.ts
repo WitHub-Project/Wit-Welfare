@@ -23,7 +23,7 @@ test('PINのロックは任意：初めての画面は名前だけで始め、�
 
   // 初めての画面：ホームページの「寄り添いノート」の詳細・免責を元にした説明。デモ版の表記はなく、PINの欄もない
   // いちばん上に写真入りの見出し（P37-01）
-  await expect(page.getByRole('heading', { level: 1, name: /気持ちに寄り添う。/u })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /笑顔で寄り添う。/u })).toBeVisible();
   for (const h of ['使い方の流れ', 'データと料金', 'ご利用にあたって', '使う方の登録']) await expect(page.getByRole('heading', { name: h })).toBeVisible();
   for (const step of ['場面を書き留める', '声かけのヒントを得る', '専門家と相談する']) await expect(page.getByText(step, { exact: true })).toBeVisible();
   await expect(page.getByText(/本ツールは、医療行為・診断・専門的な介護の助言に代わるものではありません/u)).toBeVisible();

@@ -101,8 +101,8 @@ describe('検索エンジン向けのページ（P35）', () => {
     expect(html).toContain('href="/navi/basics/"');
     // 写真入りの見出し（P37-01）：見出し（h1）と絵。「はじめる」は下の説明へ移る
     expect(html).toContain('<h1 id="yh-heading" class="yh-h1">');
-    expect(html).toContain(esc(heroText.lines[1]));
-    expect(html).toContain('src="/hero/hero.webp"');
+    expect(html).toContain(esc(heroText.title));
+    expect(html).toContain('src="/hero/day.webp"');
     expect(html).toContain(`href="#${INTRO_ID}-main"`);
     expect(html).toContain(`id="${INTRO_ID}-main"`);
     expect(html).not.toContain('<main');
