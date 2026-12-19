@@ -13,8 +13,12 @@ import { HERO_IMAGES, type HeroScene } from './hero-images';
  * 絵はこのサイトの中（/hero/）から読むだけで、外への送信は増えない。
  * 文字の位置などは style 属性ではなく CSSOM で書くので、CSP（style-src 'self'）でも止まらない。
  * 同じ見た目をトップに最初から入れておく紹介（seo/static-pages.ts）でも使う（クラス名を合わせる）
+ *
+ * home を付けると、登録済みの人のホームに出す形にする（P37-02）。サイト名・ロゴ・名前は上部のヘッダー（TopBar）が受け持つので、
+ * 見出しの中のサイト名とロゴは出さず、見出しを h2 にする（h1 はヘッダーのアプリ名）。いちばん上にいるあいだは、ヘッダーの地を透かして
+ * 絵に重ねる（html の data-hero="scrolled" が付くまで。index.css）。下のメニューの分だけ、絵の高さを低くする
  */
-export function Hero({ onStart, scene }: { onStart: () => void; scene: HeroScene }) {
+export function Hero({ onStart, scene, home = false }: { onStart: () => void; scene: HeroScene; home?: boolean }) {
   const runway = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const img = useRef<HTMLImageElement>(null);
@@ -27,9 +31,17 @@ export function Hero({ onStart, scene }: { onStart: () => void; scene: HeroScene
     const t = text.current;
     if (!r || !f || !i || !t) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const root = document.documentElement;
     let pending = false;
+    // ホームでは、少しでも下へ進んだら、ヘッダーをふだんの地に戻す
+    const mark = () => {
+      if (!home) return;
+      if (scrollY > 8) root.dataset.hero = 'scrolled';
+      else delete root.dataset.hero;
+    };
     const update = () => {
       pending = false;
+      mark();
       if (reduce.matches) {
         for (const el of [f, i, t]) el.style.removeProperty('transform');
         t.style.removeProperty('opacity');
@@ -47,6 +59,7 @@ export function Hero({ onStart, scene }: { onStart: () => void; scene: HeroScene
       i.style.transform = `scale(${1.04 + p * 0.1}) translateY(${p * 16}px)`;
     };
     const on = () => {
+      mark();
       if (pending) return;
       pending = true;
       requestAnimationFrame(update);
@@ -56,34 +69,38 @@ export function Hero({ onStart, scene }: { onStart: () => void; scene: HeroScene
     reduce.addEventListener('change', on);
     update();
     return () => {
+      if (home) delete root.dataset.hero;
       removeEventListener('scroll', on);
       removeEventListener('resize', on);
       reduce.removeEventListener('change', on);
     };
-  }, []);
+  }, [home]);
 
   const base = import.meta.env.BASE_URL;
   const pic = HERO_IMAGES[scene];
+  const Heading = home ? 'h2' : 'h1';
   return (
-    <section className={`yh yh-${scene}`} ref={runway} aria-labelledby="yh-heading" data-scene={scene}>
+    <section className={`yh yh-${scene}${home ? ' yh-home' : ''}`} ref={runway} aria-labelledby="yh-heading" data-scene={scene}>
       <div className="yh-stage">
         <div className="yh-frame" ref={frame}>
           <div className="yh-pic">
             <img className="yh-img" ref={img} src={`${base}${pic.src}`} width={pic.width} height={pic.height} alt="" fetchPriority="high" decoding="async" />
           </div>
           <div className="yh-shade" aria-hidden />
-          <div className="yh-bar">
-            <p className="yh-name">{APP_NAME}</p>
-            <span className="yh-logo">
-              <BrandLogo className="yh-logo-img" />
-            </span>
-          </div>
+          {!home && (
+            <div className="yh-bar">
+              <p className="yh-name">{APP_NAME}</p>
+              <span className="yh-logo">
+                <BrandLogo className="yh-logo-img" />
+              </span>
+            </div>
+          )}
           <div className="yh-body">
             <div className="yh-text" ref={text}>
-              <h1 id="yh-heading" className="yh-h1">
+              <Heading id="yh-heading" className="yh-h1">
                 <span className="yh-kicker">{M.kicker}</span>
                 <span className="yh-nw">{M.title}</span>
-              </h1>
+              </Heading>
               <div className="yh-side">
                 <p className="yh-lead">{M.lead}</p>
                 <div className="yh-go">

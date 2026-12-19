@@ -346,3 +346,37 @@ body {
     transform: none;
   }
 }
+
+/*
+ * 登録済みの人のホームの見出し（P37-02）：上部のヘッダー（TopBar）の下に入れ、いちばん上にいるあいだは、
+ * ヘッダーの地を透かして絵に重ね、文字を白に、ロゴを白地にする（大家さんになる前にと同じ）。
+ * 少しでも下へ進んだら（html の data-hero="scrolled"）ふだんの見た目に戻る。下のメニュー（高さ 4rem）の分だけ、絵を低くする
+ */
+.yh.yh-home {
+  margin-top: calc(-1 * var(--top-bar-h, 0px));
+}
+.yh.yh-home .yh-stage {
+  height: calc(100vh - 4rem - env(safe-area-inset-bottom));
+  height: calc(100svh - 4rem - env(safe-area-inset-bottom));
+  min-height: 520px;
+}
+[data-top-bar] {
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+:root:has(.yh-home):not([data-hero='scrolled']) [data-top-bar] {
+  border-color: transparent;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root:has(.yh-home):not([data-hero='scrolled']) [data-top-bar] :is(h1, p, span) {
+  color: #fff;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.4);
+}
+:root:has(.yh-home):not([data-hero='scrolled']) [data-top-bar] a:has(> img) {
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0 0 6px #fff;
+}

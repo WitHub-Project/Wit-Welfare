@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { setupAdmin } from './fixtures';
 
 /** 初めての画面まで進む。プライベートブラウズと推定された端末（WebKit など）では「このまま試す」を押す */
 async function toSetup(page: Page, at?: string): Promise<void> {
@@ -66,4 +67,35 @@ test('動きを減らす設定では、下へ進んでも文字を薄れさせ�
   await toSetup(page);
   await page.evaluate(() => scrollTo(0, 300));
   await expect(page.locator('.yh-text')).toHaveCSS('opacity', '1');
+});
+
+test('登録済みの人のホームにも、写真入りの見出しを出す（P37-02）', async ({ page }, info) => {
+  await setupAdmin(page);
+  await expect(page.locator('html')).not.toHaveAttribute('data-hero', 'scrolled');
+  const h2 = page.getByRole('heading', { level: 2, name: /笑顔で寄り添う。/u });
+  await expect(h2).toBeVisible();
+  await expect(h2).toBeInViewport();
+  // サイト名とロゴは上部のヘッダーが受け持つ（見出しの中には出さない）。いちばん上では、ヘッダーの地を透かす
+  await expect(page.locator('.yh-home .yh-bar')).toHaveCount(0);
+  await expect(page.locator('[data-top-bar]')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const img = page.locator('.yh-img');
+  await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await shot(page, info, 'home');
+
+  // 下へ進むと、ヘッダーはふだんの地に戻る
+  await page.evaluate(() => scrollTo(0, 200));
+  await expect(page.locator('html')).toHaveAttribute('data-hero', 'scrolled');
+  await expect(page.locator('[data-top-bar]')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  // 「はじめる」で、ホームの中身（聞き取り開始など）へ移る
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.getByRole('button', { name: 'はじめる', exact: true }).click();
+  await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeInViewport();
+  await shot(page, info, 'home-start');
+
+  // ほかの画面では、ヘッダーはふだんどおり
+  await page.goto('./#/settings');
+  await expect(page.getByRole('heading', { name: '設定', level: 1 })).toBeVisible();
+  await expect(page.locator('.yh')).toHaveCount(0);
+  await expect(page.locator('html')).not.toHaveAttribute('data-hero', 'scrolled');
 });
