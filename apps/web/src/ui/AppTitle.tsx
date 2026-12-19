@@ -1,8 +1,8 @@
 import { APP_NAME, APP_SUBTITLE, BRAND_NAME } from '../messages/ja';
 
-/** ヘッダーの画像（Wit Welfare のロゴ）。public/brand に置いた透過PNG（P11-09） */
+/** ヘッダーの画像（Wit Welfare のロゴ）。public/brand に置いた透過PNG（P11-09。P37-03 で新しいロゴに替えた：683×120、64色、約10KB） */
 export function BrandLogo({ className = 'h-7' }: { className?: string }) {
-  return <img src={`${import.meta.env.BASE_URL}brand/wit-welfare.png`} alt={BRAND_NAME} width={495} height={96} className={`w-auto ${className}`} />;
+  return <img src={`${import.meta.env.BASE_URL}brand/wit-welfare.png`} alt={BRAND_NAME} width={683} height={120} className={`w-auto ${className}`} />;
 }
 
 /**

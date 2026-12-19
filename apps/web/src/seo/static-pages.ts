@@ -242,7 +242,7 @@ function head(o: { title: string; description: string; path: string; ld: unknown
 }
 
 function siteHeader(ctx: PageContext): string {
-  return `<header class="sp-header"><a class="sp-brand" href="${ctx.base}"><img src="${ctx.base}brand/wit-welfare.png" alt="" width="495" height="96"><span><span class="sp-name">${esc(APP_NAME)}</span><span class="sp-subtitle">${esc(APP_SUBTITLE)}</span></span></a></header>`;
+  return `<header class="sp-header"><a class="sp-brand" href="${ctx.base}"><img src="${ctx.base}brand/wit-welfare.png" alt="" width="683" height="120"><span><span class="sp-name">${esc(APP_NAME)}</span><span class="sp-subtitle">${esc(APP_SUBTITLE)}</span></span></a></header>`;
 }
 
 function breadcrumb(ctx: PageContext, trail: readonly { name: string; path?: string }[]): string {
@@ -332,7 +332,7 @@ export function renderHero(ctx: PageContext, startHref: string): string {
     '<section class="yh yh-day" aria-labelledby="yh-heading" data-scene="day"><div class="yh-stage"><div class="yh-frame">',
     `<div class="yh-pic"><img class="yh-img" src="${ctx.base}${pic.src}" width="${pic.width}" height="${pic.height}" alt="" fetchpriority="high" decoding="async" /></div>`,
     '<div class="yh-shade" aria-hidden="true"></div>',
-    `<div class="yh-bar"><p class="yh-name">${esc(APP_NAME)}</p><span class="yh-logo"><img class="yh-logo-img" src="${ctx.base}brand/wit-welfare.png" alt="${esc(BRAND_NAME)}" width="495" height="96" /></span></div>`,
+    `<div class="yh-bar"><p class="yh-name">${esc(APP_NAME)}</p><span class="yh-logo"><img class="yh-logo-img" src="${ctx.base}brand/wit-welfare.png" alt="${esc(BRAND_NAME)}" width="683" height="120" /></span></div>`,
     '<div class="yh-body"><div class="yh-text">',
     `<h1 id="yh-heading" class="yh-h1"><span class="yh-kicker">${esc(H.kicker)}</span><span class="yh-nw">${esc(H.title)}</span></h1>`,
     `<div class="yh-side"><p class="yh-lead">${esc(H.lead)}</p><div class="yh-go">`,

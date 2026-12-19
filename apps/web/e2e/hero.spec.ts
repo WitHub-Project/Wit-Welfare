@@ -33,6 +33,9 @@ test('初めての画面のいちばん上に、写真入りの見出しを出�
   await expect(h1).toBeInViewport();
   await expect(page.locator('.yh-name')).toHaveText('寄り添いノート');
   await expect(page.locator('.yh-logo img')).toBeVisible();
+  // ロゴは白い札に乗せない（P37-03）
+  await expect(page.locator('.yh-logo')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect.poll(() => page.locator('.yh-logo img').evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(683);
   await expect(page.getByText(/デモ/u)).toHaveCount(0);
   // 絵はこのサイトの中から読む
   const img = page.locator('.yh-img');
@@ -69,7 +72,8 @@ test('動きを減らす設定では、下へ進んでも文字を薄れさせ�
   await expect(page.locator('.yh-text')).toHaveCSS('opacity', '1');
 });
 
-test('登録済みの人のホームにも、写真入りの見出しを出す（P37-02）', async ({ page }, info) => {
+test('登録済みの人のホームにも、写真入りの見出しを出す（P37-02。夜の絵）', async ({ page }, info) => {
+  await page.clock.setFixedTime(new Date('2026-12-19T22:00:00+09:00'));
   await setupAdmin(page);
   await expect(page.locator('html')).not.toHaveAttribute('data-hero', 'scrolled');
   const h2 = page.getByRole('heading', { level: 2, name: /笑顔で寄り添う。/u });
@@ -78,6 +82,9 @@ test('登録済みの人のホームにも、写真入りの見出しを出す�
   // サイト名とロゴは上部のヘッダーが受け持つ（見出しの中には出さない）。いちばん上では、ヘッダーの地を透かす
   await expect(page.locator('.yh-home .yh-bar')).toHaveCount(0);
   await expect(page.locator('[data-top-bar]')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  // ヘッダーのロゴも白い札に乗せない（P37-03）
+  await expect(page.locator('[data-top-bar] a:has(> img)')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(page.locator('[data-top-bar] a:has(> img)')).toHaveCSS('box-shadow', 'none');
   const img = page.locator('.yh-img');
   await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await shot(page, info, 'home');
@@ -98,4 +105,13 @@ test('登録済みの人のホームにも、写真入りの見出しを出す�
   await expect(page.getByRole('heading', { name: '設定', level: 1 })).toBeVisible();
   await expect(page.locator('.yh')).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveAttribute('data-hero', 'scrolled');
+});
+
+test('登録済みの人のホーム（昼の絵）（P37-02・P37-03）', async ({ page }, info) => {
+  await page.clock.setFixedTime(new Date('2026-12-19T10:00:00+09:00'));
+  await setupAdmin(page);
+  await expect(page.locator('section.yh')).toHaveAttribute('data-scene', 'day');
+  const img = page.locator('.yh-img');
+  await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await shot(page, info, 'home-day');
 });
