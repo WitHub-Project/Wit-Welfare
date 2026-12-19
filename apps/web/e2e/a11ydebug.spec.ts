@@ -2,24 +2,28 @@ import AxeBuilder from '@axe-core/playwright';
 import { test } from '@playwright/test';
 import { setupWithPatient } from './fixtures';
 
-// 一時：Firefox で、ホームの見出しがあると axe（target-size）の途中でページが落ちる原因を切り分ける（公開の前に消す）
-const variants: Record<string, string> = {
-  base: '',
-  noTitle: "document.querySelector('.yh-h1 .yh-nw')?.remove();",
-  noKicker: "document.querySelector('.yh-kicker')?.remove();",
-  noLead: "document.querySelector('.yh-lead')?.remove();",
-  sansH: "document.querySelector('.yh-h1').style.fontFamily = 'sans-serif';",
-  wrapTitle: "document.querySelector('.yh-nw').style.whiteSpace = 'normal';",
-  smallH: "document.querySelector('.yh-h1').style.fontSize = '20px';",
+// 一時：Firefox で、ホームの見出しがあると axe の途中でページが落ちる件の避け方を試す（公開の前に消す）
+type V = { pre?: (p: import('@playwright/test').Page) => Promise<void>; exclude?: string };
+const variants: Record<string, V> = {
+  base: {},
+  excludeHero: { exclude: '.yh' },
+  excludeBody: { exclude: '.yh-body' },
+  scrolled: { pre: async (p) => { await p.getByRole('button', { name: 'はじめる', exact: true }).click(); await p.waitForTimeout(800); } },
+  bottom: { pre: async (p) => { await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(500); } },
+  noBottomNav: { pre: async (p) => { await p.evaluate(() => document.querySelector('nav[aria-label="メニュー"]')?.remove()); } },
+  noTopBar: { pre: async (p) => { await p.evaluate(() => document.querySelector('[data-top-bar]')?.remove()); } },
 };
-for (const [name, js] of Object.entries(variants)) {
+for (const [name, v] of Object.entries(variants)) {
   test(`debug ${name}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await page.emulateMedia({ colorScheme: 'light' });
     await setupWithPatient(page);
-    if (js) await page.evaluate(js);
+    if (v.pre) await v.pre(page);
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
     let crashed = false;
     try {
-      await new AxeBuilder({ page }).withRules(['target-size']).analyze();
+      const b = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+      if (v.exclude) b.exclude(v.exclude);
+      await b.analyze();
     } catch {
       crashed = true;
     }
