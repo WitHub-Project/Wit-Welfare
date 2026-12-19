@@ -9,7 +9,8 @@
  *
  * 文はすべて messages の文言を使い、ここでは作らない。外へ送る通信・スクリプトは足さない（CLAUDE.md）
  */
-import { APP_NAME, APP_SUBTITLE } from '../messages/ja';
+import { APP_NAME, APP_SUBTITLE, BRAND_NAME } from '../messages/ja';
+import { heroText } from '../messages/screens/hero';
 import { naviText, type AffiliateLink, type NaviItem, type NaviSection } from '../messages/screens/navi';
 import { setupText } from '../messages/screens/setup';
 import { OPERATOR, SITE_URL, siteInfoText } from '../messages/screens/siteInfo';
@@ -318,15 +319,35 @@ export function renderNaviIndexPage(ctx: PageContext, items: readonly NaviItem[]
  * トップ（index.html）に最初から入れておく紹介。初めての画面（Setup）と同じ文言と、記事へのリンク。
  * アプリが起動するまでの間と、起動できなかったときに見える（検索エンジンの描画で起動できなかったときも）
  */
+/**
+ * トップの写真入りの見出し（P37-01）。初めての画面の見出し（ui/Hero.tsx）と同じクラスで、同じ見た目にする（動きはない）。
+ * スクリプトは使わないので、「はじめる」は下の説明へのページ内リンクにする
+ */
+export function renderHero(ctx: PageContext, startHref: string): string {
+  const H = heroText;
+  return [
+    '<section class="yh" aria-labelledby="yh-heading"><div class="yh-stage"><div class="yh-frame">',
+    `<picture class="yh-pic"><source media="(prefers-reduced-motion: reduce)" srcset="${ctx.base}hero/hero-still.webp" /><img class="yh-img" src="${ctx.base}hero/hero.webp" width="960" height="540" alt="" fetchpriority="high" decoding="async" /></picture>`,
+    '<div class="yh-shade" aria-hidden="true"></div>',
+    `<div class="yh-bar"><p class="yh-name">${esc(APP_NAME)}</p><span class="yh-logo"><img class="yh-logo-img" src="${ctx.base}brand/wit-welfare.png" alt="${esc(BRAND_NAME)}" width="495" height="96" /></span></div>`,
+    '<div class="yh-body"><div class="yh-text">',
+    `<h1 id="yh-heading" class="yh-h1"><span class="yh-kicker">${esc(H.kicker)}</span><span class="yh-nw">${esc(H.lines[0])}</span><br /><span class="yh-nw">${esc(H.lines[1])}</span></h1>`,
+    `<div class="yh-side"><p class="yh-lead">${esc(H.lead)}</p><div class="yh-go">`,
+    `<a class="yh-btn yh-btn-main" href="${esc(startHref)}">${esc(H.start)}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8l5 5 5-5" /></svg></a>`,
+    `<a class="yh-btn yh-btn-sub" href="${ctx.base}${NAVI_INDEX_PATH}">${esc(H.navi)}</a>`,
+    '</div></div></div></div></div></div></section>',
+  ].join('');
+}
+
 export function renderTopIntro(ctx: PageContext, items: readonly NaviItem[] = articleItems()): string {
   const I = setupText.intro;
   const flow = I.flow.map((f) => `<li><strong>${esc(f.title)}</strong><span>${esc(f.text)}</span></li>`).join('');
   const notes = I.notes.map((n) => `<div><dt>${esc(n.label)}</dt><dd>${esc(n.value)}</dd></div>`).join('');
   return [
     `<section id="${INTRO_ID}" class="sp sp-intro" aria-label="${esc(M.introRegion)}">`,
+    renderHero(ctx, `#${INTRO_ID}-main`),
     // アプリの画面に <main> があるので、ここでは <main> にしない
-    '<div class="sp-main">',
-    `<p class="sp-tagline">${esc(I.tagline)}</p>`,
+    `<div class="sp-main" id="${INTRO_ID}-main">`,
     `<p>${esc(I.overview)}</p>`,
     `<section class="sp-section"><h2>${esc(I.flowTitle)}</h2><ol class="sp-points">${flow}</ol></section>`,
     `<section class="sp-section"><h2>${esc(I.notesTitle)}</h2><dl class="sp-notes-dl">${notes}</dl></section>`,

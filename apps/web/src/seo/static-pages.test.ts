@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { heroText } from '../messages/screens/hero';
 import { naviText } from '../messages/screens/navi';
 import { setupText } from '../messages/screens/setup';
 import { INTRO_ID, keepIntro, removeIntro } from './intro';
@@ -98,6 +99,12 @@ describe('検索エンジン向けのページ（P35）', () => {
     expect(html).toContain(esc(setupText.intro.overview));
     expect(html).toContain(esc(setupText.intro.disclaimer));
     expect(html).toContain('href="/navi/basics/"');
+    // 写真入りの見出し（P37-01）：見出し（h1）と絵。「はじめる」は下の説明へ移る
+    expect(html).toContain('<h1 id="yh-heading" class="yh-h1">');
+    expect(html).toContain(esc(heroText.lines[1]));
+    expect(html).toContain('src="/hero/hero.webp"');
+    expect(html).toContain(`href="#${INTRO_ID}-main"`);
+    expect(html).toContain(`id="${INTRO_ID}-main"`);
     expect(html).not.toContain('<main');
     expect(html).not.toContain('<script');
   });
