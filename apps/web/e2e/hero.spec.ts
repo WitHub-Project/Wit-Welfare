@@ -99,6 +99,16 @@ test('登録済みの人のホームにも、写真入りの見出しを出す�
   await page.evaluate(() => scrollTo(0, 0));
   await page.getByRole('button', { name: 'はじめる', exact: true }).click();
   await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeInViewport();
+  // 中身の上端がヘッダーのすぐ下に来て、見出しの絵は少しも見えない（P37-04）
+  const gap = () =>
+    page.evaluate(() => {
+      const bar = document.querySelector<HTMLElement>('[data-top-bar]')!.getBoundingClientRect().bottom;
+      const hero = document.querySelector('.yh')!.getBoundingClientRect().bottom;
+      return Math.round(hero - bar);
+    });
+  await expect.poll(gap).toBeLessThanOrEqual(1);
+  await expect.poll(gap).toBeGreaterThanOrEqual(-1);
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   await shot(page, info, 'home-start');
 
   // ほかの画面では、ヘッダーはふだんどおり

@@ -35,14 +35,18 @@ export function Home() {
     const el = startRef.current;
     if (!el) return;
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    // 中身の上端を、上に固定したヘッダーのすぐ下に合わせる（見出しの絵が少しも見えない位置。P37-04）。
+    // scrollIntoView は html の scroll-padding-top（ヘッダー＋4rem）の分だけ手前で止まり、見出しの下の端が残るので使わない
+    const bar = document.querySelector<HTMLElement>('[data-top-bar]');
+    const top = el.getBoundingClientRect().top + window.scrollY - (bar?.offsetHeight ?? 0);
+    window.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
     el.focus({ preventScroll: true });
   }
 
   return (
     <main className="pb-28">
       <Hero home onStart={toStart} scene={scene} />
-      <div ref={startRef} tabIndex={-1} className="mx-auto max-w-3xl scroll-mt-4 space-y-4 p-4 outline-none">
+      <div ref={startRef} tabIndex={-1} className="mx-auto max-w-3xl space-y-4 p-4 outline-none">
         {!settings.onboardingDone && <FirstSteps onMore={() => nav('/help')} onClose={() => void updateSettings({ onboardingDone: true })} />}
         <Card className="flex items-center justify-between gap-3">
           <div>
