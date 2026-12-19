@@ -50,11 +50,7 @@ jobs:
       - name: E2E のブラウザ
         run: pnpm --filter @yorisoi/web exec playwright install --with-deps chromium firefox webkit
       - name: E2E（chromium・mobile・firefox・webkit）
-        run: pnpm --filter @yorisoi/web exec playwright test hero.spec.ts issue11.spec.ts seo.spec.ts
-      - name: 画面のイメージ（一時。公開の前に外す）
-        if: always()
-        run: |
-          for f in apps/web/test-results/screens/hero-*.jpg; do echo "IMG $(basename "$f") $(base64 -w0 "$f")"; done
+        run: pnpm --filter @yorisoi/web e2e
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
