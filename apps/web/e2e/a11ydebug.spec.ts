@@ -5,12 +5,12 @@ import { setupWithPatient } from './fixtures';
 // 一時：Firefox で、ホームの見出しがあると axe（target-size）の途中でページが落ちる原因を切り分ける（公開の前に消す）
 const variants: Record<string, string> = {
   base: '',
-  noWillChange: "document.querySelectorAll('.yh *').forEach((e) => { e.style.willChange = 'auto'; }); document.querySelector('.yh-frame').style.willChange = 'auto';",
-  noTextShadow: "document.querySelectorAll('.yh *').forEach((e) => { e.style.textShadow = 'none'; e.style.boxShadow = 'none'; });",
-  noGo: "document.querySelector('.yh-go')?.remove();",
-  noH: "document.querySelector('.yh-h1')?.remove(); document.querySelector('.yh-lead')?.remove();",
-  staticBody: "document.querySelector('.yh-body').style.position = 'static';",
-  noFrameOverflow: "document.querySelector('.yh-frame').style.overflow = 'visible'; document.querySelector('.yh-stage').style.overflow = 'visible';",
+  noTitle: "document.querySelector('.yh-h1 .yh-nw')?.remove();",
+  noKicker: "document.querySelector('.yh-kicker')?.remove();",
+  noLead: "document.querySelector('.yh-lead')?.remove();",
+  sansH: "document.querySelector('.yh-h1').style.fontFamily = 'sans-serif';",
+  wrapTitle: "document.querySelector('.yh-nw').style.whiteSpace = 'normal';",
+  smallH: "document.querySelector('.yh-h1').style.fontSize = '20px';",
 };
 for (const [name, js] of Object.entries(variants)) {
   test(`debug ${name}`, async ({ page }) => {
