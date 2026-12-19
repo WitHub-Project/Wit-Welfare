@@ -585,7 +585,7 @@ score(t) = w_sim·f_sim + w_emo·f_emo + w_flow·f_flow + w_fit·f_fit
 
 ### P38 検索・共有の見え方
 
-- [ ] **P38-01 共有したときの画像を横長の絵にし、検索に大きな画像を許す** — 依頼「このサイトのSEO対策があれば、実行してほしい。」（2026-12-19）。前回の6つの案の「共有したときの画像（OGP）を横長に」。昼の見出しの絵とロゴから 1200×630 の `public/brand/share.jpg`（約80KB）を作り、トップ・一覧・記事の `og:image`（大きさ・説明つき）、`twitter:card` を `summary_large_image`、記事の構造化データの `image` をこの絵にする。全ページに `<meta name="robots" content="max-image-preview:large">`。ADR-0025。依存：P35-01〜P35-03・P37-03
+- [x] **P38-01 共有したときの画像を横長の絵にし、検索に大きな画像を許す** — 依頼「このサイトのSEO対策があれば、実行してほしい。」（2026-12-19）。前回の6つの案の「共有したときの画像（OGP）を横長に」。昼の見出しの絵とロゴから 1200×630 の `public/brand/share.jpg`（約80KB）を作り、トップ・一覧・記事の `og:image`（大きさ・説明つき）、`twitter:card` を `summary_large_image`、記事の構造化データの `image` をこの絵にする。全ページに `<meta name="robots" content="max-image-preview:large">`。ADR-0025。依存：P35-01〜P35-03・P37-03（完了: 2026-12-19）
 
 ---
 
