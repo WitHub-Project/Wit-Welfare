@@ -16,7 +16,7 @@ import { HERO_IMAGES, type HeroScene } from './hero-images';
  *
  * home を付けると、登録済みの人のホームに出す形にする（P37-02）。サイト名・ロゴ・名前は上部のヘッダー（TopBar）が受け持つので、
  * 見出しの中のサイト名とロゴは出さず、見出しを h2 にする（h1 はヘッダーのアプリ名）。いちばん上にいるあいだは、ヘッダーの地を透かして
- * 絵に重ねる（html の data-hero="scrolled" が付くまで。index.css）。下のメニューの分だけ、絵の高さを低くする
+ * 絵に重ねる（html に data-hero-home を付け、data-hero="scrolled" が付くまで。index.css）。下のメニューの分だけ、絵の高さを低くする
  */
 export function Hero({ onStart, scene, home = false }: { onStart: () => void; scene: HeroScene; home?: boolean }) {
   const runway = useRef<HTMLElement>(null);
@@ -34,6 +34,7 @@ export function Hero({ onStart, scene, home = false }: { onStart: () => void; sc
     const root = document.documentElement;
     let pending = false;
     // ホームでは、少しでも下へ進んだら、ヘッダーをふだんの地に戻す
+    if (home) root.dataset.heroHome = '';
     const mark = () => {
       if (!home) return;
       if (scrollY > 8) root.dataset.hero = 'scrolled';
@@ -69,7 +70,10 @@ export function Hero({ onStart, scene, home = false }: { onStart: () => void; sc
     reduce.addEventListener('change', on);
     update();
     return () => {
-      if (home) delete root.dataset.hero;
+      if (home) {
+        delete root.dataset.hero;
+        delete root.dataset.heroHome;
+      }
       removeEventListener('scroll', on);
       removeEventListener('resize', on);
       reduce.removeEventListener('change', on);
