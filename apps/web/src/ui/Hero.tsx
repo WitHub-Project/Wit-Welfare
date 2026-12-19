@@ -34,7 +34,8 @@ export function Hero({ onStart, scene, home = false }: { onStart: () => void; sc
     const root = document.documentElement;
     let pending = false;
     // ホームでは、少しでも下へ進んだら、ヘッダーをふだんの地に戻す
-    if (home) root.dataset.heroHome = '';
+    // 絵（昼・夜）も渡す。夜は、ヘッダーのロゴに白いふちを付ける（index.css）
+    if (home) root.dataset.heroHome = scene;
     const mark = () => {
       if (!home) return;
       if (scrollY > 8) root.dataset.hero = 'scrolled';
@@ -78,7 +79,7 @@ export function Hero({ onStart, scene, home = false }: { onStart: () => void; sc
       removeEventListener('resize', on);
       reduce.removeEventListener('change', on);
     };
-  }, [home]);
+  }, [home, scene]);
 
   const base = import.meta.env.BASE_URL;
   const pic = HERO_IMAGES[scene];

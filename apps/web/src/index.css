@@ -180,6 +180,10 @@ body {
   width: auto;
   filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.7)) drop-shadow(0 2px 6px rgb(0 0 0 / 0.35));
 }
+/* 夜の暗い絵の上では、ロゴの青が沈むので、白いふちを少し強くする */
+.yh.yh-night .yh-logo-img {
+  filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 0.95)) drop-shadow(0 0 4px rgb(255 255 255 / 0.55));
+}
 .yh .yh-body {
   position: absolute;
   inset: 0;
@@ -377,4 +381,7 @@ body {
 }
 :root[data-hero-home]:not([data-hero='scrolled']) [data-top-bar] a > img {
   filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.7)) drop-shadow(0 2px 6px rgb(0 0 0 / 0.35));
+}
+:root[data-hero-home='night']:not([data-hero='scrolled']) [data-top-bar] a > img {
+  filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 0.95)) drop-shadow(0 0 4px rgb(255 255 255 / 0.55));
 }

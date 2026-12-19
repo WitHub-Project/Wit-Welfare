@@ -87,6 +87,7 @@ test('登録済みの人のホームにも、写真入りの見出しを出す�
   await expect(page.locator('[data-top-bar] a:has(> img)')).toHaveCSS('box-shadow', 'none');
   const img = page.locator('.yh-img');
   await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   await shot(page, info, 'home');
 
   // 下へ進むと、ヘッダーはふだんの地に戻る
@@ -113,5 +114,8 @@ test('登録済みの人のホーム（昼の絵）（P37-02・P37-03）', async
   await expect(page.locator('section.yh')).toHaveAttribute('data-scene', 'day');
   const img = page.locator('.yh-img');
   await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  // ヘッダーの地が透けきってから撮る（色の切り替えの途中を撮らない）
+  await expect(page.locator('[data-top-bar]')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   await shot(page, info, 'home-day');
 });
