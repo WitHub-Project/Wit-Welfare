@@ -1,10 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RESPONSE_TYPE_LABEL } from '@yorisoi/shared';
 import { store } from '../app/services';
 import { useApp } from '../app/state';
 import { DAY } from '../db/store';
 import { fmtDate, useLoad } from '../lib/hooks';
 import { can } from '../lib/permissions';
+import { standalone } from '../lib/install';
+import { printHint, startPrint, type PrintHint } from '../lib/print';
 import { Banner, Button, Empty, Page } from '../ui/kit';
 import { categoryName } from './support/parts';
 import { STATUS_LABEL } from './Patients';
@@ -30,6 +32,20 @@ export function Print() {
   useEffect(() => {
     if (user && patientId) void store.audit.append(user.id, 'print', patientId, 'view');
   }, [user, patientId]);
+  // 印刷の画面が開かなかったときの案内（P39-01）
+  const [hint, setHint] = useState<PrintHint | null>(null);
+  const stopWatch = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopWatch.current?.(), []);
+  const onPrint = () => {
+    stopWatch.current?.();
+    setHint(null);
+    // print() はほかの処理より先に、押した操作のすぐ中で呼ぶ（Safari は遅れた呼び出しを無視する）
+    stopWatch.current = startPrint(window, {
+      onStuck: () => setHint(printHint(navigator, standalone())),
+      onOpened: () => setHint(null),
+    });
+    if (user && patientId) void store.audit.append(user.id, 'print', patientId, 'print');
+  };
   if (!patientId) return <Page title={M.t01 /* 印刷 */}><Empty>{M.t02 /* 患者を選んでください */}</Empty></Page>;
   if (!can(user, 'history', patientId)) return <Page title={M.t01 /* 印刷 */}><Banner tone="alert">{M.t03 /* 見る権限がありません */}</Banner></Page>;
   if (!data?.patient || !content) return <Page title={M.t01 /* 印刷 */}>{M.t04 /* 読み込んでいます… */}</Page>;
@@ -48,10 +64,15 @@ export function Print() {
     <Page
       title={M.t01 /* 印刷 */}
       right={
-        <Button size="sm" variant="primary" onClick={() => (void store.audit.append(user!.id, 'print', patientId, 'print'), window.print())}>
+        <Button size="sm" variant="primary" onClick={onPrint}>
           {M.t08 /* 🖨 印刷する */}</Button>
       }
     >
+      {hint && (
+        <Banner tone="warn" className="no-print">
+          {{ ios: M.t27, iosApp: M.t28, other: M.t29 }[hint]}
+        </Banner>
+      )}
       <article className="space-y-4 bg-white p-6 text-black print:p-0">
         <header className="border-b-2 border-black pb-2">
           <h1 className="text-2xl font-bold">{p.callName}{M.t09 /* さん 関わりのメモ */}</h1>

@@ -7,7 +7,7 @@ interface InstallEvent extends Event {
 }
 
 /** ホーム画面から開いているか（iPhone・iPad の Safari は navigator.standalone で知らせる） */
-const standalone = (): boolean =>
+export const standalone = (): boolean =>
   (window.matchMedia?.('(display-mode: standalone)').matches ?? false) ||
   (window.matchMedia?.('(display-mode: window-controls-overlay)').matches ?? false) ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
