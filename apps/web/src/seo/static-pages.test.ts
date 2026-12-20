@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { heroText } from '../messages/screens/hero';
 import { naviText } from '../messages/screens/navi';
 import { setupText } from '../messages/screens/setup';
+import { staticPagesText } from '../messages/screens/staticPages';
 import { INTRO_ID, keepIntro, removeIntro } from './intro';
 import {
   articleItems,
@@ -204,5 +205,16 @@ describe('共有したときの画像（P38-01）', () => {
     expect(html).toContain(`<meta property="og:image:alt" content="${esc(SHARE_IMAGE.alt)}" />`);
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(html).toContain(`<meta name="robots" content="${ROBOTS_META}" />`);
+  });
+});
+
+describe('トップの題名（P38-02）', () => {
+  it('index.html の title と og:title は「認知症」「声かけ」を入れた題名', () => {
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+    const t = staticPagesText.topTitle;
+    expect(t).toContain('認知症');
+    expect(t).toContain('声かけ');
+    expect(html).toContain(`<title>${t}</title>`);
+    expect(html).toContain(`<meta property="og:title" content="${t}" />`);
   });
 });
