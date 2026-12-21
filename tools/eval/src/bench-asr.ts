@@ -5,8 +5,10 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as ort from 'onnxruntime-web';
-import { RuriEmbedder, SileroVad, TransducerAsr, VAD_WINDOW, decodeWav } from '@yorisoi/ml';
+import { embedOne, loadEmbedder } from '@yorisoi/content-compiler';
+import { SileroVad, TransducerAsr, VAD_WINDOW } from '@withub-project/witcore/speech';
 import { corpusCer, cer } from './cer';
+import { decodeWav } from './wav';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
 const M = (p: string) => resolve(ROOT, '.cache/models', p);
@@ -30,11 +32,7 @@ const t1 = performance.now();
 const vad = await SileroVad.create(ort, readFileSync(M('vad/silero_vad_16k.onnx')));
 const vadLoad = performance.now() - t1;
 const t2 = performance.now();
-const emb = await RuriEmbedder.create(ort, {
-  model: readFileSync(M('embed/model_quantized.onnx')),
-  tokenizerJson: JSON.parse(readFileSync(M('embed/tokenizer.json'), 'utf8')),
-  tokenizerConfig: JSON.parse(readFileSync(M('embed/tokenizer_config.json'), 'utf8')),
-});
+const emb = await loadEmbedder(resolve(ROOT, '.cache/models'));
 const embLoad = performance.now() - t2;
 
 const refs = Object.fromEntries(
@@ -61,7 +59,7 @@ for (const f of readdirSync(AUDIO).filter((x) => x.endsWith('.wav')).sort()) {
   vadMs.push((performance.now() - tv) / windows);
   const r = await asr.transcribe(samples);
   const te = performance.now();
-  await emb.embed(r.text);
+  await embedOne(emb, r.text);
   embMs.push(performance.now() - te);
   rtf.push(r.elapsedMs / 1000 / r.durationSec);
   const ref = refs[id] ?? '';

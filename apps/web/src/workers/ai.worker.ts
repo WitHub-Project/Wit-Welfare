@@ -17,7 +17,8 @@ import {
   type PatientContext,
   type SoundEvent,
 } from '@yorisoi/engine';
-import { RuriEmbedder, Segmenter, SileroVad, TransducerAsr, VAD_WINDOW } from '@yorisoi/ml';
+import { createEmbedder, type Embedder } from '@withub-project/witcore/embed';
+import { Segmenter, SileroVad, TransducerAsr, VAD_WINDOW } from '@withub-project/witcore/speech';
 import { systemClock } from '@yorisoi/shared';
 import type { CaptureMode, DownloadProgress, ModelFile, ModelGroup, SpeechEvent } from '../ai/types';
 import { ModelStore } from './models';
@@ -30,7 +31,7 @@ ort.env.logLevel = 'error';
 
 const models = new ModelStore(BASE);
 let engine: Engine | null = null;
-let embedder: RuriEmbedder | null = null;
+let embedder: Embedder | null = null;
 let vad: SileroVad | null = null;
 let asr: TransducerAsr | null = null;
 let segmenter = new Segmenter();
@@ -46,7 +47,7 @@ let levelN = 0;
 
 async function embed(text: string): Promise<Float32Array | undefined> {
   if (!embedder || !text.trim()) return undefined;
-  return embedder.embed(text);
+  return (await embedder.embed([text]))[0];
 }
 
 function send(e: SpeechEvent) {
@@ -118,13 +119,17 @@ const api = {
   async loadEmbedder(): Promise<boolean> {
     if (embedder) return true;
     if (!(await models.isCached('embed'))) return false;
-    const [m, tj, tc] = await models.group('embed');
-    embedder = await RuriEmbedder.create(ort, {
-      model: await models.bytes(m!),
-      tokenizerJson: JSON.parse(await models.text(tj!)),
-      tokenizerConfig: JSON.parse(await models.text(tc!)),
+    const files = await models.group('embed');
+    const e = createEmbedder({
+      ort,
+      loadModel: async ({ id }) => {
+        const f = files.find((x) => x.id === id);
+        if (!f) throw new Error(`モデル ${id} が一覧にありません`);
+        return models.bytes(f);
+      },
     });
-    await embedder.embed('こんにちは'); // 準備運転
+    await e.init({ tier: 'standard' }); // 準備運転を含む
+    embedder = e;
     return true;
   },
 

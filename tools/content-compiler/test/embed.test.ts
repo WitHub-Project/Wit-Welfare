@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { VectorMatrix } from '@yorisoi/shared';
 import { buildContent } from '../src/build-content';
-import { buildEmbeddingIndex, embeddingTexts, loadEmbedder, modelsAvailable } from '../src/embed-index';
+import { buildEmbeddingIndex, embeddingTexts, embedOne, loadEmbedder, modelsAvailable } from '../src/embed-index';
 
 const MODELS = resolve(import.meta.dirname, '../../../.cache/models');
 
@@ -22,7 +22,7 @@ describe('埋め込みの事前計算', () => {
     const m = VectorMatrix.decode(bytes, index.rows, index.dim);
     const e2 = await loadEmbedder(MODELS);
     for (let r = 0; r < index.rows; r += 7) {
-      const v = await e2.embed(index.texts![r]!);
+      const v = await embedOne(e2, index.texts![r]!);
       expect(m.dot(r, v)).toBeGreaterThan(0.995);
     }
   }, 120000);

@@ -5,8 +5,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import * as ort from 'onnxruntime-web';
-import { buildContent } from '@yorisoi/content-compiler';
+import { buildContent, embedOne, loadEmbedder, modelsAvailable } from '@yorisoi/content-compiler';
 import {
   Engine,
   canonicalText,
@@ -15,7 +14,7 @@ import {
   normalizeText,
   type Vectors,
 } from '@yorisoi/engine';
-import { RuriEmbedder } from '@yorisoi/ml';
+import type { Embedder } from '@withub-project/witcore/embed/node';
 import { fixedClock } from '@yorisoi/shared';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
@@ -40,21 +39,14 @@ async function main() {
   const utterances = sets[0]![1];
   const consults = tsv('consult.tsv');
   let vectors: Vectors | null = null;
-  let embedder: RuriEmbedder | null = null;
+  let embedder: Embedder | null = null;
   const embPath = resolve(ROOT, 'apps/web/public/content/embeddings.bin');
-  if (existsSync(embPath) && existsSync(resolve(MODELS, 'embed/model_quantized.onnx'))) {
+  if (existsSync(embPath) && modelsAvailable(MODELS)) {
     const index = JSON.parse(
       readFileSync(resolve(ROOT, 'apps/web/public/content/embeddings.json'), 'utf8'),
     );
     vectors = loadVectors(index, new Uint8Array(readFileSync(embPath)));
-    ort.env.wasm.numThreads = 1;
-    embedder = await RuriEmbedder.create(ort, {
-      model: readFileSync(resolve(MODELS, 'embed/model_quantized.onnx')),
-      tokenizerJson: JSON.parse(readFileSync(resolve(MODELS, 'embed/tokenizer.json'), 'utf8')),
-      tokenizerConfig: JSON.parse(
-        readFileSync(resolve(MODELS, 'embed/tokenizer_config.json'), 'utf8'),
-      ),
-    });
+    embedder = await loadEmbedder(MODELS);
   }
   const clock = fixedClock(new Date(2026, 11, 5, 15).getTime());
   const modes: [string, Engine, boolean][] = [
@@ -84,7 +76,7 @@ async function main() {
       let normal = 0;
       for (const [text, cat, risk] of rows) {
         const canonical = canonicalText(engine.index, normalizeText(text!)).canonical;
-        const queryVector = useVec ? await embedder!.embed(canonical) : undefined;
+        const queryVector = useVec ? await embedOne(embedder!, canonical) : undefined;
         const { output } = engine.analyze(
           { text: text!, method: 'direct', queryVector },
           null,
@@ -114,7 +106,7 @@ async function main() {
       for (const [text, ids] of setName ? [] : consults) {
         const r = engine.consult({
           text: text!,
-          queryVector: useVec ? await embedder!.embed(text!) : undefined,
+          queryVector: useVec ? await embedOne(embedder!, text!) : undefined,
         });
         const want = ids!.split(',');
         if (r.results.slice(0, 3).some((x) => want.includes(x.advice.id))) hit++;

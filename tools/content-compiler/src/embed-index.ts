@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as ort from 'onnxruntime-web';
 import type { ContentBundle, EmbeddingIndex } from '@yorisoi/content-schema';
-import { RuriEmbedder } from '@yorisoi/ml';
+import { createEmbedder, type Embedder, type LoadModel } from '@withub-project/witcore/embed/node';
 import { encodeRows } from '@yorisoi/shared';
 
 export const EMBED_MODEL_ID = 'ruri-v3-30m-int8';
@@ -28,18 +28,22 @@ export function modelsAvailable(modelsDir: string): boolean {
   return existsSync(resolve(modelsDir, 'embed/model_quantized.onnx'));
 }
 
-export async function loadEmbedder(modelsDir: string): Promise<RuriEmbedder> {
+export async function loadEmbedder(modelsDir: string): Promise<Embedder> {
   ort.env.wasm.numThreads = 1;
-  return RuriEmbedder.create(ort, {
-    model: readFileSync(resolve(modelsDir, 'embed/model_quantized.onnx')),
-    tokenizerJson: JSON.parse(readFileSync(resolve(modelsDir, 'embed/tokenizer.json'), 'utf8')),
-    tokenizerConfig: JSON.parse(readFileSync(resolve(modelsDir, 'embed/tokenizer_config.json'), 'utf8')),
-  });
+  const loadModel: LoadModel = (f) => Promise.resolve(readFileSync(resolve(modelsDir, f.path)));
+  const e = createEmbedder({ ort, loadModel });
+  await e.init({ tier: 'standard' });
+  return e;
+}
+
+/** 1文だけを埋め込む */
+export async function embedOne(e: Embedder, text: string): Promise<Float32Array> {
+  return (await e.embed([text]))[0]!;
 }
 
 export async function buildEmbeddingIndex(
   b: ContentBundle,
-  embedder: RuriEmbedder,
+  embedder: Embedder,
 ): Promise<{ index: Omit<EmbeddingIndex, 'sha256'>; bytes: Uint8Array }> {
   const groups = embeddingTexts(b);
   const vectors: Float32Array[] = [];
@@ -51,7 +55,7 @@ export async function buildEmbeddingIndex(
     for (const t of g.texts) {
       let v = cache.get(t);
       if (!v) {
-        v = await embedder.embed(t);
+        v = await embedOne(embedder, t);
         cache.set(t, v);
       }
       vectors.push(v);

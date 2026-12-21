@@ -18,8 +18,6 @@
     "@yorisoi/shared": "workspace:*"
   },
   "devDependencies": {
-    "@yorisoi/content-compiler": "workspace:*",
-    "@yorisoi/ml": "workspace:*",
-    "onnxruntime-web": "^1.31.1"
+    "@yorisoi/content-compiler": "workspace:*"
   }
 }

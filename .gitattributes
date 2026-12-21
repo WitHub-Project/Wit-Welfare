@@ -2,4 +2,5 @@
 *.xlsx binary
 *.onnx binary
 *.wav binary
+*.tgz binary
 *.png binary

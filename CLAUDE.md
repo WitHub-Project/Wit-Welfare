@@ -32,6 +32,7 @@ node scripts/check-licenses.mjs             # 依存ライセンスの検査
 - `packages/content-rules`：応対ルール（仕様第2章）の検査
 - `packages/crypto`：暗号
 - `packages/shared`：共通の型・時間帯・Clock
+- `vendor`：共通ライブラリ witcore（埋め込み・音声認識。元は `WitHub-Project/Wit-Core`。版の上げ方は ADR-0027）
 - `tools/content-compiler`：xlsx → JSON・埋め込み・manifest、モデル取得
 - `tools/eval`：評価
 - `tools/cloudflare`：welfare.withub.jp の Worker（25 MiB を超えるモデルを分けて置き、つないで返す）

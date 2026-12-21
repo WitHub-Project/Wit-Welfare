@@ -17,12 +17,12 @@
     "bench:pipeline": "tsx src/bench-pipeline.ts"
   },
   "dependencies": {
-    "@yorisoi/ml": "workspace:*",
-    "onnxruntime-web": "^1.31.1",
+    "@withub-project/witcore": "file:../../vendor/withub-project-witcore-0.2.0.tgz",
     "@yorisoi/content-compiler": "workspace:*",
+    "@yorisoi/content-schema": "workspace:*",
     "@yorisoi/engine": "workspace:*",
     "@yorisoi/shared": "workspace:*",
-    "@yorisoi/content-schema": "workspace:*"
+    "onnxruntime-web": "^1.31.1"
   },
   "devDependencies": {
     "tsx": "^4.23.15"

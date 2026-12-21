@@ -8,8 +8,10 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 import * as ort from 'onnxruntime-web';
-import { DEFAULT_SEGMENTER, Segmenter, SileroVad, TransducerAsr, VAD_WINDOW, decodeWav, prepareForAsr, type SegmenterOptions } from '@yorisoi/ml';
+import { DEFAULT_SEGMENTER, Segmenter, SileroVad, TransducerAsr, VAD_WINDOW, type SegmenterOptions } from '@withub-project/witcore/speech';
 import { cer, corpusCer } from './cer';
+import { prepareForAsr } from './level';
+import { decodeWav } from './wav';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
 const M = (p: string) => resolve(ROOT, '.cache/models', p);

@@ -44,9 +44,9 @@ importers:
 
   apps/web:
     dependencies:
-      '@huggingface/tokenizers':
-        specifier: ^0.2.0
-        version: 0.2.0
+      '@withub-project/witcore':
+        specifier: file:../../vendor/withub-project-witcore-0.2.0.tgz
+        version: file:vendor/withub-project-witcore-0.2.0.tgz(onnxruntime-web@1.31.1)
       '@yorisoi/content-rules':
         specifier: workspace:*
         version: link:../../packages/content-rules
@@ -59,9 +59,6 @@ importers:
       '@yorisoi/engine':
         specifier: workspace:*
         version: link:../../packages/engine
-      '@yorisoi/ml':
-        specifier: workspace:*
-        version: link:../../packages/ml
       '@yorisoi/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -189,21 +186,6 @@ importers:
       '@yorisoi/content-compiler':
         specifier: workspace:*
         version: link:../../tools/content-compiler
-      '@yorisoi/ml':
-        specifier: workspace:*
-        version: link:../ml
-      onnxruntime-web:
-        specifier: ^1.31.1
-        version: 1.31.1
-
-  packages/ml:
-    dependencies:
-      '@huggingface/tokenizers':
-        specifier: ^0.2.0
-        version: 0.2.0
-      onnxruntime-web:
-        specifier: ^1.31.1
-        version: 1.31.1
 
   packages/shared: {}
 
@@ -224,6 +206,9 @@ importers:
 
   tools/content-compiler:
     dependencies:
+      '@withub-project/witcore':
+        specifier: file:../../vendor/withub-project-witcore-0.2.0.tgz
+        version: file:vendor/withub-project-witcore-0.2.0.tgz(onnxruntime-web@1.31.1)
       '@yorisoi/content-rules':
         specifier: workspace:*
         version: link:../../packages/content-rules
@@ -233,9 +218,6 @@ importers:
       '@yorisoi/crypto':
         specifier: workspace:*
         version: link:../../packages/crypto
-      '@yorisoi/ml':
-        specifier: workspace:*
-        version: link:../../packages/ml
       '@yorisoi/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -251,6 +233,9 @@ importers:
 
   tools/eval:
     dependencies:
+      '@withub-project/witcore':
+        specifier: file:../../vendor/withub-project-witcore-0.2.0.tgz
+        version: file:vendor/withub-project-witcore-0.2.0.tgz(onnxruntime-web@1.31.1)
       '@yorisoi/content-compiler':
         specifier: workspace:*
         version: link:../content-compiler
@@ -260,9 +245,6 @@ importers:
       '@yorisoi/engine':
         specifier: workspace:*
         version: link:../../packages/engine
-      '@yorisoi/ml':
-        specifier: workspace:*
-        version: link:../../packages/ml
       '@yorisoi/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -1911,6 +1893,16 @@ packages:
 
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
+
+  '@withub-project/witcore@file:vendor/withub-project-witcore-0.2.0.tgz':
+    resolution: {integrity: sha512-bTcFXtD0OnWuF5rdvTsZpbbj+Lq5azB1ZPc6gmLpI95GW+ODpr/XtV98hYpipwUJO1aS3787QOS/3y0bHS8e0w==, tarball: file:vendor/withub-project-witcore-0.2.0.tgz}
+    version: 0.2.0
+    engines: {node: '>=24'}
+    peerDependencies:
+      onnxruntime-web: ^1.31.1
+    peerDependenciesMeta:
+      onnxruntime-web:
+        optional: true
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -5366,6 +5358,12 @@ snapshots:
       vite: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)
 
   '@vitest/spy@5.1.2': {}
+
+  '@withub-project/witcore@file:vendor/withub-project-witcore-0.2.0.tgz(onnxruntime-web@1.31.1)':
+    dependencies:
+      '@huggingface/tokenizers': 0.2.0
+    optionalDependencies:
+      onnxruntime-web: 1.31.1
 
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:
