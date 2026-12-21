@@ -11,7 +11,7 @@
 ## 決定
 
 - `packages/ml` を消し、`@withub-project/witcore` 0.2.0 の `embed`・`embed/node`・`speech` を使う
-- パッケージは、まとめたファイル `vendor/withub-project-witcore-0.2.0.tgz` をリポジトリに入れて読む（`file:`）。GitHub Packages から取ると、GitHub Actions と Cloudflare の Workers Builds の両方に読み取り用のトークンが要り、置くまで本番のビルドが止まるため。中身はロックファイルのハッシュで確かめられる
+- パッケージは、まとめたファイル `vendor/withub-project-witcore-0.2.0.tgz`（Wit-Core の `f45ca99` から作った）をリポジトリに入れて読む（`file:`）。GitHub Packages から取ると、GitHub Actions と Cloudflare の Workers Builds の両方に読み取り用のトークンが要り、置くまで本番のビルドが止まるため。中身はロックファイルのハッシュで確かめられる
 - 聞き取りの流れ（介護者の発話を文字にしない・物音の検知など）はこのアプリに固有なので、`ai.worker.ts` に残し、witcore の部品（`SileroVad`・`Segmenter`・`TransducerAsr`）を組み合わせる
 - WAV の読み込みと、採用しなかった音量の調整は評価にしか使わないので、`tools/eval` に移す
 - 配るモデルの一覧は今までどおり `models.lock.json` が決める。witcore の版が決めているモデルと同じであることを、テスト（`models-lock.test.ts`）で見張る

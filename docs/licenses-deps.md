@@ -25,6 +25,7 @@
 | @types/node | 14.18.63, 26.6.11 | MIT |
 | @types/react | 19.3.3 | MIT |
 | @types/react-dom | 19.3.0 | MIT |
+| @withub-project/witcore | 0.2.0 | UNLICENSED |
 | archiver | 5.3.2 | MIT |
 | archiver-utils | 2.1.0, 3.0.4 | MIT |
 | aria-hidden | 1.2.6 | MIT |
