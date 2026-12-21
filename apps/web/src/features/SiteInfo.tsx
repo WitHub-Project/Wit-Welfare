@@ -112,7 +112,7 @@ export function SiteInfo({ path, children }: { path: string; children?: ReactNod
   const page = pages.find((p) => p.path === path) ?? pages[0]!;
   return (
     <Page title={page.title}>
-      {page.analyticsStatus && <Banner tone="info">{analyticsConfig ? M.analyticsOn : M.analyticsOff}</Banner>}
+      {page.analyticsStatus && !analyticsConfig && <Banner tone="info">{M.analyticsOff}</Banner>}
       <Card className="space-y-5">
         {page.sections.map((s, i) => (
           <SectionView key={i} s={s} />

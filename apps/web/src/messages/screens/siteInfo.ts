@@ -32,7 +32,7 @@ export interface InfoPage {
   title: string;
   /** ページの末尾に出す制定日・改定日 */
   updated: string;
-  /** true なら、アクセス解析をこの版で動かしているかを先頭に出す（設定のないビルドでは「送信していません」） */
+  /** true なら、アクセス解析の設定がないビルドだけ、先頭に「送信していません」の案内を出す（設定したビルドでは出さない：P40-01） */
   analyticsStatus?: boolean;
   sections: readonly InfoSection[];
 }
@@ -109,7 +109,6 @@ const adsTable: InfoTable = {
 
 export const siteInfoText = {
   linksLabel: 'このサイトの情報',
-  analyticsOn: 'この版では、下の「外部送信」を行っています。設定の「アクセス解析」で、この端末からの送信を止められます。',
   analyticsOff: 'この版では、アクセス解析の設定をしていないため、アクセス解析の送信は行っていません（広告の画像とお問い合わせフォームの送信は、下のとおりです）。設定したときは、このページの内容で送信します。',
   backHome: 'ホームへ戻る',
   pages: [
@@ -160,7 +159,7 @@ export const siteInfoText = {
     {
       path: '/privacy',
       title: 'プライバシーポリシー',
-      updated: '制定：2026年12月11日（原案）・改定：2026年12月16日（原案）',
+      updated: '制定：2026年12月11日（原案）・改定：2026年12月21日（原案）',
       analyticsStatus: true,
       sections: [
         {
@@ -173,8 +172,6 @@ export const siteInfoText = {
             head: ['項目', '内容'],
             rows: [
               ['運営者名', OPERATOR],
-              ['住所', PENDING],
-              ['代表者', PENDING],
               ['お問い合わせ先', `「お問い合わせ」のページのフォーム（メール：${CONTACT_EMAIL}）`],
             ],
           },

@@ -51,7 +51,8 @@ test('「外部送信について」のページで、送信先・送る情報�
   await setupWithPatient(page);
   await openInfo(page, '外部送信について');
   const configured = await analyticsConfigured(page);
-  await expect(page.getByText(configured ? /この版では、下の「外部送信」を行っています/u : /アクセス解析の送信は行っていません/u)).toBeVisible();
+  // 案内の欄は、解析の設定がないビルドだけに出す（設定したら外す：P40-01）
+  await expect(page.getByText(/アクセス解析の送信は行っていません/u)).toHaveCount(configured ? 0 : 1);
   for (const h of ['アクセス解析（Google アナリティクス）', '送信を止める方法', '広告について', 'お問い合わせフォーム', '外部へ送信しない情報']) {
     await expect(page.getByRole('heading', { name: h, exact: true })).toBeVisible();
   }
@@ -106,6 +107,10 @@ test('プライバシーポリシーを添付の構成（前文と事業者情�
   await expect(page.getByText(/利用者が同意した場合に限り/u)).toHaveCount(0);
   await expect(page.getByText(/【/u)).toHaveCount(0);
   await expect(page.getByRole('row', { name: /運営者名 Wit Welfare/u })).toBeVisible();
+  // 住所と代表者の行は載せない（P40-01）
+  await expect(page.getByRole('rowheader', { name: '住所', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('rowheader', { name: '代表者', exact: true })).toHaveCount(0);
+  await expect(page.getByText(/アクセス解析の送信は行っていません/u)).toHaveCount((await analyticsConfigured(page)) ? 0 : 1);
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(axe.violations).toEqual([]);
 });
