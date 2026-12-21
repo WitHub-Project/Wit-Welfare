@@ -41,13 +41,14 @@ describe('アクセス解析の送信の可否（P19-02。初回の同意をや�
     const c = await load();
     expect(c.useAnalyticsConsent.getState().consent).toBeNull();
     expect(c.isAnalyticsEnabled(null)).toBe(true);
-    c.trackPageView('/patients/abc', 1_000_000);
+    // 患者の ID は、ランダムな番号（UUID は 0-9a-f）に偶然含まれない文字にする（'abc' だとまれに一致して落ちた）
+    c.trackPageView('/patients/pz-secret', 1_000_000);
     await flush();
     expect(posted).toHaveLength(1);
     const m = posted[0] as { type: string; event: Record<string, unknown> };
     expect(m.type).toBe(MSG_HIT);
     expect(m.event.route).toBe('/patients/:id');
-    expect(JSON.stringify(posted)).not.toContain('abc');
+    expect(JSON.stringify(posted)).not.toContain('pz-secret');
     expect(localStorage.getItem('yorisoi:analytics-client')).not.toBeNull();
   });
 
@@ -65,7 +66,8 @@ describe('アクセス解析の送信の可否（P19-02。初回の同意をや�
   it('同意したら、ルートの型だけを Service Worker に渡す。同じ画面は続けて数えない', async () => {
     const c = await load();
     c.useAnalyticsConsent.getState().setConsent('granted');
-    c.trackPageView('/patients/abc', 1_000_000);
+    // 患者の ID は、ランダムな番号（UUID は 0-9a-f）に偶然含まれない文字にする（'abc' だとまれに一致して落ちた）
+    c.trackPageView('/patients/pz-secret', 1_000_000);
     c.trackPageView('/patients/def', 1_000_500);
     c.trackPageView('/', 1_001_000);
     await flush();
@@ -74,7 +76,7 @@ describe('アクセス解析の送信の可否（P19-02。初回の同意をや�
     expect(m.type).toBe(MSG_HIT);
     expect(m.event.route).toBe('/patients/:id');
     expect(m.event.occurredAt).toBe(1_000_000);
-    expect(JSON.stringify(posted)).not.toContain('abc');
+    expect(JSON.stringify(posted)).not.toContain('pz-secret');
   });
 
   it('同意をやめたら、端末の番号を消し、キューを消すよう伝える', async () => {
