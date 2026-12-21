@@ -77,22 +77,22 @@ function newId(): string {
   return crypto.randomUUID();
 }
 
-function clientId(): string {
-  let id = read(local(), CLIENT_KEY);
-  if (!id) {
-    id = newId();
-    write(local(), CLIENT_KEY, id);
-  }
-  return id;
+/** 端末ごとの番号。なければ作る（created：この端末で初めての計測） */
+function clientId(): { id: string; created: boolean } {
+  const saved = read(local(), CLIENT_KEY);
+  if (saved) return { id: saved, created: false };
+  const id = newId();
+  write(local(), CLIENT_KEY, id);
+  return { id, created: true };
 }
 
-function sessionId(now: number): string {
-  let id = read(session(), SESSION_KEY);
-  if (!id) {
-    id = String(Math.floor(now / 1000));
-    write(session(), SESSION_KEY, id);
-  }
-  return id;
+/** 回（タブ）ごとの番号。なければ作る（created：この回で初めての計測） */
+function sessionId(now: number): { id: string; created: boolean } {
+  const saved = read(session(), SESSION_KEY);
+  if (saved) return { id: saved, created: false };
+  const id = String(Math.floor(now / 1000));
+  write(session(), SESSION_KEY, id);
+  return { id, created: true };
 }
 
 function postToServiceWorker(message: unknown): void {
@@ -108,6 +108,16 @@ export function trackPageView(pathname: string, now: number = Date.now()): void 
   const route = sanitizeRoute(pathname);
   if (route === lastRoute) return;
   lastRoute = route;
-  const event: PageViewEvent = { route, occurredAt: now, clientId: clientId(), sessionId: sessionId(now), eventId: newId() };
+  const client = clientId();
+  const visit = sessionId(now);
+  const event: PageViewEvent = {
+    route,
+    occurredAt: now,
+    clientId: client.id,
+    sessionId: visit.id,
+    eventId: newId(),
+    firstVisit: client.created,
+    sessionStart: visit.created,
+  };
   postToServiceWorker({ type: MSG_HIT, config: analyticsConfig, event });
 }

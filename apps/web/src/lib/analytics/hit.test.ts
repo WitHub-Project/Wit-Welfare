@@ -64,16 +64,24 @@ describe('buildHit（gtag）', () => {
       cid: 'c-1',
       sid: '1700000000',
       sct: '1',
-      seg: '0',
+      seg: '1',
       _p: 'e-1',
       en: 'page_view',
+      _et: '1',
       dl: `${SITE}patients/:id`,
+      dt: '/patients/:id',
       'ep.page_path': '/patients/:id',
       'ep.network_status': 'online',
       'ep.event_id': 'e-1',
       npa: '1',
     });
     expect(hit.body).toBe('');
+  });
+  it('初めての端末・初めての回だけ、first_visit と session_start の印を付ける', () => {
+    const first = new URL(buildHit(gtag, { ...ev, firstVisit: true, sessionStart: true }, 'online', T0).url).searchParams;
+    expect([first.get('_fv'), first.get('_nsi'), first.get('_ss'), first.get('seg')]).toEqual(['1', '1', '1', '0']);
+    const next = new URL(buildHit(gtag, { ...ev, firstVisit: false, sessionStart: false }, 'online', T0).url).searchParams;
+    expect([next.has('_fv'), next.has('_nsi'), next.has('_ss'), next.get('seg')]).toEqual([false, false, false, '1']);
   });
   it('オフライン：待った時間（qt）と offline を付ける', () => {
     const p = new URL(buildHit(gtag, ev, 'offline', T0 + 90_500).url).searchParams;
@@ -125,6 +133,8 @@ describe('parseHitMessage', () => {
   it('形の合うものだけ受け取り、ルートを型にする', () => {
     const m = parseHitMessage({ type: MSG_HIT, config: gtag, event: { ...ev, route: '/patients/xyz', extra: '山田' } });
     expect(m).toEqual({ config: gtag, event: ev });
+    const first = parseHitMessage({ type: MSG_HIT, config: gtag, event: { ...ev, firstVisit: true, sessionStart: true } });
+    expect(first?.event).toEqual({ ...ev, firstVisit: true, sessionStart: true });
   });
   it('違う種類・設定のないもの・足りないものは捨てる', () => {
     expect(parseHitMessage(null)).toBeNull();

@@ -30,6 +30,10 @@ export interface PageViewEvent {
   sessionId: string;
   /** 二重に数えないための一意の ID */
   eventId: string;
+  /** この端末で初めての計測か（GA4 の first_visit。ないと新しい利用者として数えられない） */
+  firstVisit?: boolean;
+  /** この回（タブ）で初めての計測か（GA4 の session_start） */
+  sessionStart?: boolean;
 }
 
 export type NetworkStatus = 'online' | 'offline';
@@ -172,15 +176,25 @@ export function buildHit(config: AnalyticsConfig, ev: PageViewEvent, network: Ne
     cid: ev.clientId,
     sid: ev.sessionId,
     sct: '1',
-    seg: '0',
+    // 2画面以上を開いた回を「エンゲージのあった回」とする（GA4 の決まりと同じ）
+    seg: ev.sessionStart ? '0' : '1',
     _p: ev.eventId,
     en: 'page_view',
+    // engagement_time_msec。これがないと、届いてもアクティブ ユーザーに数えられない（2026-12-21 に本物で確かめた）
+    _et: '1',
     dl: pageLocation(config, route),
+    // GA4 のレポートは画面を題名で並べる。題名には利用者の情報が入りうるので、ルートの型を使う
+    dt: route,
     'ep.page_path': route,
     'ep.network_status': network,
     'ep.event_id': ev.eventId,
     npa: '1',
   });
+  if (ev.firstVisit) q.set('_fv', '1');
+  if (ev.sessionStart) {
+    q.set('_nsi', '1');
+    q.set('_ss', '1');
+  }
   if (network === 'offline') {
     q.set('qt', String(waitedMs));
     q.set('epn.queue_time_sec', String(Math.round(waitedMs / 1000)));
@@ -214,6 +228,8 @@ export function parseHitMessage(data: unknown): { config: AnalyticsConfig; event
       clientId: str(e.clientId)!,
       sessionId: str(e.sessionId)!,
       eventId: str(e.eventId)!,
+      ...(e.firstVisit === true ? { firstVisit: true } : {}),
+      ...(e.sessionStart === true ? { sessionStart: true } : {}),
     },
   };
 }

@@ -76,6 +76,12 @@ describe('アクセス解析の送信の可否（P19-02。初回の同意をや�
     expect(m.type).toBe(MSG_HIT);
     expect(m.event.route).toBe('/patients/:id');
     expect(m.event.occurredAt).toBe(1_000_000);
+    // 初めての印は、最初の1件だけに付く
+    const flags = posted.map((p) => (p as { event: Record<string, unknown> }).event).map((e) => [e.firstVisit, e.sessionStart]);
+    expect(flags).toEqual([
+      [true, true],
+      [false, false],
+    ]);
     expect(JSON.stringify(posted)).not.toContain('pz-secret');
   });
 
