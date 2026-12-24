@@ -82,7 +82,7 @@ describe('ヘッダー', () => {
 
   it('HTML のページは Cloudflare に書き換えさせない（解析のスクリプトを差し込ませない）', () => {
     const text = headersFile();
-    for (const p of ['/', '/index.html', '/navi/*']) {
+    for (const p of ['/', '/index.html', '/navi/*', '/about/*', '/help/*']) {
       expect(text).toContain(`\n${p}\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n`);
     }
   });

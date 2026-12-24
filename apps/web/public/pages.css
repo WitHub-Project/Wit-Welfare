@@ -301,3 +301,31 @@ body.sp {
   border-color: rgb(255 255 255 / 0.2);
   background: rgb(255 255 255 / 0.05);
 }
+/* このサイトについて・使い方とよくある質問（P42-01） */
+.sp h3 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.sp-steps {
+  padding-left: 1.5rem;
+}
+.sp-steps > li {
+  margin-bottom: 0.5rem;
+}
+.sp-table {
+  overflow-x: auto;
+}
+.sp-table table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.sp-table th,
+.sp-table td {
+  padding: 0.5rem 0.5rem 0.5rem 0;
+  border-bottom: 1px solid rgb(0 0 0 / 0.1);
+  text-align: left;
+  vertical-align: top;
+}

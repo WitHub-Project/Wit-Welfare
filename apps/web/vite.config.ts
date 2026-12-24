@@ -17,7 +17,10 @@ import {
   renderSitemap,
   renderTopIntro,
   topJsonLd,
+  ABOUT_PATH,
+  HELP_PATH,
 } from './src/seo/static-pages.ts';
+import { renderAboutPage, renderHelpPage } from './src/seo/site-pages.ts';
 
 const base = process.env.BASE_PATH ?? '/';
 
@@ -78,7 +81,8 @@ function cspMeta(): Plugin {
  * 検索エンジン向けのページ（P35-01〜P35-03・ADR-0022）。本番ビルドだけで行う。
  * - index.html：紹介と記事へのリンクを #root の後ろに最初から入れ、構造化データ（JSON-LD）と pages.css を足す
  * - /navi/ と /navi/<id>/：記事を、スクリプトなしで読める HTML として出す（CSP は index.html と同じ）
- * - sitemap.xml：トップ・一覧・記事の URL
+ * - /about/ と /help/：「このサイトについて」「使い方とよくある質問」を、同じように HTML として出す（P42-01・ADR-0028）
+ * - sitemap.xml：トップ・サイトの情報・一覧・記事の URL
  * Service Worker の precache にも入る（vite-plugin-pwa はこのあとで dist を見る）
  */
 function seoPages(): Plugin {
@@ -98,6 +102,8 @@ function seoPages(): Plugin {
       const emit = (fileName: string, source: string) => this.emitFile({ type: 'asset', fileName, source });
       emit(`${NAVI_INDEX_PATH}index.html`, renderNaviIndexPage(ctx, items));
       for (const item of items) emit(`${articlePath(item.id)}index.html`, renderArticlePage(item, ctx, items));
+      emit(`${ABOUT_PATH}index.html`, renderAboutPage(ctx));
+      emit(`${HELP_PATH}index.html`, renderHelpPage(ctx));
       emit('sitemap.xml', renderSitemap(items));
     },
   };

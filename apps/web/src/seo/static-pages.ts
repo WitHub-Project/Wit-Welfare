@@ -13,7 +13,8 @@ import { APP_NAME, APP_SUBTITLE, BRAND_NAME } from '../messages/ja';
 import { heroText } from '../messages/screens/hero';
 import { naviText, type AffiliateLink, type NaviItem, type NaviSection } from '../messages/screens/navi';
 import { setupText } from '../messages/screens/setup';
-import { OPERATOR, SITE_URL, siteInfoText } from '../messages/screens/siteInfo';
+import { helpText } from '../messages/screens/help';
+import { OPERATOR, SITE_URL, siteInfoText, type InfoPage } from '../messages/screens/siteInfo';
 import { staticPagesText as M } from '../messages/screens/staticPages';
 import { HERO_IMAGES } from '../ui/hero-images';
 import { INTRO_ID } from './intro';
@@ -25,6 +26,16 @@ export function articleItems(items: readonly NaviItem[] = naviText.items): NaviI
 
 export const articlePath = (id: string) => `navi/${id}/`;
 export const NAVI_INDEX_PATH = 'navi/';
+/** 「このサイトについて」「使い方とよくある質問」の静的なページ（P42-01。中身は site-pages.ts） */
+export const ABOUT_PATH = 'about/';
+export const HELP_PATH = 'help/';
+
+const aboutPage: InfoPage | undefined = siteInfoText.pages.find((p) => p.path === '/about');
+if (!aboutPage) throw new Error('siteInfo.ts: /about is missing');
+/** このサイトについて（アプリの #/about と同じもの） */
+export const ABOUT_PAGE: InfoPage = aboutPage;
+/** 「寄り添いノートとは」の節。トップの紹介と構造化データでも使う（P42-02） */
+const WHAT_IS = ABOUT_PAGE.sections[0]!;
 
 /** HTML の本文・属性に入れる文字を逃がす */
 export function esc(s: string): string {
@@ -46,7 +57,13 @@ export function describe(item: NaviItem, max = 120): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
-const abs = (path: string) => new URL(path, SITE_URL).href;
+/** 検索に出す題名と説明（P42-03）。決めていない記事は、記事の題名と本文の最初の段落から作る */
+export function articleMeta(item: NaviItem): { title: string; description: string } {
+  const metas: Readonly<Record<string, { title: string; description: string }>> = M.articleMeta;
+  return metas[item.id] ?? { title: item.title, description: describe(item) };
+}
+
+export const abs = (path: string) => new URL(path, SITE_URL).href;
 
 /**
  * SNS・検索で共有されたときの画像（P38-01・ADR-0025）。昼の見出しの絵とロゴから作った横長（1.91:1）の絵。
@@ -81,7 +98,8 @@ export function topJsonLd() {
         name: APP_NAME,
         alternateName: `${APP_NAME} ${APP_SUBTITLE}`,
         url: SITE_URL,
-        description: setupText.intro.overview,
+        // 「AIが文を作る」と読まれないよう、定型文から候補を出すことがわかる「寄り添いノートとは」の文を使う（P42-02）
+        description: WHAT_IS.paras?.[0] ?? setupText.intro.overview,
         applicationCategory: 'HealthApplication',
         operatingSystem: 'Any',
         browserRequirements: M.browserRequirements,
@@ -94,7 +112,7 @@ export function topJsonLd() {
   };
 }
 
-function breadcrumbLd(trail: readonly { name: string; path: string }[]) {
+export function breadcrumbLd(trail: readonly { name: string; path: string }[]) {
   return {
     '@type': 'BreadcrumbList',
     itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, item: abs(t.path) })),
@@ -111,7 +129,7 @@ export function articleJsonLd(item: NaviItem) {
         '@type': 'Article',
         '@id': `${url}#article`,
         headline: item.title,
-        description: describe(item),
+        description: articleMeta(item).description,
         inLanguage: 'ja',
         url,
         mainEntityOfPage: url,
@@ -221,7 +239,7 @@ export interface PageContext {
   base: string;
 }
 
-function head(o: { title: string; description: string; path: string; ld: unknown; ctx: PageContext; ogType: string }): string {
+export function head(o: { title: string; description: string; path: string; ld: unknown; ctx: PageContext; ogType: string }): string {
   const url = abs(o.path);
   return [
     '<!doctype html>',
@@ -255,17 +273,17 @@ function head(o: { title: string; description: string; path: string; ld: unknown
   ].join('\n');
 }
 
-function siteHeader(ctx: PageContext): string {
+export function siteHeader(ctx: PageContext): string {
   return `<header class="sp-header"><a class="sp-brand" href="${ctx.base}"><img src="${ctx.base}brand/wit-welfare.png" alt="" width="683" height="120"><span><span class="sp-name">${esc(APP_NAME)}</span><span class="sp-subtitle">${esc(APP_SUBTITLE)}</span></span></a></header>`;
 }
 
-function breadcrumb(ctx: PageContext, trail: readonly { name: string; path?: string }[]): string {
+export function breadcrumb(ctx: PageContext, trail: readonly { name: string; path?: string }[]): string {
   const lis = trail.map((t) => (t.path === undefined ? `<li aria-current="page">${esc(t.name)}</li>` : `<li><a href="${ctx.base}${t.path}">${esc(t.name)}</a></li>`));
   return `<nav class="sp-crumbs" aria-label="${esc(M.breadcrumbLabel)}"><ol>${lis.join('')}</ol></nav>`;
 }
 
 /** アプリを開く案内 */
-function openApp(ctx: PageContext): string {
+export function openApp(ctx: PageContext): string {
   return `<aside class="sp-cta"><p>${esc(M.openAppNote)}</p><p><a class="sp-button" href="${ctx.base}">${esc(M.openApp)}</a></p></aside>`;
 }
 
@@ -277,9 +295,14 @@ function articleList(ctx: PageContext, items: readonly NaviItem[]): string {
   return `<ul class="sp-list">${lis.join('')}</ul>`;
 }
 
-/** フッター：サイトの情報（アプリの中のページ）・同じ運営のほかのサイト（P36-01）・運営者 */
-function siteFooter(ctx: PageContext): string {
-  const links = siteInfoText.pages.map((p) => `<li><a href="${ctx.base}#${p.path}">${esc(p.title)}</a></li>`).join('');
+/** フッター：サイトの情報（静的なページのあるものはそこへ、ほかはアプリの中のページ）・同じ運営のほかのサイト（P36-01）・運営者 */
+export function siteFooter(ctx: PageContext): string {
+  const pages: { href: string; title: string }[] = siteInfoText.pages.map((p) => ({
+    href: p.path === ABOUT_PAGE.path ? `${ctx.base}${ABOUT_PATH}` : `${ctx.base}#${p.path}`,
+    title: p.title,
+  }));
+  pages.splice(1, 0, { href: `${ctx.base}${HELP_PATH}`, title: helpText.title });
+  const links = pages.map((p) => `<li><a href="${esc(p.href)}">${esc(p.title)}</a></li>`).join('');
   const sites = M.relatedSites.map((x) => `<li><a href="${esc(x.href)}">${esc(x.label)}</a></li>`).join('');
   return `<footer class="sp-footer"><nav aria-label="${esc(M.siteInfoLabel)}"><ul>${links}</ul></nav><nav class="sp-sites" aria-label="${esc(M.relatedSitesLabel)}"><ul>${sites}</ul></nav><p>${esc(M.operatorLabel)}：${esc(OPERATOR)}</p></footer>`;
 }
@@ -287,6 +310,7 @@ function siteFooter(ctx: PageContext): string {
 /** 記事のページ（/navi/<id>/） */
 export function renderArticlePage(item: NaviItem, ctx: PageContext, all: readonly NaviItem[] = articleItems()): string {
   const others = all.filter((x) => x.id !== item.id);
+  const meta = articleMeta(item);
   const body = [
     ...item.body.map(sectionHtml),
     item.ads ? adsHtml(item.ads) : '',
@@ -294,7 +318,7 @@ export function renderArticlePage(item: NaviItem, ctx: PageContext, all: readonl
     `<p class="sp-disclaimer">${esc(M.disclaimer)}</p>`,
   ].join('');
   return [
-    head({ title: `${item.title}｜${APP_NAME}`, description: describe(item), path: articlePath(item.id), ld: articleJsonLd(item), ctx, ogType: 'article' }),
+    head({ title: `${meta.title}｜${APP_NAME}`, description: meta.description, path: articlePath(item.id), ld: articleJsonLd(item), ctx, ogType: 'article' }),
     '<body class="sp">',
     siteHeader(ctx),
     '<main class="sp-main">',
@@ -366,6 +390,7 @@ export function renderTopIntro(ctx: PageContext, items: readonly NaviItem[] = ar
     // アプリの画面に <main> があるので、ここでは <main> にしない
     `<div class="sp-main" id="${INTRO_ID}-main">`,
     `<p>${esc(I.overview)}</p>`,
+    `<section class="sp-section"><h2>${esc(WHAT_IS.heading)}</h2>${(WHAT_IS.paras ?? []).map((t) => `<p>${esc(t)}</p>`).join('')}</section>`,
     `<section class="sp-section"><h2>${esc(I.flowTitle)}</h2><ol class="sp-points">${flow}</ol></section>`,
     `<section class="sp-section"><h2>${esc(I.notesTitle)}</h2><dl class="sp-notes-dl">${notes}</dl></section>`,
     `<section class="sp-section sp-box"><h2>${esc(I.disclaimerTitle)}</h2><p>${esc(I.disclaimer)}</p></section>`,
@@ -378,6 +403,6 @@ export function renderTopIntro(ctx: PageContext, items: readonly NaviItem[] = ar
 
 /** サイトマップ。lastmod はビルドのたびに変わる日付を入れない（ADR-0018） */
 export function renderSitemap(items: readonly NaviItem[] = articleItems()): string {
-  const urls = ['', NAVI_INDEX_PATH, ...items.map((x) => articlePath(x.id))].map((p) => `  <url>\n    <loc>${esc(abs(p))}</loc>\n  </url>`);
+  const urls = ['', ABOUT_PATH, HELP_PATH, NAVI_INDEX_PATH, ...items.map((x) => articlePath(x.id))].map((p) => `  <url>\n    <loc>${esc(abs(p))}</loc>\n  </url>`);
   return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls, '</urlset>', ''].join('\n');
 }

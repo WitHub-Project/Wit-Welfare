@@ -51,9 +51,11 @@ describe('検索エンジン向けのページ（P35）', () => {
     const items = articleItems();
     const daily = items.find((x) => x.id === 'daily')!;
     const html = renderArticlePage(daily, ctx, items);
-    expect(html).toContain('<title>食事・入浴・排せつの工夫｜寄り添いノート</title>');
+    // 検索に出る題名・説明は articleMeta（P42-03）。見出し（h1）は記事の題名のまま
+    expect(html).toContain('<title>認知症の方の食事・入浴・排せつの介護の工夫｜寄り添いノート</title>');
+    expect(html).toContain('</span>食事・入浴・排せつの工夫</h1>');
     expect(html).toContain('<link rel="canonical" href="https://welfare.withub.jp/navi/daily/">');
-    expect(html).toContain(`content="${esc(describeItem(daily))}"`);
+    expect(html).toContain(`content="${esc(staticPagesText.articleMeta.daily.description)}"`);
     expect(html).toContain('食卓をシンプルにする');
     expect(html).toContain('<h1>');
     expect(html).toContain('href="/"');

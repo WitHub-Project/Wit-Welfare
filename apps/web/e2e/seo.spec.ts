@@ -49,6 +49,22 @@ test('記事の一覧とサイトマップがある（P35-01・P35-03）', async
   expect(xml).toContain('https://welfare.withub.jp/navi/daily/');
 });
 
+test('「このサイトについて」「使い方とよくある質問」を、アプリを読み込まずに読める（P42-01）', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (r) => requests.push(new URL(r.url()).pathname));
+  await page.goto('./about/');
+  await expect(page.getByRole('heading', { level: 1, name: 'このサイトについて' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '寄り添いノートとは' })).toBeVisible();
+
+  await page.getByRole('link', { name: '使い方とよくある質問' }).click();
+  await expect(page).toHaveURL(/\/help\/$/u);
+  await expect(page.getByRole('heading', { level: 3, name: '声かけの文はAIが作っていますか？' })).toBeVisible();
+  // スマホの幅でも、ページが横にはみ出さない（表は枠の中で横に送れる）
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(requests.filter((p) => p.endsWith('.js') || p.endsWith('content.json'))).toEqual([]);
+});
+
 test('トップの紹介文は、初めての画面が出ると消える（P35-02）', async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('yorisoi:analytics-consent')) localStorage.setItem('yorisoi:analytics-consent', 'denied');
