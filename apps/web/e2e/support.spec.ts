@@ -125,6 +125,21 @@ test('聞き取りの画面：スマホの幅で、声かけの文と「この�
   }
 });
 
+test('場面がはっきりしないときは、当て推量の場面・気持ちを出さず、近いものを選んでもらう（P45-02）', async ({ page }) => {
+  await setupWithPatient(page);
+  await page.getByRole('button', { name: /聞き取り開始/ }).click();
+  await page.getByPlaceholder('ご本人の言葉を文字で入力').fill('次のニュースです');
+  await page.getByRole('button', { name: '選ぶ' }).click();
+  await expect(page.getByText('場面がはっきりしません。近いものを選んでください')).toBeVisible();
+  await expect(page.getByRole('article')).toHaveCount(1);
+  await expect(page.getByText(/気持ち：/)).toHaveCount(0);
+  // あいさつは、困りごとの場面にしない（P45-01）
+  await page.getByPlaceholder('ご本人の言葉を文字で入力').fill('ありがとう');
+  await page.getByRole('button', { name: '選ぶ' }).click();
+  await expect(page.getByText('あいさつ・ふだんの会話').first()).toBeVisible();
+  await expect(page.getByText('こちらこそ、ありがとうございます')).toBeVisible();
+});
+
 test('痛みの言葉で緊急の通知が全画面に出る（12.1）', async ({ page }) => {
   await setupWithPatient(page);
   await page.getByRole('button', { name: /聞き取り開始/ }).click();
