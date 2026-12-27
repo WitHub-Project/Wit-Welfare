@@ -1,9 +1,10 @@
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Icon, type IconName } from '../ui/Icon';
 import { Button, Card, Empty, NavTile, Page, TextArea } from '../ui/kit';
 import { naviText as M, type AffiliateLink, type NaviItem, type NaviSection } from '../messages/screens/navi';
 import { buildConsultMemo } from '../lib/consult-memo';
+import { dateJa } from '../messages/date';
 
 const items: readonly NaviItem[] = M.items;
 
@@ -147,15 +148,78 @@ function SectionView({ s }: { s: NaviSection }) {
         </ul>
       )}
       {s.after?.map((t, i) => <p key={i}>{t}</p>)}
+      {s.links && (
+        <ul className="space-y-1">
+          {s.links.map((l) => (
+            <li key={l.href}>
+              {l.href.startsWith('https://') ? (
+                <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-block py-2 font-bold text-brand underline">
+                  {l.label}
+                  <span className="text-sm font-normal">{M.newTab}</span>
+                </a>
+              ) : (
+                <Link to={`/navi/${l.href}`} className="inline-block py-2 font-bold text-brand underline">
+                  {l.label}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** 参考にした資料と、内容を確かめた日（P47-03） */
+function Sources({ item }: { item: NaviItem }) {
+  if (!item.sources?.length) return null;
+  return (
+    <section className="space-y-2 border-t border-line pt-4 text-sm">
+      <h3 className="font-bold">{M.sourcesHeading}</h3>
+      <ul className="list-disc space-y-1 pl-5">
+        {item.sources.map((x) => (
+          <li key={x.url}>
+            <a href={x.url} target="_blank" rel="noopener noreferrer" className="underline [overflow-wrap:anywhere]">
+              {x.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      {item.checkedOn && (
+        <p className="text-mut">
+          {M.checkedLabel}
+          {dateJa(item.checkedOn)}
+        </p>
+      )}
     </section>
   );
 }
 
 /**
- * 相談できる窓口（P21-01）：国の検索ページへのリンクと、電話の前の相談メモ。
+ * 相談できる窓口（P21-01）：国の検索ページへのリンク。最初の段落のすぐ下に出す（P47-01）
+ */
+function ConsultSearch() {
+  const C = M.consult;
+  return (
+    <section className="space-y-2 rounded-xl border-2 border-brand/40 p-4">
+      <h3 className="text-lg font-bold">{C.searchHeading}</h3>
+      <p>{C.searchBody}</p>
+      <p>
+        <a href={C.searchUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-brand underline">
+          {C.searchLabel}
+          <span className="text-sm font-normal">{C.newTab}</span>
+        </a>
+      </p>
+      <p className="text-sm text-mut [overflow-wrap:anywhere]">{C.searchUrl}</p>
+    </section>
+  );
+}
+
+/**
+ * 相談できる窓口（P21-01）：電話の前の相談メモ。
  * メモは React の状態にだけ持ち、保存も送信もしない（IndexedDB・URL・アクセス解析に入れない）
  */
-function ConsultTools() {
+function ConsultMemo() {
   const C = M.consult;
   const whoName = useId();
   const [who, setWho] = useState<number | undefined>(undefined);
@@ -184,18 +248,6 @@ function ConsultTools() {
   };
   const choice = 'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-line px-3 py-2';
   return (
-    <>
-      <section className="space-y-2 rounded-xl border-2 border-brand/40 p-4">
-        <h3 className="text-lg font-bold">{C.searchHeading}</h3>
-        <p>{C.searchBody}</p>
-        <p>
-          <a href={C.searchUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-brand underline">
-            {C.searchLabel}
-            <span className="text-sm font-normal">{C.newTab}</span>
-          </a>
-        </p>
-        <p className="text-sm text-mut [overflow-wrap:anywhere]">{C.searchUrl}</p>
-      </section>
       <section className="space-y-3 rounded-xl border-2 border-dashed border-brand/40 p-4">
         <h3 className="text-lg font-bold">{C.memoHeading}</h3>
         <p className="text-sm text-mut">{C.memoNote}</p>
@@ -238,7 +290,6 @@ function ConsultTools() {
           </span>
         </div>
       </section>
-    </>
   );
 }
 
@@ -263,7 +314,12 @@ export function NaviArticle() {
         {item.affiliate ? (
           <FacilityNavi />
         ) : item.body.length ? (
-          item.body.map((s, i) => <SectionView key={i} s={s} />)
+          item.body.map((s, i) => (
+            <Fragment key={i}>
+              <SectionView s={s} />
+              {item.consult && i === 0 && <ConsultSearch />}
+            </Fragment>
+          ))
         ) : (
           <div className="rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 p-6 text-center dark:bg-amber-950/40">
             <p className="text-2xl font-bold">{M.wip}</p>
@@ -271,7 +327,8 @@ export function NaviArticle() {
           </div>
         )}
         {item.ads && <ArticleAds ads={item.ads} />}
-        {item.consult && <ConsultTools />}
+        {item.consult && <ConsultMemo />}
+        <Sources item={item} />
       </Card>
       <p className="text-center">
         <Link to="/navi" className="underline">

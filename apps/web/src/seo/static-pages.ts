@@ -11,11 +11,12 @@
  */
 import { APP_NAME, APP_SUBTITLE, BRAND_NAME } from '../messages/ja';
 import { heroText } from '../messages/screens/hero';
-import { naviText, type AffiliateLink, type NaviItem, type NaviSection } from '../messages/screens/navi';
+import { naviText, type AffiliateLink, type NaviItem, type NaviLink, type NaviSection } from '../messages/screens/navi';
 import { setupText } from '../messages/screens/setup';
 import { helpText } from '../messages/screens/help';
 import { OPERATOR, SITE_URL, siteInfoText, type InfoPage } from '../messages/screens/siteInfo';
 import { staticPagesText as M } from '../messages/screens/staticPages';
+import { dateJa } from '../messages/date';
 import { HERO_IMAGES } from '../ui/hero-images';
 import { INTRO_ID } from './intro';
 
@@ -58,9 +59,11 @@ export function describe(item: NaviItem, max = 120): string {
 }
 
 /** 検索に出す題名と説明（P42-03）。決めていない記事は、記事の題名と本文の最初の段落から作る */
-export function articleMeta(item: NaviItem): { title: string; description: string } {
-  const metas: Readonly<Record<string, { title: string; description: string }>> = M.articleMeta;
-  return metas[item.id] ?? { title: item.title, description: describe(item) };
+export function articleMeta(item: NaviItem): { title: string; description: string; h1: string } {
+  const metas: Readonly<Record<string, { title: string; description: string; h1?: string }>> = M.articleMeta;
+  const meta = metas[item.id] ?? { title: item.title, description: describe(item) };
+  // 見出し（h1）は、決めたもの（P47-01）がなければ記事の題名
+  return { ...meta, h1: meta.h1 ?? item.title };
 }
 
 export const abs = (path: string) => new URL(path, SITE_URL).href;
@@ -128,8 +131,10 @@ export function articleJsonLd(item: NaviItem) {
       {
         '@type': 'Article',
         '@id': `${url}#article`,
-        headline: item.title,
+        headline: articleMeta(item).h1,
         description: articleMeta(item).description,
+        // 資料で確かめて直した日（P47-03）。日付のない記事には付けない
+        ...(item.checkedOn ? { dateModified: item.checkedOn } : {}),
         inLanguage: 'ja',
         url,
         mainEntityOfPage: url,
@@ -176,9 +181,38 @@ export function naviIndexJsonLd(items: readonly NaviItem[]) {
 
 // ---- 本文 ----
 
-function sectionHtml(s: NaviSection): string {
+/** 節の終わりのリンク（P47-02）。https:// は外部のページ、それ以外はほかの記事の ID */
+function linksHtml(ctx: PageContext, links: readonly NaviLink[]): string {
+  const lis = links.map((l) =>
+    l.href.startsWith('https://')
+      ? `<li><a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}<small>${esc(naviText.newTab)}</small></a></li>`
+      : `<li><a href="${ctx.base}${articlePath(l.href)}">${esc(l.label)}</a></li>`,
+  );
+  return `<ul class="sp-links">${lis.join('')}</ul>`;
+}
+
+/** 節の見出しの番地。目次と、検索の結果から節へ直接とぶために使う（P47-02） */
+const sectionId = (index: number) => `s${index + 1}`;
+
+/** 見出しがこの数以上の記事に、目次を出す（P47-02） */
+const TOC_MIN = 7;
+
+function tocHtml(sections: readonly NaviSection[]): string {
+  const lis = sections.flatMap((s, i) => (s.heading ? [`<li><a href="#${sectionId(i)}">${esc(s.heading)}</a></li>`] : []));
+  return lis.length < TOC_MIN ? '' : `<nav class="sp-toc" aria-label="${esc(M.tocLabel)}"><p>${esc(M.tocLabel)}</p><ul>${lis.join('')}</ul></nav>`;
+}
+
+/** 参考にした資料と、内容を確かめた日（P47-03） */
+function sourcesHtml(item: NaviItem): string {
+  if (!item.sources?.length) return '';
+  const lis = item.sources.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a></li>`).join('');
+  const checked = item.checkedOn ? `<p><time datetime="${esc(item.checkedOn)}">${esc(naviText.checkedLabel + dateJa(item.checkedOn))}</time></p>` : '';
+  return `<section class="sp-section sp-sources"><h2>${esc(naviText.sourcesHeading)}</h2><ul>${lis}</ul>${checked}</section>`;
+}
+
+function sectionHtml(ctx: PageContext, s: NaviSection, index: number): string {
   const parts: string[] = [];
-  if (s.heading) parts.push(`<h2>${esc(s.heading)}</h2>`);
+  if (s.heading) parts.push(`<h2 id="${sectionId(index)}">${esc(s.heading)}</h2>`);
   for (const t of s.paras ?? []) parts.push(`<p>${esc(t)}</p>`);
   if (s.points?.length) {
     const lis = s.points.map((p) => {
@@ -188,6 +222,7 @@ function sectionHtml(s: NaviSection): string {
     parts.push(`<ul class="sp-points">${lis.join('')}</ul>`);
   }
   for (const t of s.after ?? []) parts.push(`<p>${esc(t)}</p>`);
+  if (s.links?.length) parts.push(linksHtml(ctx, s.links));
   return `<section class="${s.tip ? 'sp-section sp-tip' : 'sp-section'}">${parts.join('')}</section>`;
 }
 
@@ -311,10 +346,14 @@ export function siteFooter(ctx: PageContext): string {
 export function renderArticlePage(item: NaviItem, ctx: PageContext, all: readonly NaviItem[] = articleItems()): string {
   const others = all.filter((x) => x.id !== item.id);
   const meta = articleMeta(item);
+  // 相談窓口の記事は、検索ページへのリンクを最初の段落のすぐ下に出す（「次の国の検索ページ」と続くため。P47-01）
+  const sections = item.body.map((s, i) => sectionHtml(ctx, s, i));
+  if (item.consult) sections.splice(1, 0, consultHtml());
   const body = [
-    ...item.body.map(sectionHtml),
+    tocHtml(item.body),
+    ...sections,
     item.ads ? adsHtml(item.ads) : '',
-    item.consult ? consultHtml() : '',
+    sourcesHtml(item),
     `<p class="sp-disclaimer">${esc(M.disclaimer)}</p>`,
   ].join('');
   return [
@@ -323,7 +362,7 @@ export function renderArticlePage(item: NaviItem, ctx: PageContext, all: readonl
     siteHeader(ctx),
     '<main class="sp-main">',
     breadcrumb(ctx, [{ name: M.home, path: '' }, { name: naviText.title, path: NAVI_INDEX_PATH }, { name: item.title }]),
-    `<article class="sp-article"><h1><span aria-hidden="true">${esc(item.icon)} </span>${esc(item.title)}</h1><p class="sp-lead">${esc(item.sub)}</p>${body}</article>`,
+    `<article class="sp-article"><h1><span aria-hidden="true">${esc(item.icon)} </span>${esc(meta.h1)}</h1><p class="sp-lead">${esc(item.sub)}</p>${body}</article>`,
     openApp(ctx),
     `<section class="sp-more"><h2>${esc(M.otherArticles)}</h2>${articleList(ctx, others)}</section>`,
     '</main>',

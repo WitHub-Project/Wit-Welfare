@@ -48,6 +48,7 @@ for (const dark of [false, true]) {
       ['/navi/basics', 'お役立ちナビの記事'],
       ['/navi/facility', '介護施設ナビ'],
       ['/navi/consult', '相談できる窓口（相談メモ）'],
+      ['/navi/insurance', '介護保険の記事（資料・リンク）'],
       ['/about', 'このサイトについて'],
       ['/privacy', 'プライバシーポリシー'],
       ['/external', '外部送信について'],

@@ -65,6 +65,19 @@ test('「このサイトについて」「使い方とよくある質問」を�
   expect(requests.filter((p) => p.endsWith('.js') || p.endsWith('content.json'))).toEqual([]);
 });
 
+test('介護保険の記事：目次から節へ移れて、相談先の記事へ進める。スマホの幅ではみ出さない（P47）', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('./navi/insurance/');
+  await expect(page.getByRole('heading', { level: 1, name: /介護保険とは/ })).toBeVisible();
+  await page.getByRole('navigation', { name: 'この記事の内容' }).getByRole('link', { name: '介護保険の入り方：手続きはいりません' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: '介護保険の入り方：手続きはいりません' })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole('link', { name: '困りごと別の相談先を見る' }).click();
+  await expect(page).toHaveURL(/\/navi\/consult\/$/u);
+  await expect(page.getByRole('heading', { level: 2, name: '困りごと別の相談先' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test('トップの紹介文は、初めての画面が出ると消える（P35-02）', async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('yorisoi:analytics-consent')) localStorage.setItem('yorisoi:analytics-consent', 'denied');

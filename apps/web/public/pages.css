@@ -339,3 +339,49 @@ body.sp {
   text-align: left;
   vertical-align: top;
 }
+/* 記事の目次・節の終わりのリンク・参考にした資料（P47） */
+.sp-toc {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--sp-brand-soft);
+}
+.sp-toc p {
+  margin: 0;
+  font-weight: bold;
+}
+.sp-toc ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+.sp-toc a,
+.sp-links a {
+  display: inline-block;
+  padding: 0.3rem 0;
+}
+.sp-links {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+  font-weight: bold;
+}
+.sp-article h2 {
+  scroll-margin-top: 1rem;
+}
+.sp-sources {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--sp-line);
+  font-size: 0.85rem;
+}
+.sp .sp-sources h2 {
+  font-size: 1rem;
+}
+.sp-sources ul {
+  padding-left: 1.25rem;
+}
+.sp-sources a {
+  overflow-wrap: anywhere;
+}
+.sp-sources p {
+  color: var(--sp-mut);
+}

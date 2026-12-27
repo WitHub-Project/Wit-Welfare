@@ -132,6 +132,68 @@ describe('検索エンジン向けのページ（P35）', () => {
   });
 });
 
+describe('検索された言葉に答える記事（P47）', () => {
+  const page = (id: string) => renderArticlePage(articleItems().find((x) => x.id === id)!, ctx);
+
+  it('介護保険：検索用の見出し・題名と、入り方・若いうち・中学生・ポイントの節がある', () => {
+    const html = page('insurance');
+    expect(html).toContain('<title>介護保険とは？入り方・保険料・使い方をわかりやすく｜寄り添いノート</title>');
+    expect(html).toContain('</span>介護保険とは？しくみ・入り方・使い方をわかりやすく</h1>');
+    for (const h of ['介護保険とは？中学生にもわかるように', '介護保険のポイント5つ', '介護保険の入り方：手続きはいりません', '40歳になる前の、若いうちは？']) {
+      expect(html).toContain(`>${h}</h2>`);
+    }
+    // もとの原稿の節も残っている
+    expect(html).toContain('>2. サービスを使うまでの5つの流れ</h2>');
+  });
+
+  it('相談窓口：地域包括支援センターの説明と、困りごと別の相談先。検索ページへのリンクは最初の段落のすぐ下', () => {
+    const html = page('consult');
+    expect(html).toContain('>困りごと別の相談先</h2>');
+    expect(html.indexOf(naviText.consult.searchUrl)).toBeLessThan(html.indexOf('介護の相談は、まず地域包括支援センターへ</h2>'));
+  });
+
+  it('バリデーション療法：説明の節があり、効果を言い切らない', () => {
+    const html = page('validation');
+    expect(html).toContain('>バリデーション療法とは？</h2>');
+    expect(html).toContain('効果については、はっきりした結論が出ていません');
+  });
+
+  it('見出しの多い記事だけに目次を出し、目次のリンク先がすべてある', () => {
+    for (const x of articleItems()) {
+      const html = renderArticlePage(x, ctx);
+      const toc = /<nav class="sp-toc".*?<\/nav>/su.exec(html)?.[0];
+      expect(Boolean(toc), x.id).toBe(x.body.filter((s) => s.heading).length >= 7);
+      for (const [, id] of (toc ?? '').matchAll(/href="#(s\d+)"/gu)) expect(html, x.id).toContain(`<h2 id="${id}">`);
+    }
+  });
+
+  it('節のリンクは、ある記事か https のページだけ。資料は https で、確かめた日がある', () => {
+    const items = articleItems();
+    const ids = items.map((x) => x.id);
+    for (const x of items) {
+      for (const l of x.body.flatMap((s) => s.links ?? [])) expect(l.href.startsWith('https://') || (ids.includes(l.href) && l.href !== x.id), `${x.id} → ${l.href}`).toBe(true);
+      for (const s of x.sources ?? []) expect(new URL(s.url).protocol).toBe('https:');
+      if (x.sources) expect(x.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/u);
+    }
+  });
+
+  it('資料と確かめた日を出し、構造化データの dateModified にも入れる（日付のない記事には付けない）', () => {
+    const insurance = articleItems().find((x) => x.id === 'insurance')!;
+    const html = page('insurance');
+    expect(html).toContain('参考にした資料');
+    expect(html).toContain('<time datetime="2026-12-28">内容を資料で確かめた日：2026年12月28日</time>');
+    expect(articleJsonLd(insurance)['@graph'][0]).toMatchObject({ dateModified: '2026-12-28', headline: '介護保険とは？しくみ・入り方・使い方をわかりやすく' });
+    expect(articleJsonLd(articleItems().find((x) => x.id === 'daily')!)['@graph'][0]).not.toHaveProperty('dateModified');
+  });
+
+  it('記事の題名・説明は、検索結果で切れにくい長さ', () => {
+    for (const [id, m] of Object.entries(staticPagesText.articleMeta)) {
+      expect(m.title.length, id).toBeLessThanOrEqual(32);
+      expect(m.description.length, id).toBeLessThanOrEqual(120);
+    }
+  });
+});
+
 describe('トップの紹介を取り除く（P35-02）', () => {
   it('起動中・起動できない・プライベートの警告では残し、ほかの画面では取り除く', () => {
     expect(keepIntro('loading')).toBe(true);
