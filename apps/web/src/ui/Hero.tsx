@@ -16,9 +16,10 @@ import { HERO_IMAGES, type HeroScene } from './hero-images';
  *
  * home を付けると、登録済みの人のホームに出す形にする（P37-02）。サイト名・ロゴ・名前は上部のヘッダー（TopBar）が受け持つので、
  * 見出しの中のサイト名とロゴは出さず、見出しを h2 にする（h1 はヘッダーのアプリ名）。いちばん上にいるあいだは、ヘッダーの地を透かして
- * 絵に重ねる（html に data-hero-home を付け、data-hero="scrolled" が付くまで。index.css）。下のメニューの分だけ、絵の高さを低くする
+ * 絵に重ねる（html に data-hero-home を付け、data-hero="scrolled" が付くまで。index.css）。
+ * 絵は低くし、説明とボタンは出さない。すぐ下の「お話を聴く」まで、下へ送らずに見えるようにする（P46-02）。下へ進んでも動かさない
  */
-export function Hero({ onStart, scene, home = false }: { onStart: () => void; scene: HeroScene; home?: boolean }) {
+export function Hero({ onStart, scene, home = false }: { onStart?: () => void; scene: HeroScene; home?: boolean }) {
   const runway = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const img = useRef<HTMLImageElement>(null);
@@ -45,6 +46,7 @@ export function Hero({ onStart, scene, home = false }: { onStart: () => void; sc
     const update = () => {
       pending = false;
       mark();
+      if (home) return;
       if (reduce.matches) {
         for (const el of [f, i, t]) el.style.removeProperty('transform');
         t.style.removeProperty('opacity');
@@ -109,20 +111,22 @@ export function Hero({ onStart, scene, home = false }: { onStart: () => void; sc
                 <span className="yh-kicker">{M.kicker}</span>
                 <span className="yh-nw">{M.title}</span>
               </Heading>
-              <div className="yh-side">
-                <p className="yh-lead">{M.lead}</p>
-                <div className="yh-go">
-                  <button type="button" className="yh-btn yh-btn-main" onClick={onStart}>
-                    {M.start}
-                    <svg viewBox="0 0 16 16" aria-hidden>
-                      <path d="M8 2v11M3 8l5 5 5-5" />
-                    </svg>
-                  </button>
-                  <a className="yh-btn yh-btn-sub" href={`${base}navi/`}>
-                    {M.navi}
-                  </a>
+              {!home && (
+                <div className="yh-side">
+                  <p className="yh-lead">{M.lead}</p>
+                  <div className="yh-go">
+                    <button type="button" className="yh-btn yh-btn-main" onClick={onStart}>
+                      {M.start}
+                      <svg viewBox="0 0 16 16" aria-hidden>
+                        <path d="M8 2v11M3 8l5 5 5-5" />
+                      </svg>
+                    </button>
+                    <a className="yh-btn yh-btn-sub" href={`${base}navi/`}>
+                      {M.navi}
+                    </a>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>

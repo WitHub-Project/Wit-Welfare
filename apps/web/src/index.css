@@ -4,21 +4,64 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'BIZ UDPGothic', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, system-ui, sans-serif;
-  --color-paper: #f7f5f0;
-  --color-ink: #1f2a27;
-  --color-brand: #2f5d50;
-  --color-brand-soft: #dbe7e2;
+  --font-sans: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'BIZ UDPGothic', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, system-ui, sans-serif;
+  /*
+   * 絵本のひだまり（P46-01・ADR-0030）：見出しの絵（昼のピクニック・夜の月）から取った色。
+   * 色は役割の名前で使い、夜の色は下の .dark で入れ替える。部品に色や dark: を直に書かない
+   */
+  --color-paper: #fdf5e6; /* 地 */
+  --color-card: #fffdf8; /* 面 */
+  --color-soft: #f7e8cf; /* 控えめな面（札・補助のボタン） */
+  --color-line: #e6d5b9; /* 線 */
+  --color-ink: #47352a;
+  --color-mut: #6a5546; /* 控えめな文字 */
+  --color-brand: #4b7437;
+  --color-on-brand: #ffffff;
+  --color-brand-soft: #eaf1d9;
   /* 応対の3類型（色だけに頼らず、ラベルとアイコンも付ける） */
-  --color-empathy: #b4532a;
-  --color-empathy-soft: #f8e6dc;
-  --color-listening: #2a6fb4;
-  --color-listening-soft: #dfeaf7;
-  --color-redirect: #4f7d2a;
-  --color-redirect-soft: #e5f0da;
-  --color-caregiver: #7a4fb4;
-  --color-assist: #b48a1f;
+  --color-empathy: #96401f;
+  --color-empathy-soft: #fbe2d8;
+  --color-listening: #285b84;
+  --color-listening-soft: #dfebf3;
+  --color-redirect: #44661f;
+  --color-redirect-soft: #e4efd3;
+  /* 会話の画面の下の段：わたしが話す・アシスト */
+  --color-talk: #f3cfc3;
+  --color-on-talk: #6f2e1a;
+  --color-assist: #f8dfa0;
+  --color-on-assist: #5b4208;
+  --color-glow: #e8a33a; /* 聴いているあいだの灯り */
+  /* 赤は、緊急の知らせ・消す・エラーだけに使う */
   --color-alert: #b42a2a;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.6rem;
+}
+
+/* 夜の色。印刷するときは昼の色のままにする */
+@media not print {
+  .dark {
+    --color-paper: #1d2350;
+    --color-card: #2a3168;
+    --color-soft: #363d78;
+    --color-line: #474f8c;
+    --color-ink: #fdf4e1;
+    --color-mut: #d3cfe4;
+    --color-brand: #f8d684;
+    --color-on-brand: #33265a;
+    --color-brand-soft: #3a4180;
+    --color-empathy: #ffc9b3;
+    --color-empathy-soft: #4b3260;
+    --color-listening: #bcdcff;
+    --color-listening-soft: #27437c;
+    --color-redirect: #cdeaa8;
+    --color-redirect-soft: #2b4c58;
+    --color-talk: #70497a;
+    --color-on-talk: #ffe4da;
+    --color-assist: #665a7c;
+    --color-on-assist: #fdeaba;
+    --color-glow: #f8d684;
+  }
 }
 
 html {
@@ -29,13 +72,69 @@ html {
 }
 
 body {
-  @apply bg-paper text-ink antialiased dark:bg-[#121816] dark:text-[#e8ece9];
+  @apply bg-paper text-ink antialiased;
   min-height: 100dvh;
 }
 
 :focus-visible {
   outline: 3px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+/* 選ぶ欄は、端末ごとの見た目（灰色の地など）をやめ、面と文字の色に合わせる（P46-01） */
+select {
+  appearance: none;
+  padding-right: 2.25rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b7437' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+  background-size: 1.1rem;
+  background-repeat: no-repeat;
+}
+.dark select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f8d684' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");
+}
+.dark {
+  color-scheme: dark;
+}
+
+/* 開くと下に広がる項目の印を、文字の色に合わせる */
+summary::marker {
+  color: var(--color-brand);
+}
+
+/* 夜の地の上では、ロゴの青が沈むので、白いふちを付ける（見出しの絵の上と同じ。P37-03） */
+.dark [data-brand-logo]:not(.yh-logo-img) {
+  filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 0.95)) drop-shadow(0 0 4px rgb(255 255 255 / 0.45));
+}
+
+/* 見出しの絵の白い子の顔を丸く切り取る（ui/Face.tsx・P46-02） */
+.yf {
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 0 2.5px var(--color-card);
+}
+.yf-day {
+  background-image: url('/hero/day.webp');
+  background-size: 229.9% auto;
+  background-position: 86% 52.7%;
+}
+.yf-night {
+  background-image: url('/hero/night.webp');
+  background-size: 526.3% auto;
+  background-position: 63.1% 50%;
+}
+
+/* 聴いているあいだの灯り（P46-03）：ゆっくり明るくなったり暗くなったりする。動きを減らす設定では止める */
+@keyframes yorisoi-breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.6;
+  }
 }
 
 /* 印刷用（F-08）：画面の操作部品を隠し、A4で出す */
@@ -215,9 +314,9 @@ body {
   display: block;
   margin-bottom: 0.9em;
   font-family: var(--font-sans, sans-serif);
-  font-size: 13px;
+  font-size: min(13px, 3.25vw);
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   line-height: 1.6;
   color: rgb(255 255 255 / 0.88);
 }
@@ -357,12 +456,62 @@ body {
  * ホームの見出しがあることは、:has ではなく html の data-hero-home で見る（Firefox で :has を使うと、検査の途中でページが落ちることがあった）
  */
 .yh.yh-home {
+  --yh-home-h: clamp(15rem, 39svh, 22rem);
+  --yh-pic-h: var(--yh-home-h);
+  height: auto;
   margin-top: calc(-1 * var(--top-bar-h, 0px));
 }
 .yh.yh-home .yh-stage {
-  height: calc(100vh - 4rem - env(safe-area-inset-bottom));
-  height: calc(100svh - 4rem - env(safe-area-inset-bottom));
-  min-height: 520px;
+  position: relative;
+  height: var(--yh-home-h);
+  min-height: 0;
+}
+.yh.yh-home .yh-frame {
+  box-shadow: none;
+}
+.yh.yh-home .yh-pic {
+  height: 100%;
+}
+.yh.yh-home .yh-img {
+  transform: none;
+  will-change: auto;
+}
+.yh.yh-home.yh-day .yh-img {
+  object-position: 50% 56%;
+}
+/* 上はアプリ名が読めるよう地の色を薄く重ね、下は見出しが読めるよう暗くする */
+.yh.yh-home .yh-shade {
+  height: 100%;
+  background: linear-gradient(180deg, rgb(29 35 80 / 0.66) 0, rgb(29 35 80 / 0) 30%, rgb(29 35 80 / 0) 48%, rgb(29 35 80 / 0.72) 78%, rgb(29 35 80 / 0.92) 100%);
+}
+.yh.yh-home.yh-day .yh-shade {
+  background: linear-gradient(180deg, rgb(253 240 210 / 0.8) 0, rgb(253 240 210 / 0) 30%, rgb(44 68 32 / 0) 46%, rgb(44 68 32 / 0.66) 76%, rgb(44 68 32 / 0.9) 100%);
+}
+.yh.yh-home .yh-body {
+  justify-content: flex-end;
+  max-width: 48rem;
+  padding: 0 1.1rem 2.1rem;
+}
+.yh.yh-home .yh-text {
+  display: block;
+  will-change: auto;
+}
+.yh.yh-home .yh-h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 7.4vw, 2.1rem);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
+}
+.yh.yh-home .yh-kicker {
+  margin-bottom: 0.15em;
+  font-size: min(12px, 3.2vw);
+  letter-spacing: 0;
+}
+/* パソコン・iPad の横向き：絵を画面いっぱいに広げると顔が大きくなりすぎるので、中身と同じ幅にとどめる（P46-02） */
+@media (min-width: 900px) {
+  .yh.yh-home .yh-stage {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
 }
 [data-top-bar] {
   transition:
@@ -377,7 +526,11 @@ body {
 }
 :root[data-hero-home]:not([data-hero='scrolled']) [data-top-bar] :is(h1, p, span) {
   color: #fff;
-  text-shadow: 0 2px 12px rgb(0 0 0 / 0.4);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.55);
+}
+:root[data-hero-home='day']:not([data-hero='scrolled']) [data-top-bar] :is(h1, p, span) {
+  color: #47352a;
+  text-shadow: 0 0 6px rgb(253 245 230 / 0.9);
 }
 :root[data-hero-home]:not([data-hero='scrolled']) [data-top-bar] a > img {
   filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.7)) drop-shadow(0 2px 6px rgb(0 0 0 / 0.35));

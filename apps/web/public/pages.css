@@ -1,3 +1,5 @@
+/* 丸い文字（Zen Maru Gothic）。アプリの画面とこのページの両方で使う（P46-01） */
+@import url('fonts/fonts.css');
 /*
  * 検索エンジン向けの静的なページ（/navi/…/）と、トップに最初から入れておく紹介の見た目（P35・ADR-0022）。
  * アプリ（Tailwind）とぶつからないよう、すべて .sp の下だけに効かせる。色はアプリの配色（index.css の @theme）と同じ
@@ -9,14 +11,17 @@ html:has(body.sp) {
 body.sp {
   margin: 0;
   min-height: 100dvh;
-  background: #f7f5f0;
+  background: #fdf5e6;
 }
 .sp {
-  --sp-brand: #2f5d50;
-  --sp-brand-soft: #dbe7e2;
-  --sp-ink: #1f2a27;
+  --sp-brand: #4b7437;
+  --sp-brand-soft: #eaf1d9;
+  --sp-ink: #47352a;
+  --sp-card: #fffdf8;
+  --sp-line: #e6d5b9;
+  --sp-mut: #6a5546;
   color: var(--sp-ink);
-  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'BIZ UDPGothic', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, system-ui, sans-serif;
+  font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'BIZ UDPGothic', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, system-ui, sans-serif;
   line-height: 1.8;
   -webkit-font-smoothing: antialiased;
 }
@@ -34,11 +39,12 @@ body.sp {
 }
 .sp h1,
 .sp h2 {
+  text-wrap: balance;
   line-height: 1.4;
   color: var(--sp-brand);
 }
 .sp h1 {
-  font-size: 1.6rem;
+  font-size: clamp(1.35rem, 6.4vw, 1.6rem);
   margin: 0.5rem 0;
 }
 .sp h2 {
@@ -50,8 +56,8 @@ body.sp {
   font-weight: normal;
 }
 .sp-header {
-  border-bottom: 1px solid rgb(0 0 0 / 0.1);
-  background: rgb(247 245 240 / 0.95);
+  border-bottom: 1px solid var(--sp-line);
+  background: rgb(253 245 230 / 0.95);
 }
 .sp-brand {
   display: flex;
@@ -63,10 +69,11 @@ body.sp {
   text-decoration: none;
 }
 .sp-brand img {
-  height: 2rem;
+  height: clamp(1.4rem, 6.4vw, 2rem);
   width: auto;
 }
 .sp-brand > span {
+  white-space: nowrap;
   display: flex;
   flex-direction: column;
   line-height: 1.3;
@@ -79,7 +86,7 @@ body.sp {
 .sp-subtitle {
   font-size: 0.8rem;
   font-weight: bold;
-  color: rgb(31 42 39 / 0.75);
+  color: var(--sp-mut);
 }
 .sp-main {
   max-width: 48rem;
@@ -98,18 +105,18 @@ body.sp {
 .sp-crumbs li + li::before {
   content: '›';
   margin-right: 0.25rem;
-  color: rgb(31 42 39 / 0.6);
+  color: var(--sp-mut);
 }
 .sp-article {
   margin-top: 0.5rem;
   padding: 1rem 1.25rem;
   border-radius: 1rem;
-  background: #fff;
+  background: var(--sp-card);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
 }
 .sp-lead {
   margin-top: 0;
-  color: rgb(31 42 39 / 0.8);
+  color: var(--sp-mut);
 }
 .sp-tagline {
   font-size: 1.2rem;
@@ -134,9 +141,9 @@ body.sp {
 .sp-box {
   margin-top: 1.5rem;
   padding: 0.25rem 1rem 0.75rem;
-  border: 2px solid rgb(47 93 80 / 0.4);
+  border: 2px solid rgb(75 116 55 / 0.4);
   border-radius: 0.75rem;
-  background: rgb(219 231 226 / 0.5);
+  background: rgb(234 241 217 / 0.6);
 }
 .sp-tip h2,
 .sp-box h2 {
@@ -145,23 +152,23 @@ body.sp {
 .sp-muted,
 .sp-disclaimer {
   font-size: 0.9rem;
-  color: rgb(31 42 39 / 0.8);
+  color: var(--sp-mut);
 }
 .sp-disclaimer {
   margin-top: 1.5rem;
   padding-top: 0.75rem;
-  border-top: 1px solid rgb(0 0 0 / 0.1);
+  border-top: 1px solid var(--sp-line);
 }
 .sp-ad {
   margin-top: 1.5rem;
   padding: 0.75rem 1rem;
-  border: 2px solid rgb(0 0 0 / 0.15);
+  border: 2px solid var(--sp-line);
   border-radius: 0.75rem;
 }
 .sp-badge {
   padding: 0.1rem 0.5rem;
   border-radius: 0.25rem;
-  background: rgb(31 42 39 / 0.8);
+  background: var(--sp-mut);
   color: #fff;
   font-size: 0.75rem;
   font-weight: bold;
@@ -197,7 +204,7 @@ body.sp {
 .sp-notes {
   padding-left: 1.25rem;
   font-size: 0.85rem;
-  color: rgb(31 42 39 / 0.8);
+  color: var(--sp-mut);
 }
 .sp-notes-dl div {
   display: flex;
@@ -220,7 +227,7 @@ body.sp {
   display: inline-block;
   min-height: 3rem;
   padding: 0.6rem 1.5rem;
-  border-radius: 0.75rem;
+  border-radius: 999px;
   background: var(--sp-brand);
   color: #fff !important;
   font-weight: bold;
@@ -244,9 +251,9 @@ body.sp {
   align-items: flex-start;
   height: 100%;
   padding: 0.75rem 1rem;
-  border: 2px solid rgb(0 0 0 / 0.1);
+  border: 2px solid var(--sp-line);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--sp-card);
   text-decoration: none;
 }
 .sp-list strong,
@@ -254,7 +261,7 @@ body.sp {
   display: block;
 }
 .sp-list small {
-  color: rgb(31 42 39 / 0.75);
+  color: var(--sp-mut);
 }
 .sp-icon {
   font-size: 1.5rem;
@@ -267,7 +274,7 @@ body.sp {
   max-width: 48rem;
   margin: 1rem auto 0;
   padding: 1rem 1rem 2rem;
-  border-top: 1px solid rgb(0 0 0 / 0.1);
+  border-top: 1px solid var(--sp-line);
   font-size: 0.85rem;
 }
 .sp-footer ul {
@@ -282,12 +289,15 @@ body.sp {
   margin-top: 0.5rem;
 }
 .sp-intro {
-  border-top: 1px solid rgb(0 0 0 / 0.1);
+  border-top: 1px solid var(--sp-line);
 }
 /* トップの紹介はアプリのページの中に出るので、アプリの暗い配色（<html class="dark">）に合わせる */
 .dark .sp-intro {
-  --sp-brand: #9fd1bf;
-  --sp-ink: #e8ece9;
+  --sp-brand: #f8d684;
+  --sp-ink: #fdf4e1;
+  --sp-card: #2a3168;
+  --sp-line: #474f8c;
+  --sp-mut: #d3cfe4;
 }
 .dark .sp-intro .sp-list a {
   border-color: rgb(255 255 255 / 0.15);
@@ -295,7 +305,7 @@ body.sp {
 }
 .dark .sp-intro .sp-list small,
 .dark .sp-intro .sp-footer {
-  color: rgb(232 236 233 / 0.8);
+  color: #d3cfe4;
 }
 .dark .sp-intro .sp-box {
   border-color: rgb(255 255 255 / 0.2);
@@ -325,7 +335,7 @@ body.sp {
 .sp-table th,
 .sp-table td {
   padding: 0.5rem 0.5rem 0.5rem 0;
-  border-bottom: 1px solid rgb(0 0 0 / 0.1);
+  border-bottom: 1px solid var(--sp-line);
   text-align: left;
   vertical-align: top;
 }

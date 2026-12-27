@@ -14,6 +14,8 @@ async function openInfo(page: Page, name: string): Promise<void> {
  */
 async function axe(page: Page, browserName: string): Promise<void> {
   if (browserName === 'firefox') return;
+  // 色の切り替えの途中（transition）を測らないよう、動きが止まるのを待つ（a11y.spec.ts と同じ）
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(r.violations).toEqual([]);
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { installGuideKey, type InstallGuideKey } from '../lib/install-guide';
 import { promptInstall, useInstall } from '../lib/install';
+import { Icon } from '../ui/Icon';
 import { Button, Card } from '../ui/kit';
 import { installCardText as M, installSteps, SHARE_ICON } from '../messages/screens/installCard';
 
@@ -56,7 +57,7 @@ export function InstallCard() {
   const others = (Object.keys(installSteps) as InstallGuideKey[]).filter((k) => k !== key && k !== 'other');
   return (
     <Card className="space-y-3">
-      <h2 className="font-bold">📲 {M.title}</h2>
+      <h2 className="font-bold"><Icon name="phone" className="mr-1 size-5 text-brand" />{M.title}</h2>
       <p className="text-sm">{M.lead}</p>
       {event && (
         <Button variant="primary" onClick={() => void promptInstall()}>
@@ -65,7 +66,7 @@ export function InstallCard() {
       )}
       <button
         type="button"
-        className="flex min-h-12 items-center gap-2 text-left font-bold text-brand underline-offset-4 hover:underline dark:text-[#9fd1bf]"
+        className="flex min-h-12 items-center gap-2 text-left font-bold text-brand underline-offset-4 hover:underline"
         aria-expanded={open}
         aria-controls="install-steps"
         onClick={() => setOpen(!open)}
@@ -77,7 +78,7 @@ export function InstallCard() {
         <div id="install-steps" className="space-y-4">
           <Steps k={key} />
           {others.length > 0 && (
-            <div className="space-y-3 border-t border-black/10 pt-3 dark:border-white/10">
+            <div className="space-y-3 border-t border-line pt-3">
               <p className="text-sm font-bold">{M.otherDevices}</p>
               {others.map((k) => (
                 <Steps key={k} k={k} />

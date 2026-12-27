@@ -90,26 +90,18 @@ test('登録済みの人のホームにも、写真入りの見出しを出す�
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   await shot(page, info, 'home');
 
+  // 絵のすぐ下に、あいさつ・寄り添う方・「お話を聴く」があり、下へ送らずに始められる（P46-02）
+  await expect(page.getByText('こんばんは、テスト管理者さん')).toBeInViewport();
+  await expect(page.getByRole('button', { name: /お話を聴く/ })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'はじめる', exact: true })).toHaveCount(0);
+
   // 下へ進むと、ヘッダーはふだんの地に戻る
+  await page.setViewportSize({ width: 390, height: 640 });
+  await expect(page.getByRole('button', { name: /お話を聴く/ })).toBeInViewport({ ratio: 1 });
   await page.evaluate(() => scrollTo(0, 200));
   await expect(page.locator('html')).toHaveAttribute('data-hero', 'scrolled');
   await expect(page.locator('[data-top-bar]')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
-  // 「はじめる」で、ホームの中身（聞き取り開始など）へ移る
-  await page.evaluate(() => scrollTo(0, 0));
-  await page.getByRole('button', { name: 'はじめる', exact: true }).click();
-  await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeInViewport();
-  // 中身の上端がヘッダーのすぐ下に来て、見出しの絵は少しも見えない（P37-04）
-  const gap = () =>
-    page.evaluate(() => {
-      const bar = document.querySelector<HTMLElement>('[data-top-bar]')!.getBoundingClientRect().bottom;
-      const hero = document.querySelector('.yh')!.getBoundingClientRect().bottom;
-      return Math.round(hero - bar);
-    });
-  await expect.poll(gap).toBeLessThanOrEqual(1);
-  await expect.poll(gap).toBeGreaterThanOrEqual(-1);
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
-  await shot(page, info, 'home-start');
 
   // ほかの画面では、ヘッダーはふだんどおり
   await page.goto('./#/settings');

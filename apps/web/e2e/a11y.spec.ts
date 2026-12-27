@@ -20,7 +20,7 @@ for (const dark of [false, true]) {
     await page.emulateMedia({ colorScheme: dark ? 'dark' : 'light' });
     await setupWithPatient(page);
     await check(page, 'ホーム');
-    await page.getByRole('button', { name: /聞き取り開始/ }).click();
+    await page.getByRole('button', { name: /お話を聴く/ }).click();
     await page.getByPlaceholder('ご本人の言葉を文字で入力').fill('財布がない');
     await page.getByRole('button', { name: '選ぶ' }).click();
     await expect(page.getByRole('article')).toHaveCount(3);
@@ -31,14 +31,17 @@ for (const dark of [false, true]) {
     await expect(page.getByRole('heading', { name: '前の対応（1件）' })).toBeVisible();
     await expect(page.getByRole('region', { name: '声かけの候補' })).toHaveAttribute('aria-busy', 'false');
     await check(page, '聞き取り（前の対応）');
-    await page.getByRole('button', { name: '終了' }).click();
+    await page.getByRole('button', { name: '直す', exact: true }).click();
+    await check(page, '聞き取り（直す）');
+    await page.getByRole('button', { name: 'おわる' }).click();
+    await check(page, '会話を終える画面');
     await page.getByRole('button', { name: '評価せずに終える' }).click();
     // 記録を保存し終えるとホームへ戻る。戻る前に次の画面へ移ると、あとからホームへ戻されてしまう
-    // （聞き取りの画面の「開始」も「聞き取り開始」と読み上げるので、ボタンではなく URL で待つ）
+    // （会話の画面の下の段にも「お話を聴く」があるので、ボタンではなく URL で待つ）
     await expect(page).toHaveURL(/#\/$/u);
-    await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /お話を聴く/ })).toBeVisible();
     for (const [link, name] of [
-      ['/patients', '患者'],
+      ['/patients', '寄り添う方'],
       ['/consult', '相談'],
       ['/cases', 'ケース集'],
       ['/navi', 'お役立ちナビ'],
@@ -50,13 +53,13 @@ for (const dark of [false, true]) {
       ['/external', '外部送信について'],
       ['/terms', 'サイト利用規約'],
       ['/contact', 'お問い合わせ'],
-      ['/history', '履歴'],
+      ['/history', '記録'],
       ['/settings', '設定'],
     ] as const) {
       await page.goto(`./#${link}`);
       await page.waitForLoadState('networkidle');
       // ハッシュの切り替えだけでは前の画面が残っていることがある
-      await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeHidden();
+      await expect(page.getByRole('button', { name: /お話を聴く/ })).toBeHidden();
       await check(page, name);
     }
   });

@@ -7,6 +7,7 @@ import { fmtDate, useLoad } from '../lib/hooks';
 import { can } from '../lib/permissions';
 import { standalone } from '../lib/install';
 import { printHint, startPrint, type PrintHint } from '../lib/print';
+import { Icon } from '../ui/Icon';
 import { Banner, Button, Empty, Page } from '../ui/kit';
 import { categoryName } from './support/parts';
 import { STATUS_LABEL } from './Patients';
@@ -65,7 +66,7 @@ export function Print() {
       title={M.t01 /* 印刷 */}
       right={
         <Button size="sm" variant="primary" onClick={onPrint}>
-          {M.t08 /* 🖨 印刷する */}</Button>
+          <Icon name="print" />{M.t08 /* 印刷する */}</Button>
       }
     >
       {hint && (

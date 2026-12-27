@@ -3,7 +3,7 @@ import { setupWithPatient } from './fixtures';
 
 test('患者の上限は30名で、すべて無料（P18-01）', async ({ page }) => {
   await setupWithPatient(page);
-  await page.getByRole('navigation', { name: 'メニュー' }).getByRole('link', { name: '患者' }).click();
+  await page.getByRole('navigation', { name: 'メニュー' }).getByRole('link', { name: 'みなさん' }).click();
   await expect(page.getByText(/登録数（有効）\s*1／30名/u)).toBeVisible();
   await expect(page.getByText('（無料。「閲覧のみ」「アーカイブ」は数えません）')).toBeVisible();
   await expect(page.getByText(/プラン/u)).toHaveCount(0);
@@ -11,9 +11,9 @@ test('患者の上限は30名で、すべて無料（P18-01）', async ({ page }
 
 test('お役立ちナビの「介護施設ナビ」は「相談できる窓口」の上にあり、広告の枠を出す（P18-02）', async ({ page }) => {
   await setupWithPatient(page);
-  await page.getByRole('link', { name: /知って得する！お役立ちナビ/ }).click();
+  await page.getByRole('link', { name: /お役立ちナビ/ }).click();
   await expect(page.getByRole('link', { name: /介護施設ナビ/ })).toBeVisible();
-  const titles = await page.locator('main a').evaluateAll((as) => as.map((a) => a.querySelector('.text-lg')?.textContent ?? ''));
+  const titles = await page.locator('main a').evaluateAll((as) => as.map((a) => a.querySelector('[data-tile-title]')?.textContent ?? ''));
   const i = titles.indexOf('介護施設ナビ');
   expect(i).toBeGreaterThanOrEqual(0);
   expect(titles[i + 1]).toBe('相談できる窓口');
@@ -48,6 +48,6 @@ test('「使い方とよくある質問」の下にサイトの情報のリン�
     // ページの先頭の「法務の確認を受ける前の原案です」は Issue #10 で外した（P23-02）
     await expect(page.getByText('法務の確認を受ける前の原案')).toHaveCount(0);
     await page.getByRole('link', { name: 'ホームへ戻る' }).click();
-    await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /お話を聴く/ })).toBeVisible();
   }
 });

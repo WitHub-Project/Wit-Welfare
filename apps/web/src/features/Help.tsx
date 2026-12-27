@@ -78,7 +78,7 @@ export function Help() {
                   <th
                     key={h}
                     scope="col"
-                    className="border-b border-black/15 py-1 pr-2 dark:border-white/20"
+                    className="border-b border-line py-1 pr-2"
                   >
                     {h}
                   </th>

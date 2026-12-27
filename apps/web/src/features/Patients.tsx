@@ -26,10 +26,10 @@ export function Patients() {
   };
   const row = (p: Patient) => (
     <li key={p.id} className="flex items-center gap-2 py-2">
-      <button type="button" className="min-h-12 flex-1 rounded-xl px-2 text-left hover:bg-brand-soft/50 dark:hover:bg-white/10" onClick={() => choose(p)}>
+      <button type="button" className="min-h-12 flex-1 rounded-xl px-2 text-left hover:bg-brand-soft/50" onClick={() => choose(p)}>
         <span className="text-lg font-bold">{p.callName}{M.t04 /* さん */}</span>
-        {p.id === patientId && <span className="ml-2 rounded bg-brand px-2 text-xs text-white">{M.t05 /* 選択中 */}</span>}
-        <span className="ml-2 text-xs text-ink/75 dark:text-white/75">
+        {p.id === patientId && <span className="ml-2 rounded bg-brand px-2 text-xs text-on-brand">{M.t05 /* 選択中 */}</span>}
+        <span className="ml-2 text-xs text-mut">
           {STATUS_LABEL[p.status]}
           {p.facilityRef ? `・${p.facilityRef}` : ''}
           {p.lastSeenAt ? fmt(M.t06 /* ・最終 {0} */, fmtDateTime(p.lastSeenAt)) : ''}
@@ -51,7 +51,7 @@ export function Patients() {
     >
       <Card>
         <p className="text-sm">
-          {M.t10 /* 登録数（有効） */}<strong className="text-lg">{active}</strong>／{PATIENT_LIMIT}{M.t11 /* 名 */}<span className="ml-2 text-xs text-ink/75 dark:text-white/75">{M.t12 /* （無料。「閲覧のみ」「アーカイブ」は数えません） */}</span>
+          {M.t10 /* 登録数（有効） */}<strong className="text-lg">{active}</strong>／{PATIENT_LIMIT}{M.t11 /* 名 */}<span className="ml-2 text-xs text-mut">{M.t12 /* （無料。「閲覧のみ」「アーカイブ」は数えません） */}</span>
         </p>
       </Card>
       {recent.length > 0 && (

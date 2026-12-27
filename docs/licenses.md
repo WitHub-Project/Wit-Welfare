@@ -13,6 +13,12 @@ CI は、強いコピーレフト（GPL・AGPL・SSPL など）の依存が本�
 | onnxruntime-web | Microsoft | MIT | 確認済み |
 | Transformers.js | Hugging Face | Apache-2.0 | 確認済み |
 
+## 同梱する文字の形
+
+| 対象 | 取得元 | ライセンス | 確認状況 |
+| --- | --- | --- | --- |
+| Zen Maru Gothic（500・700。使う字だけに分けた woff2、`apps/web/public/fonts/`） | Google Fonts（`googlefonts/zen-marugothic`） | SIL OFL 1.1（`apps/web/public/fonts/OFL.txt`） | 確認済み |
+
 ## 同梱しないもの
 
 | 対象 | 理由 |

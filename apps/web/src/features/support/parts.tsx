@@ -3,6 +3,7 @@ import type { ContentBundle } from '@yorisoi/content-schema';
 import type { AdviceSelection, Candidate, Reason, Selection } from '@yorisoi/engine';
 import { RESPONSE_TYPE_LABEL, TIME_OF_DAY_LABEL, type TimeOfDay } from '@yorisoi/shared';
 import { adviceNoteText, consultFlagText, fill, reasonText, t, typeStyle } from '../../messages/ja';
+import { Icon } from '../../ui/Icon';
 import { Button, Card } from '../../ui/kit';
 import { FacilityNote } from '../FacilityNote';
 import { slideOrder } from '../../lib/slide-order';
@@ -92,13 +93,13 @@ export function SelectionCard({
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
   return (
-    <article className={`rounded-xl px-3 py-1.5 ring-2 ${st.ring} ${st.bg} ${used ? 'outline-4 outline-brand outline-offset-2' : ''}`} aria-label={fmt(M.t02 /* {0}の声かけ */, RESPONSE_TYPE_LABEL[sel.type])}>
+    <article className={`rounded-[1.25rem] pb-1 pl-3.5 pr-1.5 pt-1.5 ${st.bg} ${used ? 'outline-4 outline-brand outline-offset-2' : ''}`} aria-label={fmt(M.t02 /* {0}の声かけ */, RESPONSE_TYPE_LABEL[sel.type])}>
       <div className="flex items-center gap-2 text-xs font-bold">
-        <span className={`shrink-0 rounded-full bg-white px-2 py-0.5 dark:bg-black/30 ${st.fg}`}>
-          <span aria-hidden>{st.icon} </span>
+        <span className={`inline-flex shrink-0 items-center gap-1 ${st.fg}`}>
+          <Icon name={st.icon} className="size-4" />
           {RESPONSE_TYPE_LABEL[sel.type]}
         </span>
-        <span className="text-ink/70 dark:text-white/70">{reasonLabel(sel.reason, content)}</span>
+        <span>{reasonLabel(sel.reason, content)}</span>
       </div>
       {/* 同じ類型の候補を1件ずつ、左右にスライドして選ぶ（P15-02）。見えている文が「この声かけを使う」の対象 */}
       <div
@@ -126,18 +127,19 @@ export function SelectionCard({
               data-current={current}
               className="w-full shrink-0 snap-center snap-always px-1"
             >
-              <p data-slide-text className="text-lg font-bold leading-snug sm:text-xl">{c.text}</p>
-              {tpl?.deliveryNote && <p className="mt-0.5 text-xs text-ink/70 dark:text-white/70">{M.t03 /* 伝え方： */}{tpl.deliveryNote}</p>}
-              {c.usedPatientWords && <p className="mt-0.5 text-xs text-ink/75 dark:text-white/75">（{t.support.patientWords}{M.t04 /* を差し込んでいます） */}</p>}
+              <p data-slide-text className="pr-2 text-lg font-bold leading-[1.32] sm:text-xl">{c.text}</p>
+              {tpl?.deliveryNote && <p className="mt-0.5 text-xs text-mut">{M.t03 /* 伝え方： */}{tpl.deliveryNote}</p>}
+              {c.usedPatientWords && <p className="mt-0.5 text-xs text-mut">（{t.support.patientWords}{M.t04 /* を差し込んでいます） */}</p>}
             </div>
           );
         })}
       </div>
       {/* 枠の高さを抑えるため、「この声かけを使う」と ◀ ▶ を1行に並べる（P16-05）。スマホの幅でも1行に収まるよう小さくし、押す場所は 45px を保つ（P44-01） */}
-      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+      <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <Button
           size="sm"
           variant={used ? 'primary' : 'secondary'}
+          className={`-ml-1 !px-4 ${used ? '' : '!border-transparent'}`}
           onClick={() => {
             // 指で送った直後（止まりきる前）でも、見えている文を使う
             if (timer.current) clearTimeout(timer.current);
@@ -147,24 +149,25 @@ export function SelectionCard({
           disabled={disabled}
           aria-pressed={used}
         >
-          {used ? `✓ ${t.support.used}` : t.support.useThis}
+          {used && <Icon name="check" className="size-4" />}
+          {used ? t.support.used : t.support.useThis}
         </Button>
         {total > 1 && (
           <div className="flex items-center" title={fmt(M.t21 /* 左右にスライドすると、ほかの候補（{0}件）を見られます */, total - 1)}>
-            <Button size="sm" variant="ghost" className="min-w-11 !text-lg" onClick={() => onRotate(-1)} disabled={disabled} aria-label={M.t20 /* 前の候補 */}>
-              ◀
+            <Button size="sm" variant="ghost" className="min-w-11 !px-0 !text-ink" onClick={() => onRotate(-1)} disabled={disabled} aria-label={M.t20 /* 前の候補 */}>
+              <Icon name="left" />
             </Button>
             {/* 点は「1 / 6」と同じことを表すので、スマホの幅では省く（P44-01） */}
             <span className="hidden items-center gap-1 sm:flex" aria-hidden>
               {slides.map((c, i) => (
-                <span key={c.templateId} className={`h-2 w-2 rounded-full ${i === pos ? 'bg-ink dark:bg-white' : 'bg-black/20 dark:bg-white/30'}`} />
+                <span key={c.templateId} className={`h-2 w-2 rounded-full ${i === pos ? 'bg-ink' : 'bg-ink/25'}`} />
               ))}
             </span>
-            <span className="min-w-10 text-center text-sm font-bold text-ink/75 dark:text-white/75" aria-live="polite">
+            <span className="min-w-10 text-center text-sm font-bold" aria-live="polite">
               {fmt(M.t18 /* {0} / {1} */, pos + 1, total)}
             </span>
-            <Button size="sm" variant="ghost" className="min-w-11 !text-lg" onClick={() => onRotate(1)} disabled={disabled} aria-label={t.support.next /* 次の候補 */}>
-              ▶
+            <Button size="sm" variant="ghost" className="min-w-11 !px-0 !text-ink" onClick={() => onRotate(1)} disabled={disabled} aria-label={t.support.next /* 次の候補 */}>
+              <Icon name="right" />
             </Button>
           </div>
         )}
@@ -189,7 +192,8 @@ export function AdvicePanel({
     <Card className="!px-3 !py-1">
       <details onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && onLog?.({ opened: true })}>
         <summary className="cursor-pointer py-2 font-bold">
-          📋 {t.support.adviceTitle}：{a.title}
+          <Icon name="bulb" className="mr-1 size-5 text-brand" />
+          {t.support.adviceTitle}：{a.title}
         </summary>
         <AdviceBody advice={a} content={content} checked={checked} onCheck={(c) => {
           const next = checked.includes(c) ? checked.filter((x) => x !== c) : [...checked, c];
@@ -197,7 +201,7 @@ export function AdvicePanel({
           onLog?.({ checked: next });
         }} />
         {sel.notes.length > 0 && (
-          <div className="mt-3 rounded-xl bg-brand-soft p-3 text-sm dark:bg-white/10">
+          <div className="mt-3 rounded-xl bg-brand-soft p-3 text-sm">
             <h4 className="font-bold">{M.t05 /* この方の場合 */}</h4>
             <ul className="list-disc pl-5">
               {sel.notes.map((n, i) => {
@@ -211,7 +215,7 @@ export function AdvicePanel({
         {sel.consult.length > 0 && (
           <div className="mt-3 rounded-xl bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-900/40 dark:text-amber-100" role="status">
             {sel.consult.map((c, i) => (
-              <p key={i}>⚠ {fill(consultFlagText[c.code], c.params)}</p>
+              <p key={i}><Icon name="warn" className="mr-1 size-4" />{fill(consultFlagText[c.code], c.params)}</p>
             ))}
           </div>
         )}
@@ -244,13 +248,13 @@ export function AdviceBody({
     <div className="mt-3 space-y-3 text-base">
       {a.feelings && (
         <section>
-          <h4 className="text-sm font-bold text-ink/70 dark:text-white/70">{M.t09 /* ご本人の気持ち */}</h4>
+          <h4 className="text-sm font-bold text-mut">{M.t09 /* ご本人の気持ち */}</h4>
           <p>{a.feelings}</p>
         </section>
       )}
       {a.checks.length > 0 && (
         <section>
-          <h4 className="text-sm font-bold text-ink/70 dark:text-white/70">{M.t10 /* まず確かめること */}</h4>
+          <h4 className="text-sm font-bold text-mut">{M.t10 /* まず確かめること */}</h4>
           <ul className="space-y-1">
             {a.checks.map((c) => (
               <li key={c}>
@@ -269,7 +273,7 @@ export function AdviceBody({
       )}
       {a.points.length > 0 && (
         <section>
-          <h4 className="text-sm font-bold text-ink/70 dark:text-white/70">{M.t11 /* 対応のポイント */}</h4>
+          <h4 className="text-sm font-bold text-mut">{M.t11 /* 対応のポイント */}</h4>
           <ul className="list-disc space-y-1 pl-5">
             {a.points.map((p) => (
               <li key={p}>{p}</li>
@@ -289,7 +293,7 @@ export function AdviceBody({
       )}
       {a.environment.length > 0 && (
         <section>
-          <h4 className="text-sm font-bold text-ink/70 dark:text-white/70">{M.t13 /* 環境の工夫 */}</h4>
+          <h4 className="text-sm font-bold text-mut">{M.t13 /* 環境の工夫 */}</h4>
           <ul className="list-disc space-y-1 pl-5">
             {a.environment.map((p) => (
               <li key={p}>{p}</li>
@@ -299,19 +303,19 @@ export function AdviceBody({
       )}
       {a.ifNotWorking && (
         <section>
-          <h4 className="text-sm font-bold text-ink/70 dark:text-white/70">{M.t14 /* うまくいかないときは */}</h4>
+          <h4 className="text-sm font-bold text-mut">{M.t14 /* うまくいかないときは */}</h4>
           <p>{a.ifNotWorking}</p>
         </section>
       )}
       {a.consultGuide && (
         <section>
-          <h4 className="text-sm font-bold text-ink/70 dark:text-white/70">{M.t15 /* 相談の目安 */}</h4>
+          <h4 className="text-sm font-bold text-mut">{M.t15 /* 相談の目安 */}</h4>
           <p>{a.consultGuide}</p>
         </section>
       )}
       {related.length > 0 && (
         <section>
-          <h4 className="text-sm font-bold text-ink/70 dark:text-white/70">{M.t16 /* 声かけの例 */}</h4>
+          <h4 className="text-sm font-bold text-mut">{M.t16 /* 声かけの例 */}</h4>
           <ul className="space-y-1">
             {related.slice(0, 5).map((x) => (
               <li key={x.id}>

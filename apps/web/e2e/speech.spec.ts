@@ -37,47 +37,47 @@ test('モデルを取得し、録音の声から声かけが出る', async ({ pa
   // すべてそろうと、ホームのモデルの案内は消える
   await expect(page.getByRole('heading', { name: '端末内のAIモデル' })).toBeHidden({ timeout: 180_000 });
 
-  await page.getByRole('button', { name: /聞き取り開始/ }).click();
-  await expect(page.getByText('聞いています').first()).toBeVisible({ timeout: 120_000 });
+  await page.getByRole('button', { name: /お話を聴く/ }).click();
+  await expect(page.getByText('そばで聴いています').first()).toBeVisible({ timeout: 120_000 });
   // 録音「やっぱり田舎の家に帰らなきゃ」がくり返し流れる
   await expect(page.getByRole('article').first()).toBeVisible({ timeout: 90_000 });
   await expect(page.getByRole('article')).toHaveCount(3);
   await expect(page.getByText(/「.*(家|帰).*」/u).first()).toBeVisible();
   await expect(page.getByText('お家が気になる').first()).toBeVisible();
 
-  // 「話す（介護者）」を押している間の声は文字にしない
+  // 「わたしが話す（介護者）」を押している間の声は文字にしない
   // （押した時点で話の途中だった本人の区間は、そこで区切って文字にする）
-  await page.getByRole('button', { name: /話す（介護者）/ }).dispatchEvent('pointerdown', { pointerId: 1 });
+  await page.getByRole('button', { name: /わたしが話す（介護者）/ }).dispatchEvent('pointerdown', { pointerId: 1 });
   await page.waitForTimeout(1500);
   const before = await page.locator('[data-utterance]').first().textContent();
   await page.waitForTimeout(4000);
   expect(await page.locator('[data-utterance]').first().textContent()).toBe(before);
-  await page.getByRole('button', { name: /話す（介護者）/ }).dispatchEvent('pointerup', { pointerId: 1 });
+  await page.getByRole('button', { name: /わたしが話す（介護者）/ }).dispatchEvent('pointerup', { pointerId: 1 });
 
   // 「開始」は聞き取り中に「一時停止」に替わり、止めると「開始」に戻る（P12-01）。止めている間の声は文字にしない
-  await page.getByRole('button', { name: '聞き取りを一時停止' }).click();
-  await expect(page.getByRole('button', { name: '聞き取り開始' })).toBeVisible();
+  await page.getByRole('button', { name: 'ひと休み（一時停止）' }).click();
+  await expect(page.getByRole('button', { name: 'お話を聴く' })).toBeVisible();
   await page.waitForTimeout(1500);
   const paused = await page.locator('[data-utterance]').first().textContent();
   await page.waitForTimeout(4000);
   expect(await page.locator('[data-utterance]').first().textContent()).toBe(paused);
-  await page.getByRole('button', { name: '聞き取り開始' }).click();
-  await expect(page.getByRole('button', { name: '聞き取りを一時停止' })).toBeVisible({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'お話を聴く' }).click();
+  await expect(page.getByRole('button', { name: 'ひと休み（一時停止）' })).toBeVisible({ timeout: 60_000 });
 
   // 「アシスト（復唱）」を押し終えたら、聞き取りも一時停止する（P15-04）
   const assist = page.getByRole('button', { name: /アシスト（復唱）/ });
   await assist.dispatchEvent('pointerdown', { pointerId: 1 });
   await page.waitForTimeout(2500);
   await assist.dispatchEvent('pointerup', { pointerId: 1 });
-  await expect(page.getByRole('button', { name: '聞き取り開始' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: 'お話を聴く' })).toBeVisible({ timeout: 30_000 });
   // 一時停止中にアシストを押すと、アシストの状態で聞き取りを始め、離すとまた一時停止する
   await assist.dispatchEvent('pointerdown', { pointerId: 1 });
-  await expect(page.getByRole('button', { name: '聞き取りを一時停止' })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('button', { name: 'ひと休み（一時停止）' })).toBeVisible({ timeout: 60_000 });
   await expect(assist).toHaveAttribute('aria-pressed', 'true');
   await assist.dispatchEvent('pointerup', { pointerId: 1 });
-  await expect(page.getByRole('button', { name: '聞き取り開始' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: 'お話を聴く' })).toBeVisible({ timeout: 30_000 });
 
-  await page.getByRole('button', { name: '終了' }).click();
+  await page.getByRole('button', { name: 'おわる' }).click();
   await page.getByRole('button', { name: '評価せずに終える' }).click();
   expect(external).toEqual([]);
 });

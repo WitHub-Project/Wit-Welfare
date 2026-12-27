@@ -6,6 +6,7 @@ import type { UserRec } from '../db/types';
 import { hasPin, VaultError } from '../db/vault';
 import { t } from '../messages/ja';
 import { AppTitle } from '../ui/AppTitle';
+import { Icon } from '../ui/Icon';
 import { Banner, Button, Card, Field, PageHeader } from '../ui/kit';
 import { PinPad } from '../ui/PinPad';
 import { lockText as M } from '../messages/screens/lock';
@@ -62,12 +63,12 @@ export function Lock() {
   return (
     <main className="mx-auto max-w-md space-y-4 p-4">
       <AppTitle size="lg" logo />
-      <p className="text-lg">🔒 {t.lock.title}</p>
+      <p className="text-lg"><Icon name="lock" className="mr-1 size-5" />{t.lock.title}</p>
       {selected ? (
         // 選んだら利用者の一覧を畳む（P16-02）
         <Card className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-sm text-ink/75 dark:text-white/75">{M.t07 /* 選んだ利用者 */}</p>
+            <p className="text-sm text-mut">{M.t07 /* 選んだ利用者 */}</p>
             <p className="text-lg font-bold">
               {selected.displayName}
               <span className="text-xs font-normal">（{ROLE[selected.role]}）</span>
@@ -108,9 +109,9 @@ export function Lock() {
       {error && <Banner tone="alert">{error}</Banner>}
       {anyPin && (
         <>
-          <p className="text-sm text-ink/70 dark:text-white/70">{t.lock.forgot}</p>
+          <p className="text-sm text-mut">{t.lock.forgot}</p>
           {/* 管理者がPINを忘れたら、記録を消して登録し直す（P16-02）。押しただけでは消さず、登録の画面で確かめる */}
-          <button type="button" className="whitespace-pre-line text-left text-sm font-bold text-brand underline dark:text-[#9fd1bf]" onClick={startReregister}>
+          <button type="button" className="whitespace-pre-line text-left text-sm font-bold text-brand underline" onClick={startReregister}>
             {M.t06 /* 管理者がPINを忘れた時は、再度ご登録してください。 */}
           </button>
         </>
@@ -160,7 +161,7 @@ export function LockRegister() {
     <main className="pb-24">
       <PageHeader title={R.title} />
       <div className="mx-auto max-w-md space-y-4 p-4">
-        <p className="text-lg">🔓 {R.lead}</p>
+        <p className="text-lg"><Icon name="unlock" className="mr-1 size-5" />{R.lead}</p>
         <Card>
           <form
             className="space-y-3"
@@ -174,8 +175,8 @@ export function LockRegister() {
             <Field label={t.setup.pinAgain} type="password" inputMode="numeric" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/gu, ''))} autoComplete="new-password" required />
             <Banner tone="warn">{t.setup.pinNote}</Banner>
             {error && <Banner tone="alert">{error}</Banner>}
-            <Button type="submit" variant="primary" size="lg" className="w-full" disabled={busy || pin.length < 6}>
-              🔒 {R.submit}
+            <Button type="submit" variant="primary" size="lg" className="w-full !px-3 !text-lg" disabled={busy || pin.length < 6}>
+              <Icon name="lock" className="size-5" />{R.submit}
             </Button>
           </form>
         </Card>

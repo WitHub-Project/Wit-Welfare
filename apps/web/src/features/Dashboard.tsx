@@ -25,17 +25,17 @@ function BarList({ title, rows, unit = M.t01 /* 回 */ }: { title: string; rows:
           <caption className="sr-only">{title}</caption>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.label} title={`${r.label}：${r.value}${unit}${r.note ? `（${r.note}）` : ''}`} className="hover:bg-black/5 dark:hover:bg-white/5">
+              <tr key={r.label} title={`${r.label}：${r.value}${unit}${r.note ? `（${r.note}）` : ''}`} className="hover:bg-soft">
                 <th scope="row" className="w-40 py-1 pr-2 text-left font-normal">
                   {r.label}
                 </th>
                 <td className="py-1" aria-hidden>
-                  <span className="block h-3 rounded-r-[4px] bg-brand dark:bg-[#7fbfa8]" style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} />
+                  <span className="block h-3 rounded-r-[4px] bg-brand" style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} />
                 </td>
                 <td className="w-24 py-1 pl-2 text-right tabular-nums">
                   {r.value}
                   {unit}
-                  {r.note && <span className="block text-xs text-ink/75 dark:text-white/75">{r.note}</span>}
+                  {r.note && <span className="block text-xs text-mut">{r.note}</span>}
                 </td>
               </tr>
             ))}

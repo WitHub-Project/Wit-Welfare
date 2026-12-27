@@ -23,7 +23,7 @@ export function ModelCard({ compact }: { compact?: boolean }) {
   return (
     <Card>
       <h2 className="mb-2 font-bold">{M.t03 /* 端末内のAIモデル */}</h2>
-      <p className="mb-3 text-sm text-ink/70 dark:text-white/70">
+      <p className="mb-3 text-sm text-mut">
         {M.t04 /* モデルは初回に一度だけ取得し、この端末に保管しま… */}</p>
       <ul className="space-y-3">
         {(['embed', 'speech'] as const).map((g) => {
@@ -33,7 +33,7 @@ export function ModelCard({ compact }: { compact?: boolean }) {
             <li key={g} className="flex flex-wrap items-center gap-3">
               <span className="min-w-48 flex-1">
                 {LABEL[g]}
-                {m.size ? <span className="text-sm text-ink/75 dark:text-white/75">（{formatBytes(m.size)}）</span> : null}
+                {m.size ? <span className="text-sm text-mut">（{formatBytes(m.size)}）</span> : null}
               </span>
               {m.state === 'ready' && <span className="font-bold text-green-700 dark:text-green-300">{M.t05 /* ✓ 取得済み */}</span>}
               {m.state === 'downloading' && (

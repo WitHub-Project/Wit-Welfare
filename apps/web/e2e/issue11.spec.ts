@@ -37,7 +37,7 @@ test('PINのロックは任意：初めての画面は名前だけで始め、�
 
   await page.getByLabel('お名前（表示用）').fill(TEST_ADMIN.name);
   await start.click();
-  const home = page.getByRole('button', { name: /聞き取り開始/ });
+  const home = page.getByRole('button', { name: /お話を聴く/ });
   await expect(home).toBeVisible({ timeout: 60_000 });
   await shot(page, info, '02-home');
 
@@ -91,9 +91,11 @@ test('名前の登録は任意：入れずに始めると「管理人」と表�
   await expect(page.getByText(/入れなくても始められます/u)).toBeVisible();
   // 名前を入れなくても「始める」を押せる
   await page.getByRole('button', { name: '始める' }).click();
-  const home = page.getByRole('button', { name: /聞き取り開始/ });
+  const home = page.getByRole('button', { name: /お話を聴く/ });
   await expect(home).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText('管理人さん')).toBeVisible();
+  await expect(page.getByText('管理人さん', { exact: true })).toBeVisible();
+  // ホームのあいさつにも名前が出る（P46-02）
+  await expect(page.getByText(/(おはようございます|こんにちは|こんばんは)、管理人さん/u)).toBeVisible();
 
   // 設定で名前を変える
   await page.getByRole('navigation', { name: 'メニュー' }).getByRole('link', { name: '設定' }).click();

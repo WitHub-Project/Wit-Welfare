@@ -12,6 +12,7 @@ import { buildProfile, parseProfile, type FacilityProfile } from '../lib/facilit
 import { fmtDateTime, useLoad } from '../lib/hooks';
 import { can } from '../lib/permissions';
 import { t } from '../messages/ja';
+import { Icon } from '../ui/Icon';
 import { Banner, Button, Card, Chip, Field, Modal, Page, Select, TextArea } from '../ui/kit';
 import { facilityNoteId } from './FacilityNote';
 import { ModelCard } from './Models';
@@ -99,8 +100,8 @@ export function Settings() {
             { value: 'natural', label: M.micProcessingNatural },
           ]}
         />
-        <p className="text-xs text-ink/75 dark:text-white/75">{M.micProcessingNote}</p>
-        <p className="text-xs text-ink/75 dark:text-white/75">{M.t20 /* 音声は端末の中で文字にし、録音は保存しません。 */}</p>
+        <p className="text-xs text-mut">{M.micProcessingNote}</p>
+        <p className="text-xs text-mut">{M.t20 /* 音声は端末の中で文字にし、録音は保存しません。 */}</p>
       </Card>
 
       <Card className="space-y-3">
@@ -143,15 +144,15 @@ export function Settings() {
           onChange={(v) => void save({ autoLockMinutes: Number(v) })}
           options={[1, 3, 5, 10, 15].map((m) => ({ value: String(m), label: fmt(M.t25 /* {0}分 */, m) }))}
         />
-        <p className="text-xs text-ink/75 dark:text-white/75">{M.t26 /* 聞き取り中は自動ロックしません。 */}</p>
+        <p className="text-xs text-mut">{M.t26 /* 聞き取り中は自動ロックしません。 */}</p>
         <ChangePin />
           </>
         ) : (
           // ロックは任意（P32-01）。PIN を登録していないときは、ロックの画面へ案内する
           <>
             <p className="text-sm">{M.noPin}</p>
-            <Link to="/lock" className="block font-bold text-brand underline dark:text-[#9fd1bf]">
-              🔒 {M.noPinLink}
+            <Link to="/lock" className="block font-bold text-brand underline">
+              <Icon name="lock" className="mr-1 size-5" />{M.noPinLink}
             </Link>
           </>
         )}
@@ -168,7 +169,7 @@ export function Settings() {
             onChange={(v) => void save({ retentionDays: Number(v) })}
             options={[30, 90, 180, 365].map((d) => ({ value: String(d), label: fmt(M.t29 /* {0}日 */, d) }))}
           />
-          <p className="text-xs text-ink/75 dark:text-white/75">{M.t30 /* 期間を過ぎた記録は起動時に消します（虐待の疑いな… */}</p>
+          <p className="text-xs text-mut">{M.t30 /* 期間を過ぎた記録は起動時に消します（虐待の疑いな… */}</p>
           <Button
             size="sm"
             onClick={async () => {
@@ -187,7 +188,7 @@ export function Settings() {
       <Card className="space-y-2">
         <h2 className="text-lg font-bold">{M.t33 /* 記録 */}</h2>
         {can(user, 'backup') && (
-          <Link to="/backup" className="block font-bold text-brand underline dark:text-[#9fd1bf]">
+          <Link to="/backup" className="block font-bold text-brand underline">
             {M.t34 /* 書き出し・読み込み（バックアップ） */}</Link>
         )}
         {can(user, 'nomatch-export') && <NoMatchExport />}
@@ -213,7 +214,7 @@ export function Settings() {
           <ul className="mt-2 space-y-1 text-sm">
             {detectCapabilities().map((x) => (
               <li key={x.id}>
-                {x.ok ? '✅' : '⚠️'} {x.label}
+                <Icon name={x.ok ? 'check' : 'warn'} className={`mr-1 size-5 ${x.ok ? 'text-brand' : 'text-alert'}`} />{x.label}
                 {!x.ok && <span className="block text-xs">{x.impact}</span>}
               </li>
             ))}
@@ -230,7 +231,7 @@ export function Settings() {
           {content.verified ? M.t46 /* ・署名を確認済み */ : ''}
         </p>
         <p>
-          <Link to="/help" className="font-bold text-brand underline dark:text-[#9fd1bf]">
+          <Link to="/help" className="font-bold text-brand underline">
             {M.t47 /* 使い方とよくある質問 */}</Link>
         </p>
         {can(user, 'device-settings') && (
@@ -283,7 +284,7 @@ function RenameMe() {
         />
         {err && <Banner tone="alert">{err}</Banner>}
         {done && (
-          <p role="status" className="text-sm font-bold text-brand dark:text-[#9fd1bf]">
+          <p role="status" className="text-sm font-bold text-brand">
             {M.nameDone}
           </p>
         )}
@@ -393,7 +394,7 @@ function Users() {
         // ほかの利用者を加えるには、管理者の PIN が要る（P32-01）
         <p className="text-sm">
           {M.usersNeedPin}{' '}
-          <Link to="/lock" className="font-bold text-brand underline dark:text-[#9fd1bf]">
+          <Link to="/lock" className="font-bold text-brand underline">
             {M.noPinLink}
           </Link>
         </p>
@@ -460,7 +461,7 @@ function FacilityNotes() {
   return (
     <Card className="space-y-3">
       <h2 className="text-lg font-bold">{M.t65 /* 施設のメモ */}</h2>
-      <p className="text-xs text-ink/75 dark:text-white/75">{M.t66 /* 緊急時の連絡先や施設の方針など。この端末の中にだ… */}</p>
+      <p className="text-xs text-mut">{M.t66 /* 緊急時の連絡先や施設の方針など。この端末の中にだ… */}</p>
       <TextArea label={M.t67 /* 内容 */} value={text ?? cur?.text ?? ''} onChange={setText} rows={4} />
       <Button
         size="sm"
@@ -487,7 +488,7 @@ function FacilityProfileCard() {
   return (
     <Card className="space-y-3">
       <h2 className="text-lg font-bold">{M.profileTitle}</h2>
-      <p className="text-xs text-ink/75 dark:text-white/75">{M.profileLead}</p>
+      <p className="text-xs text-mut">{M.profileLead}</p>
       <Button
         size="sm"
         onClick={async () => {
@@ -604,12 +605,12 @@ function AuditView() {
                   .reverse()
                   .slice(0, 300)
                   .map((a) => (
-                    <tr key={a.id} className="border-t border-black/5 dark:border-white/10">
+                    <tr key={a.id} className="border-t border-line">
                       <td className="whitespace-nowrap pr-2">{fmtDateTime(a.at)}</td>
                       <td className="pr-2">{data.users.find((u) => u.id === a.userId)?.displayName ?? '—'}</td>
                       <td>
                         {a.action}
-                        {a.detail && <span className="text-xs text-ink/75 dark:text-white/75">（{a.detail}）</span>}
+                        {a.detail && <span className="text-xs text-mut">（{a.detail}）</span>}
                       </td>
                     </tr>
                   ))}

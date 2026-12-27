@@ -26,7 +26,7 @@ export function PinPad({ onSubmit, busy, label, minLength = 6 }: { onSubmit: (pi
           autoFocus
           value={pin}
           onChange={(e) => setPin(e.target.value.replace(/\D/gu, '').slice(0, 12))}
-          className="mt-2 h-14 w-full rounded-xl border-2 border-black/15 bg-white text-center text-3xl tracking-[0.4em] dark:border-white/20 dark:bg-[#121816]"
+          className="mt-2 h-14 w-full rounded-xl border-2 border-line bg-card text-center text-3xl tracking-[0.4em]"
           aria-describedby="pin-help"
         />
       </label>

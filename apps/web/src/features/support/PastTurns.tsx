@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ContentBundle } from '@yorisoi/content-schema';
 import { RESPONSE_TYPE_LABEL } from '@yorisoi/shared';
 import { typeStyle } from '../../messages/ja';
+import { Icon } from '../../ui/Icon';
 import { Button, Card } from '../../ui/kit';
 import { categoryName } from './parts';
 import type { Turn } from './session';
@@ -53,13 +54,13 @@ export function PastTurns({ past, content }: { past: Turn[]; content: ContentBun
         {total > 1 && (
           <div className="flex items-center gap-1">
             <Button size="sm" variant="ghost" onClick={() => go(-1)} disabled={pos <= 0} aria-label={M.t29 /* 古い対応へ */}>
-              ◀
+              <Icon name="left" />
             </Button>
-            <span className="min-w-12 text-center text-sm font-bold text-ink/75 dark:text-white/75" aria-live="polite">
+            <span className="min-w-12 text-center text-sm font-bold text-mut" aria-live="polite">
               {fmt(M.t25 /* {0}つ前 */, total - pos)}
             </span>
             <Button size="sm" variant="ghost" onClick={() => go(1)} disabled={pos >= total - 1} aria-label={M.t28 /* 新しい対応へ */}>
-              ▶
+              <Icon name="right" />
             </Button>
           </div>
         )}
@@ -86,11 +87,11 @@ export function PastTurns({ past, content }: { past: Turn[]; content: ContentBun
               aria-hidden={i !== pos}
               className="w-full shrink-0 snap-center snap-always space-y-1.5 px-1"
             >
-              <p className="text-sm text-ink/75 dark:text-white/75">
+              <p className="text-sm text-mut">
                 <span className="font-bold">{fmt(M.t25, total - i)}</span>
                 {/* 場面がはっきりしなかった対応は、当て推量の場面を出さない（P45-02） */}
                 {out.fallback !== 'category' && (
-                  <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold dark:bg-white/10">{categoryName(content, out.category?.id)}</span>
+                  <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold">{categoryName(content, out.category?.id)}</span>
                 )}
               </p>
               {said && <p className="font-bold">{said}</p>}
@@ -99,23 +100,23 @@ export function PastTurns({ past, content }: { past: Turn[]; content: ContentBun
                   const st = typeStyle[sel.type];
                   const used = [sel, ...sel.next].find((c) => c.templateId === turn.used);
                   return (
-                    <li key={sel.rank} className={`rounded-xl px-3 py-1.5 ring-1 ${st.ring} ${st.bg}`}>
-                      <span className={`mr-2 rounded-full bg-white px-2 py-0.5 text-xs font-bold dark:bg-black/30 ${st.fg}`}>
-                        <span aria-hidden>{st.icon} </span>
+                    <li key={sel.rank} className={`rounded-xl px-3 py-1.5 ${st.bg}`}>
+                      <span className={`mr-2 text-xs font-bold ${st.fg}`}>
+                        <Icon name={st.icon} className="mr-1 size-4" />
                         {RESPONSE_TYPE_LABEL[sel.type]}
                       </span>
-                      {used && <span className="mr-2 text-xs font-bold">✓ {M.t26 /* 使った声かけ */}</span>}
+                      {used && <span className="mr-2 text-xs font-bold"><Icon name="check" className="mr-0.5 size-4" />{M.t26 /* 使った声かけ */}</span>}
                       <span className="block text-base">{(used ?? sel).text}</span>
                     </li>
                   );
                 })}
               </ul>
-              {!turn.used && <p className="text-xs text-ink/70 dark:text-white/70">{M.t27 /* （声かけは使っていません） */}</p>}
+              {!turn.used && <p className="text-xs text-mut">{M.t27 /* （声かけは使っていません） */}</p>}
             </div>
           );
         })}
       </div>
-      {total > 1 && <p className="mt-1 text-xs text-ink/75 dark:text-white/75">{M.t30 /* 右にスライドすると、さらに前の対応を見られます */}</p>}
+      {total > 1 && <p className="mt-1 text-xs text-mut">{M.t30 /* 右にスライドすると、さらに前の対応を見られます */}</p>}
     </Card>
   );
 }

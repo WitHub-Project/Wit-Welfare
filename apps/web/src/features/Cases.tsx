@@ -38,7 +38,7 @@ export function Cases() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={M.t06 /* ことばで探す（例：お風呂、夕方、財布） */}
-          className="min-h-12 w-full rounded-xl border-2 border-black/15 bg-white px-3 dark:border-white/20 dark:bg-[#121816]"
+          className="min-h-12 w-full rounded-xl border-2 border-line bg-card px-3"
         />
       </label>
       {sceneOpen ? (
@@ -61,12 +61,12 @@ export function Cases() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className="flex min-h-12 flex-1 items-center justify-between gap-3 rounded-2xl bg-white px-4 text-left shadow-sm ring-1 ring-black/5 dark:bg-[#1c2421] dark:ring-white/10"
+            className="flex min-h-12 flex-1 items-center justify-between gap-3 rounded-2xl bg-card px-4 text-left shadow-sm ring-1 ring-line"
             aria-expanded={false}
             onClick={() => setSceneOpen(true)}
           >
             <span className="font-bold">{fmt(M.t11 /* 場面：{0} */, c.scenes.find((s) => s.id === scene)?.name ?? '')}</span>
-            <span className="whitespace-nowrap rounded-xl border-2 border-black/15 px-3 py-1 text-sm font-bold dark:border-white/20">{M.t12 /* ▼ 選び直す */}</span>
+            <span className="whitespace-nowrap rounded-xl border-2 border-line px-3 py-1 text-sm font-bold">{M.t12 /* ▼ 選び直す */}</span>
           </button>
           <Button size="sm" variant="ghost" onClick={() => (setScene(null), setSceneOpen(true))}>
             {M.t13 /* 場面を外す */}
@@ -82,10 +82,10 @@ export function Cases() {
             <h2 className="text-lg font-bold">{label}</h2>
             {items.map((a) => (
               <Card key={a.id}>
-                <Link to={`/cases/${a.id}`} className="block text-lg font-bold text-brand underline-offset-4 hover:underline dark:text-[#9fd1bf]">
+                <Link to={`/cases/${a.id}`} className="block text-lg font-bold text-brand underline-offset-4 hover:underline">
                   {a.title}
                 </Link>
-                <p className="text-xs text-ink/75 dark:text-white/75">{a.categoryIds.map((id) => categoryName(c, id)).join('・')}</p>
+                <p className="text-xs text-mut">{a.categoryIds.map((id) => categoryName(c, id)).join('・')}</p>
               </Card>
             ))}
           </section>
@@ -103,9 +103,9 @@ export function CaseDetail() {
   return (
     <Page title={a.title}>
       <Card>
-        {a.situationExamples.length > 0 && <p className="text-sm text-ink/70 dark:text-white/70">{M.t09 /* たとえば： */}{a.situationExamples.slice(0, 3).join('／')}</p>}
+        {a.situationExamples.length > 0 && <p className="text-sm text-mut">{M.t09 /* たとえば： */}{a.situationExamples.slice(0, 3).join('／')}</p>}
         <AdviceBody advice={a} content={content.bundle} />
-        <p className="mt-3 text-xs text-ink/75 dark:text-white/75">{M.t10 /* 出典： */}{a.sources.join('、') || '—'}</p>
+        <p className="mt-3 text-xs text-mut">{M.t10 /* 出典： */}{a.sources.join('、') || '—'}</p>
       </Card>
     </Page>
   );

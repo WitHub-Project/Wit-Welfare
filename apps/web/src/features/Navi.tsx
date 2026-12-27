@@ -1,10 +1,24 @@
 import { useId, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { Icon, type IconName } from '../ui/Icon';
 import { Button, Card, Empty, NavTile, Page, TextArea } from '../ui/kit';
 import { naviText as M, type AffiliateLink, type NaviItem, type NaviSection } from '../messages/screens/navi';
 import { buildConsultMemo } from '../lib/consult-memo';
 
 const items: readonly NaviItem[] = M.items;
+
+/** 記事ごとの線の絵（P46-01）。静的なページ（seo/static-pages.ts）では、記事のデータの絵文字をそのまま使う */
+const NAVI_ICONS: Record<string, IconName> = {
+  basics: 'book',
+  validation: 'hands',
+  daily: 'bowl',
+  sleep: 'moon',
+  home: 'home',
+  insurance: 'note',
+  facility: 'building',
+  consult: 'call',
+  selfcare: 'leaf',
+};
 
 function tileSub(x: NaviItem): string {
   if (x.affiliate) return `${x.sub}${M.facility.tileSuffix}`;
@@ -18,7 +32,7 @@ export function Navi() {
       <p>{M.lead}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {items.map((x) => (
-          <NavTile key={x.id} to={`/navi/${x.id}`} title={x.title} sub={tileSub(x)} icon={x.icon} />
+          <NavTile key={x.id} to={`/navi/${x.id}`} title={x.title} sub={tileSub(x)} icon={NAVI_ICONS[x.id]} />
         ))}
       </div>
     </Page>
@@ -33,16 +47,16 @@ function FacilityNavi() {
   const F = M.facility;
   const links = F.links.filter((l) => l.url.startsWith('https://'));
   return (
-    <section aria-label={F.region} className="space-y-3 rounded-xl border-2 border-black/15 p-4 dark:border-white/20">
+    <section aria-label={F.region} className="space-y-3 rounded-xl border-2 border-line p-4">
       <p>
-        <span className="mr-2 rounded bg-ink/80 px-2 py-0.5 text-xs font-bold text-white dark:bg-white/80 dark:text-ink">{F.pr}</span>
+        <span className="mr-2 rounded bg-ink/80 px-2 py-0.5 text-xs font-bold text-paper">{F.pr}</span>
         {F.lead}
       </p>
       {links.length ? (
         <ul className="space-y-2">
           {links.map((l) => (
             <li key={l.url}>
-              <a href={l.url} target="_blank" rel="sponsored noopener noreferrer" className="font-bold text-brand underline dark:text-[#9fd1bf]">
+              <a href={l.url} target="_blank" rel="sponsored noopener noreferrer" className="font-bold text-brand underline">
                 {l.label}
                 <span className="text-sm font-normal">{F.newTab}</span>
               </a>
@@ -53,7 +67,7 @@ function FacilityNavi() {
       ) : (
         <Empty>{F.empty}</Empty>
       )}
-      <ul className="list-disc space-y-1 pl-5 text-sm text-ink/80 dark:text-white/80">
+      <ul className="list-disc space-y-1 pl-5 text-sm text-mut">
         {F.notes.map((n) => (
           <li key={n}>{n}</li>
         ))}
@@ -75,9 +89,9 @@ function ArticleAds({ ads }: { ads: readonly AffiliateLink[] }) {
   const links = ads.filter((l) => l.url.startsWith('https://'));
   if (!links.length) return null;
   return (
-    <section aria-label={A.region} className="space-y-3 rounded-xl border-2 border-black/15 p-4 dark:border-white/20">
+    <section aria-label={A.region} className="space-y-3 rounded-xl border-2 border-line p-4">
       <p>
-        <span className="rounded bg-ink/80 px-2 py-0.5 text-xs font-bold text-white dark:bg-white/80 dark:text-ink">{M.facility.pr}</span>
+        <span className="rounded bg-ink/80 px-2 py-0.5 text-xs font-bold text-paper">{M.facility.pr}</span>
       </p>
       <ul className="space-y-3">
         {links.map((l) => (
@@ -89,7 +103,7 @@ function ArticleAds({ ads }: { ads: readonly AffiliateLink[] }) {
               </a>
             )}
             <div className="min-w-0">
-              <a href={l.url} target="_blank" rel="sponsored noopener noreferrer" className="font-bold text-brand underline [overflow-wrap:anywhere] dark:text-[#9fd1bf]">
+              <a href={l.url} target="_blank" rel="sponsored noopener noreferrer" className="font-bold text-brand underline [overflow-wrap:anywhere]">
                 {l.label}
                 <span className="text-sm font-normal">{M.facility.newTab}</span>
               </a>
@@ -99,7 +113,7 @@ function ArticleAds({ ads }: { ads: readonly AffiliateLink[] }) {
           </li>
         ))}
       </ul>
-      <ul className="list-disc space-y-1 pl-5 text-sm text-ink/80 dark:text-white/80">
+      <ul className="list-disc space-y-1 pl-5 text-sm text-mut">
         {A.notes.map((n) => (
           <li key={n}>{n}</li>
         ))}
@@ -110,7 +124,7 @@ function ArticleAds({ ads }: { ads: readonly AffiliateLink[] }) {
 
 /** 記事の節（P21-01）。カードの見出しが h2 なので、節の見出しは h3 にする */
 function SectionView({ s }: { s: NaviSection }) {
-  const box = s.tip ? 'rounded-xl border-2 border-brand/40 bg-brand-soft/50 p-4 dark:border-white/20 dark:bg-white/5' : '';
+  const box = s.tip ? 'rounded-xl border-2 border-brand/40 bg-brand-soft/50 p-4' : '';
   return (
     <section className={`space-y-2 ${box}`}>
       {s.heading && <h3 className="text-lg font-bold">{s.heading}</h3>}
@@ -168,23 +182,23 @@ function ConsultTools() {
     setFree('');
     setStatus('');
   };
-  const choice = 'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-black/10 px-3 py-2 dark:border-white/15';
+  const choice = 'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-line px-3 py-2';
   return (
     <>
-      <section className="space-y-2 rounded-xl border-2 border-brand/40 p-4 dark:border-white/20">
+      <section className="space-y-2 rounded-xl border-2 border-brand/40 p-4">
         <h3 className="text-lg font-bold">{C.searchHeading}</h3>
         <p>{C.searchBody}</p>
         <p>
-          <a href={C.searchUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-brand underline dark:text-[#9fd1bf]">
+          <a href={C.searchUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-brand underline">
             {C.searchLabel}
             <span className="text-sm font-normal">{C.newTab}</span>
           </a>
         </p>
-        <p className="text-sm text-ink/75 [overflow-wrap:anywhere] dark:text-white/75">{C.searchUrl}</p>
+        <p className="text-sm text-mut [overflow-wrap:anywhere]">{C.searchUrl}</p>
       </section>
-      <section className="space-y-3 rounded-xl border-2 border-dashed border-brand/40 p-4 dark:border-white/20">
+      <section className="space-y-3 rounded-xl border-2 border-dashed border-brand/40 p-4">
         <h3 className="text-lg font-bold">{C.memoHeading}</h3>
-        <p className="text-sm text-ink/75 dark:text-white/75">{C.memoNote}</p>
+        <p className="text-sm text-mut">{C.memoNote}</p>
         <fieldset>
           <legend className="mb-1 text-sm font-bold">{C.whoLabel}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -210,7 +224,7 @@ function ConsultTools() {
         <TextArea label={C.freeLabel} value={free} onChange={setFree} placeholder={C.freePlaceholder} />
         <div>
           <h4 className="mb-1 text-sm font-bold">{C.sayLabel}</h4>
-          <p aria-live="polite" data-testid="consult-memo" className="whitespace-pre-wrap rounded-xl bg-brand-soft/60 p-3 dark:bg-white/10">
+          <p aria-live="polite" data-testid="consult-memo" className="whitespace-pre-wrap rounded-xl bg-brand-soft/60 p-3">
             {memo}
           </p>
         </div>
@@ -243,7 +257,7 @@ export function NaviArticle() {
     <Page title={item.title}>
       <Card className="space-y-5">
         <h2 className="text-xl font-bold">
-          <span aria-hidden>{item.icon} </span>
+          <Icon name={NAVI_ICONS[item.id] ?? 'bulb'} className="mr-1.5 size-6 text-brand" />
           {item.title}
         </h2>
         {item.affiliate ? (

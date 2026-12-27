@@ -5,6 +5,7 @@ import { store } from '../app/services';
 import { useApp } from '../app/state';
 import { fmtDateTime, fmtTime, useLoad } from '../lib/hooks';
 import { can } from '../lib/permissions';
+import { Icon } from '../ui/Icon';
 import { Banner, Button, Card, Empty, Page } from '../ui/kit';
 import { categoryName } from './support/parts';
 import { historyText as M } from '../messages/screens/history';
@@ -43,9 +44,9 @@ export function History() {
                     {s.endedAt && <span className="text-sm">〜{fmtTime(s.endedAt)}</span>}
                     <span className="block text-sm">{cats.map(([id, n]) => `${categoryName(c, id)}${n > 1 ? `×${n}` : ''}`).join('、') || M.t07 /* （訴えの記録なし） */}</span>
                   </Link>
-                  {s.outcome && <span className="rounded-full bg-brand-soft px-3 py-1 text-sm dark:bg-white/10">{OUTCOME_LABEL[s.outcome]}</span>}
-                  {s.risks.length > 0 && <span className="rounded-full bg-red-100 px-3 py-1 text-sm text-red-900">⚠ {[...new Set(s.risks.map((r) => RISK_LABEL[r.risk]))].join('・')}</span>}
-                  {s.locked && <span className="text-xs">{M.t08 /* 🔒 削除不可 */}</span>}
+                  {s.outcome && <span className="rounded-full bg-brand-soft px-3 py-1 text-sm">{OUTCOME_LABEL[s.outcome]}</span>}
+                  {s.risks.length > 0 && <span className="rounded-full bg-red-100 px-3 py-1 text-sm text-red-900"><Icon name="warn" className="mr-1 size-4" />{[...new Set(s.risks.map((r) => RISK_LABEL[r.risk]))].join('・')}</span>}
+                  {s.locked && <span className="text-xs"><Icon name="lock" className="mr-0.5 size-4" />{M.t08 /* 削除不可 */}</span>}
                   {!s.locked && can(user, 'patient-manage') && (
                     <Button
                       size="sm"
@@ -94,7 +95,7 @@ export function SessionDetail() {
         {data.s.summary.keywords.length > 0 && <p>{M.t17 /* キーワード： */}{data.s.summary.keywords.join('、')}</p>}
         {data.s.risks.map((r, i) => (
           <p key={i} className="text-alert">
-            ⚠ {fmtTime(r.at)} {RISK_LABEL[r.risk]}
+            <Icon name="warn" className="mr-1 size-4" />{fmtTime(r.at)} {RISK_LABEL[r.risk]}
             {r.resolution ? `（${r.resolution === 'handled' ? M.t18 /* 対応した */ : M.t19 /* 問題なし */}）` : ''}
           </p>
         ))}
@@ -107,7 +108,7 @@ export function SessionDetail() {
           return (
             <li key={u.id}>
               <Card>
-                <p className="text-xs text-ink/75 dark:text-white/75">
+                <p className="text-xs text-mut">
                   {fmtTime(u.at)}・{u.speaker === 'caregiver' ? M.t21 /* 介護者 */ : u.method === 'quick' ? M.t22 /* クイック入力 */ : u.method === 'assist' ? M.t23 /* 復唱 */ : M.t24 /* 本人 */}
                   {u.categoryId && `・${categoryName(c, u.categoryId)}`}
                   {u.emotionId && `・${c.emotions.find((e) => e.id === u.emotionId)?.displayName ?? ''}`}
@@ -116,7 +117,7 @@ export function SessionDetail() {
                 {sel && (
                   <ul className="mt-1 text-sm">
                     {sel.shown.map((x) => (
-                      <li key={x.templateId} className={sel.usedTemplateId === x.templateId ? 'font-bold' : 'text-ink/75 dark:text-white/75'}>
+                      <li key={x.templateId} className={sel.usedTemplateId === x.templateId ? 'font-bold' : 'text-mut'}>
                         {sel.usedTemplateId === x.templateId ? '✓ ' : '・'}
                         {tpl(x.templateId)}
                       </li>

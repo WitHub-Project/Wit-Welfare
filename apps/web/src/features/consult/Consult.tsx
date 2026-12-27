@@ -16,7 +16,7 @@ export function Consult() {
   }, [patientId, content]);
   return (
     <Page title={M.t01 /* こんな時どうする？ */}>
-      <p className="text-sm text-ink/70 dark:text-white/70">
+      <p className="text-sm text-mut">
         {M.t02 /* 困っている場面を、ことばで書いてください（例：「… */}</p>
       {!loading && <ConsultPanel ctx={ctx} />}
     </Page>

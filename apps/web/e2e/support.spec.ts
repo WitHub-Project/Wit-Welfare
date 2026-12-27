@@ -3,7 +3,7 @@ import { setupAdmin, setupWithPatient, TEST_PATIENT } from './fixtures';
 
 test('クイック入力で共感・傾聴・転換の3枚（各6件）が出て、評価まで記録できる', async ({ page }) => {
   await setupWithPatient(page);
-  await page.getByRole('link', { name: /クイック入力/ }).click();
+  await page.getByRole('link', { name: /言葉をえらぶ/ }).click();
   // クイック入力は「人を探している」（P15-01）
   await expect(page.getByRole('button', { name: '「人を探している」' })).toBeVisible();
   await expect(page.getByRole('button', { name: '「母を探している」' })).toHaveCount(0);
@@ -19,18 +19,18 @@ test('クイック入力で共感・傾聴・転換の3枚（各6件）が出て
   await expect(page.getByText('お家が気になる').first()).toBeVisible();
   await cards.first().getByRole('button', { name: 'この声かけを使う' }).click();
   await expect(cards.first().getByRole('button', { name: /使った/ })).toBeVisible();
-  await page.getByRole('button', { name: '終了' }).click();
+  await page.getByRole('button', { name: 'おわる' }).click();
   await page.getByRole('button', { name: /落ち着いた/ }).click();
-  await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /お話を聴く/ })).toBeVisible();
 
-  await page.getByRole('link', { name: /履歴/ }).first().click();
-  await expect(page.getByText(`${TEST_PATIENT}さんの履歴`)).toBeVisible();
+  await page.getByRole('link', { name: /記録/ }).first().click();
+  await expect(page.getByText(`${TEST_PATIENT}さんの記録`)).toBeVisible();
   await expect(page.getByText('落ち着いた')).toBeVisible();
 });
 
 test('文字で入力すると、話の内容に合う声かけと対応のポイントが出る', async ({ page }) => {
   await setupWithPatient(page);
-  await page.getByRole('button', { name: /聞き取り開始/ }).click();
+  await page.getByRole('button', { name: /お話を聴く/ }).click();
   const input = page.getByPlaceholder('ご本人の言葉を文字で入力');
   await input.fill('家に帰りたい、もう帰らないと');
   await page.getByRole('button', { name: '選ぶ' }).click();
@@ -63,6 +63,7 @@ test('文字で入力すると、話の内容に合う声かけと対応のポ�
   await expect(first.getByRole('button', { name: /使った/ })).toBeVisible();
   await expect(current).toHaveText(texts[2]!);
   // 表情・様子を足して判断し直しても、▶ は見えている並びの次へ送る（並びと先頭がずれない）
+  await page.getByRole('button', { name: '直す', exact: true }).click();
   await page.getByRole('button', { name: /^表情・様子/ }).click();
   await page.getByRole('button', { name: '涙ぐんでいる' }).click();
   await expect(page.getByRole('region', { name: '声かけの候補' })).toHaveAttribute('aria-busy', 'false');
@@ -82,7 +83,7 @@ test('文字で入力すると、話の内容に合う声かけと対応のポ�
   await redo.getByRole('button', { name: '次の候補' }).click();
   await expect(redo.locator('[data-current="true"] [data-slide-text]')).toHaveText(texts2[(i2 + 1) % 6]!);
   await expect(redo.getByText(`${((i2 + 1) % 6) + 1} / 6`, { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '終了' }).click();
+  await page.getByRole('button', { name: 'おわる' }).click();
   await page.getByRole('button', { name: '評価せずに終える' }).click();
 });
 
@@ -90,14 +91,14 @@ test('聞き取りの画面：スマホの幅で、声かけの文と「この�
   // iPhone の Safari で、下の帯が出ているときの大きさ
   await page.setViewportSize({ width: 390, height: 645 });
   await setupWithPatient(page);
-  await page.getByRole('button', { name: /聞き取り開始/ }).click();
+  await page.getByRole('button', { name: /お話を聴く/ }).click();
   await page.getByPlaceholder('ご本人の言葉を文字で入力').fill('家に帰りたい');
   await page.getByRole('button', { name: '選ぶ' }).click();
   const cards = page.getByRole('article');
   await expect(cards).toHaveCount(3);
   await expect(page.getByRole('region', { name: '声かけの候補' })).toHaveAttribute('aria-busy', 'false');
   const nav = page.getByRole('navigation', { name: '話す人の切り替え' });
-  const header = page.locator('header').filter({ has: page.getByRole('button', { name: '終了' }) });
+  const header = page.locator('header').filter({ has: page.getByRole('button', { name: 'おわる' }) });
   // いちばん上の候補を帯のすぐ下に出すと、2枚目まで、文も「この声かけを使う」も帯に隠れない
   await cards.first().evaluate((el) => {
     const h = [...document.querySelectorAll('header')].at(-1)!;
@@ -125,9 +126,43 @@ test('聞き取りの画面：スマホの幅で、声かけの文と「この�
   }
 });
 
+test('会話の画面：下へ送らなくても、声かけの文が3つとも見える（P46-03）', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 739 });
+  await setupWithPatient(page);
+  await page.getByRole('button', { name: /お話を聴く/ }).click();
+  await page.getByPlaceholder('ご本人の言葉を文字で入力').fill('家に帰りたい');
+  await page.getByRole('button', { name: '選ぶ' }).click();
+  await expect(page.getByRole('article')).toHaveCount(3);
+  await expect(page.getByRole('region', { name: '声かけの候補' })).toHaveAttribute('aria-busy', 'false');
+  await page.evaluate(() => document.fonts.ready);
+  // 音声モデルのない端末の案内は、ここでは高さに数えない
+  await page.locator('main > [role=status]').evaluateAll((xs) => xs.forEach((x) => x.setAttribute('hidden', '')));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const nav = (await page.getByRole('navigation', { name: '話す人の切り替え' }).boundingBox())!;
+  const last = page.getByRole('article').nth(2).locator('[data-current="true"] [data-slide-text]');
+  const box = (await last.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(nav.y);
+});
+
+test('会話を終える画面：ねぎらいの言葉とご様子の選択を出し、✕ で会話に戻れる（P46-04）', async ({ page }) => {
+  await setupWithPatient(page);
+  await page.getByRole('button', { name: /お話を聴く/ }).click();
+  await page.getByRole('button', { name: 'おわる' }).click();
+  const sheet = page.getByRole('dialog', { name: 'おつかれさまでした' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByText(/花子さんのそばにいてくださって/u)).toBeVisible();
+  for (const n of ['落ち着いた', '変化なし', '悪化した', '評価せずに終える']) await expect(sheet.getByRole('button', { name: n })).toBeVisible();
+  await sheet.getByRole('button', { name: '会話にもどる' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page).toHaveURL(/#\/support$/u);
+  await page.getByRole('button', { name: 'おわる' }).click();
+  await sheet.getByRole('button', { name: '評価せずに終える' }).click();
+  await expect(page).toHaveURL(/#\/$/u);
+});
+
 test('場面がはっきりしないときは、当て推量の場面・気持ちを出さず、近いものを選んでもらう（P45-02）', async ({ page }) => {
   await setupWithPatient(page);
-  await page.getByRole('button', { name: /聞き取り開始/ }).click();
+  await page.getByRole('button', { name: /お話を聴く/ }).click();
   await page.getByPlaceholder('ご本人の言葉を文字で入力').fill('次のニュースです');
   await page.getByRole('button', { name: '選ぶ' }).click();
   await expect(page.getByText('場面がはっきりしません。近いものを選んでください')).toBeVisible();
@@ -142,7 +177,7 @@ test('場面がはっきりしないときは、当て推量の場面・気持�
 
 test('痛みの言葉で緊急の通知が全画面に出る（12.1）', async ({ page }) => {
   await setupWithPatient(page);
-  await page.getByRole('button', { name: /聞き取り開始/ }).click();
+  await page.getByRole('button', { name: /お話を聴く/ }).click();
   await page.getByPlaceholder('ご本人の言葉を文字で入力').fill('胸が痛い、苦しい');
   await page.getByRole('button', { name: '選ぶ' }).click();
   const dialog = page.getByRole('alertdialog');
@@ -154,7 +189,7 @@ test('痛みの言葉で緊急の通知が全画面に出る（12.1）', async (
 
 test('状況相談でケース別アドバイスが見つかる', async ({ page }) => {
   await setupWithPatient(page);
-  await page.getByRole('link', { name: /こんな時どうする/ }).first().click();
+  await page.getByRole('link', { name: /こんな時は/ }).first().click();
   await page.getByPlaceholder(/夕方になると/).fill('お風呂に誘うと怒って手を払う');
   await page.getByRole('button', { name: '探す' }).click();
   await expect(page.locator('ol > li').first()).toBeVisible();
@@ -189,18 +224,18 @@ test('ホーム画面に追加の手順は「端末での手順」で開き、�
 
 test('聞き取りの画面：下の段は「話す」「アシスト」「開始⇆一時停止」。クイックを押すと一時停止する（P14-01）', async ({ page }) => {
   await setupWithPatient(page);
-  await page.getByRole('link', { name: /クイック入力/ }).click();
+  await page.getByRole('link', { name: /言葉をえらぶ/ }).click();
   const nav = page.getByRole('navigation', { name: '話す人の切り替え' });
   await expect(nav.getByRole('button')).toHaveCount(3);
   await expect(nav.getByRole('button', { name: /相談/ })).toHaveCount(0);
-  await expect(nav.getByRole('button', { name: '聞き取り開始' })).toBeVisible();
+  await expect(nav.getByRole('button', { name: 'お話を聴く' })).toBeVisible();
   // 聞き取りの「開始」はこの1つだけ
-  await expect(page.getByRole('button', { name: '聞き取り開始' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'お話を聴く' })).toHaveCount(1);
 });
 
 test('知って得する！お役立ちナビ：項目を選ぶと記事が出る（P14-06・P21-01）', async ({ page }) => {
   await setupWithPatient(page);
-  await page.getByRole('link', { name: /知って得する！お役立ちナビ/ }).click();
+  await page.getByRole('link', { name: /お役立ちナビ/ }).click();
   await expect(page.getByRole('heading', { name: '知って得する！お役立ちナビ' })).toBeVisible();
   await expect(page.getByText('🚧 工事中')).toHaveCount(0);
   await page.getByRole('link', { name: /認知症の基礎知識/ }).click();
@@ -254,11 +289,11 @@ test('食事・入浴・排せつの工夫：記事の最後に広告の枠（�
 
 test('患者を選ばずに「聞き取り開始」を押すと、クイック入力と同じく「患者を選んでください」と「患者を選ぶ」が出る（P30-01）', async ({ page }) => {
   await setupAdmin(page);
-  const start = page.getByRole('button', { name: /聞き取り開始/ });
+  const start = page.getByRole('button', { name: /お話を聴く/ });
   await expect(start).toBeEnabled();
   await start.click();
   await expect(page).toHaveURL(/#\/support$/u);
-  await expect(page.getByText('患者を選んでください')).toBeVisible();
-  await page.getByRole('button', { name: '患者を選ぶ' }).click();
+  await expect(page.getByText('寄り添う方を選んでください')).toBeVisible();
+  await page.getByRole('button', { name: '寄り添う方を選ぶ' }).click();
   await expect(page).toHaveURL(/#\/patients$/u);
 });

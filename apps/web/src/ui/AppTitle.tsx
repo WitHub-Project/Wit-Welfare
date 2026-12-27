@@ -2,7 +2,7 @@ import { APP_NAME, APP_SUBTITLE, BRAND_NAME } from '../messages/ja';
 
 /** ヘッダーの画像（Wit Welfare のロゴ）。public/brand に置いた透過PNG（P11-09。P37-03 で新しいロゴに替えた：683×120、64色、約10KB） */
 export function BrandLogo({ className = 'h-7' }: { className?: string }) {
-  return <img src={`${import.meta.env.BASE_URL}brand/wit-welfare.png`} alt={BRAND_NAME} width={683} height={120} className={`w-auto ${className}`} />;
+  return <img data-brand-logo src={`${import.meta.env.BASE_URL}brand/wit-welfare.png`} alt={BRAND_NAME} width={683} height={120} className={`w-auto ${className}`} />;
 }
 
 /**
@@ -17,8 +17,8 @@ export function AppTitle({ size = 'md', logo = false, heading = true }: { size?:
     <div className="space-y-2">
       {logo && <BrandLogo className={size === 'md' ? 'h-7' : 'h-10'} />}
       <div>
-        <Name className={`${title} font-bold leading-tight text-brand dark:text-[#9fd1bf]`}>{APP_NAME}</Name>
-        <p className={`${size === 'sm' ? 'text-xs leading-tight' : 'text-sm'} font-bold tracking-wide text-ink/75 dark:text-white/75`}>{APP_SUBTITLE}</p>
+        <Name className={`${title} font-bold leading-tight text-brand`}>{APP_NAME}</Name>
+        <p className={`${size === 'sm' ? 'text-[0.67rem] leading-tight' : size === 'md' ? 'text-xs' : 'text-sm'} whitespace-nowrap font-bold text-mut`}>{APP_SUBTITLE}</p>
       </div>
     </div>
   );

@@ -40,9 +40,9 @@ test('上部のタイトルは、ロック画面を除くすべての画面で�
   }
   // 聞き取りの画面でも出す
   await page.evaluate(() => (window.location.hash = '#/'));
-  await page.getByRole('button', { name: /聞き取り開始/ }).click();
+  await page.getByRole('button', { name: /お話を聴く/ }).click();
   await expectTopBarPinned(page);
-  await page.getByRole('button', { name: '終了' }).click();
+  await page.getByRole('button', { name: 'おわる' }).click();
   await page.getByRole('button', { name: '評価せずに終える' }).click();
   await expect(page).toHaveURL(/#\/$/u);
   // ロック画面には出さない（PIN を登録してロックする：P32-01）
@@ -53,7 +53,7 @@ test('上部のタイトルは、ロック画面を除くすべての画面で�
 
 test('聞き取り：表情・様子を場面を直すの横に同じ大きさで並べ、項目と声の強さを選んだら畳む。対応のポイントは前の対応より上（P17-01・02・04）', async ({ page }) => {
   await setupWithPatient(page);
-  await page.getByRole('button', { name: /聞き取り開始/ }).click();
+  await page.getByRole('button', { name: /お話を聴く/ }).click();
   const nv = page.getByRole('button', { name: /^表情・様子/ });
   // 何も選んでいないときは「（なし）」を出さない
   await expect(nv).toHaveText(/^\W*表情・様子$/u);
@@ -68,7 +68,9 @@ test('聞き取り：表情・様子を場面を直すの横に同じ大きさ�
     await expect(candidates).toHaveAttribute('aria-busy', 'false');
   }
 
-  // 場面を直すと表情・様子は、同じ行に同じ大きさで並ぶ
+  // 「直す」を開くと、場面を直すと表情・様子が、同じ行に同じ大きさで並ぶ（P46-03）
+  await expect(nv).toHaveCount(0);
+  await page.getByRole('button', { name: '直す', exact: true }).click();
   const fix = page.getByRole('button', { name: '場面を直す' });
   const a = (await fix.boundingBox())!;
   const b = (await nv.boundingBox())!;
@@ -98,14 +100,14 @@ test('聞き取り：表情・様子を場面を直すの横に同じ大きさ�
   await expect(past).toBeVisible();
   expect((await advice.boundingBox())!.y).toBeLessThan((await past.boundingBox())!.y);
 
-  await page.getByRole('button', { name: '終了' }).click();
+  await page.getByRole('button', { name: 'おわる' }).click();
   await page.getByRole('button', { name: '評価せずに終える' }).click();
 });
 
 test('上部の帯の緊急の知らせは、固定したタイトルに隠れない（P17-03・12.1）', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 640 });
   await setupWithPatient(page);
-  await page.getByRole('button', { name: /聞き取り開始/ }).click();
+  await page.getByRole('button', { name: /お話を聴く/ }).click();
   // 徘徊の兆し（ドアを開けようとする＋出かける言葉）で、上部の帯の知らせが出る
   await page.getByRole('button', { name: /^表情・様子/ }).click();
   await page.getByRole('button', { name: 'ドアを開けようとする' }).click();

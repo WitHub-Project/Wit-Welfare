@@ -57,7 +57,7 @@ export function EmergencyAlert({ alert, onResolve }: { alert: Alert; onResolve: 
       <p className="mt-6 text-lg">{t.emergency.stay}</p>
       <p className="text-lg">{t.emergency.call}</p>
       <div className="mt-auto grid grid-cols-2 gap-3">
-        <Button size="xl" className="bg-white !text-alert" onClick={() => onResolve('handled')}>
+        <Button size="xl" className="!bg-white !text-alert" onClick={() => onResolve('handled')}>
           {t.emergency.handle}
         </Button>
         <Button size="xl" variant="ghost" className="border-2 border-white !text-white" onClick={() => onResolve('dismissed')}>

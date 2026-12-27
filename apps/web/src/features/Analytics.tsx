@@ -24,7 +24,7 @@ export function AnalyticsSettingsCard() {
     <Card className="space-y-2">
       <h2 className="text-lg font-bold">{M.settingsTitle}</h2>
       <Toggle label={M.settingsToggle} checked={isAnalyticsEnabled(consent)} onChange={(v) => setConsent(v ? 'granted' : 'denied')} />
-      <p className="text-sm text-ink/75 dark:text-white/75">{M.settingsNote}</p>
+      <p className="text-sm text-mut">{M.settingsNote}</p>
       <p className="text-sm">
         <Link to="/external" className="underline">
           {M.externalLink}

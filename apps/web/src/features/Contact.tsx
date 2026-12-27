@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
   CONTACT_FIELDS,
@@ -18,9 +18,9 @@ import { Button, Card } from '../ui/kit';
 const EMPTY: ContactInput = { name: '', email: '', topic: CONTACT_TOPICS[0], message: '' };
 
 const inputClass =
-  'w-full rounded-xl border-2 border-black/15 bg-white px-3 text-base aria-[invalid=true]:border-alert aria-[invalid=true]:bg-red-50 disabled:opacity-60 dark:border-white/20 dark:bg-[#121816] dark:aria-[invalid=true]:bg-red-950/40';
+  'w-full rounded-xl border-2 border-line bg-card px-3 text-base aria-[invalid=true]:border-alert aria-[invalid=true]:bg-red-50 disabled:opacity-60 dark:aria-[invalid=true]:bg-red-950/40';
 const errorClass = 'mt-1 text-sm font-bold text-alert dark:text-red-300';
-const hintClass = 'mb-1 text-sm text-ink/75 dark:text-white/75';
+const hintClass = 'mb-1 text-sm text-mut';
 
 function Required() {
   return <span className="ml-2 inline-block rounded bg-alert px-1.5 py-0.5 align-[2px] text-xs font-bold leading-none text-white">{C.req}</span>;
@@ -73,10 +73,10 @@ export function ContactForm() {
     if (touched[field]) setErrors((e) => ({ ...e, [field]: validateContactField(field, latest.current) }));
   };
 
-  const showResult = (r: Result) => {
-    setResult(r);
-    requestAnimationFrame(() => resultRef.current?.focus());
-  };
+  // 結果の欄が画面に出てから、そこへフォーカスを移す（1フレーム後と決めると、Safari では欄が出る前になることがある）
+  useEffect(() => {
+    if (result) resultRef.current?.focus();
+  }, [result]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,10 +98,10 @@ export function ContactForm() {
       setInput(EMPTY);
       setTouched({});
       if (honeypotRef.current) honeypotRef.current.value = '';
-      showResult({ ok: true, text: C.sent });
+      setResult({ ok: true, text: C.sent });
     } else {
       // 入力は残し、時間をおいて送り直せるようにする
-      showResult({ ok: false, text: C.failed });
+      setResult({ ok: false, text: C.failed });
     }
   };
 
@@ -118,7 +118,7 @@ export function ContactForm() {
           {C.heading}
         </h2>
         <p>{C.lead}</p>
-        <ul className="list-disc space-y-1 pl-5 text-sm text-ink/75 dark:text-white/75">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-mut">
           <li>{C.notes.reply}</li>
           <li>{C.notes.consult}</li>
           <li>
@@ -256,7 +256,7 @@ export function ContactForm() {
             aria-describedby={`${id('message-hint')} ${id('message-count')} ${id('message-error')}`}
             className={`min-h-40 py-2 ${inputClass}`}
           />
-          <p id={id('message-count')} aria-live="polite" className={`text-right text-sm ${rest < 0 ? 'font-bold text-alert dark:text-red-300' : 'text-ink/75 dark:text-white/75'}`}>
+          <p id={id('message-count')} aria-live="polite" className={`text-right text-sm ${rest < 0 ? 'font-bold text-alert dark:text-red-300' : 'text-mut'}`}>
             {counter}
           </p>
           <FieldError id={id('message-error')} text={errors.message} />
@@ -281,7 +281,7 @@ export function ContactForm() {
           tabIndex={-1}
           role="status"
           className={`scroll-mt-40 rounded-xl border-2 px-4 py-3 ${
-            result.ok ? 'border-brand/50 bg-brand-soft/60 dark:bg-white/10' : 'border-alert bg-red-50 dark:bg-red-950/40'
+            result.ok ? 'border-brand/50 bg-brand-soft/60' : 'border-alert bg-red-50 dark:bg-red-950/40'
           }`}
         >
           {result.text}

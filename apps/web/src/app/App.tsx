@@ -25,6 +25,7 @@ import { applyUpdateNow, useSwState } from '../lib/sw-register';
 import { APP_NAME, fmt, t } from '../messages/ja';
 import { Banner, Button } from '../ui/kit';
 import { AppTitle, BrandLogo } from '../ui/AppTitle';
+import { Icon, type IconName } from '../ui/Icon';
 import { store } from './services';
 import { useApp } from './state';
 import { appText as M, inAppNames } from '../messages/screens/app';
@@ -85,12 +86,12 @@ function UpdateBanner() {
   );
 }
 
-const NAV = [
-  { to: '/', label: t.nav.home, icon: '🏠', end: true },
-  { to: '/patients', label: t.nav.patients, icon: '👥' },
-  { to: '/consult', label: M.t04 /* 相談 */, icon: '💬' },
-  { to: '/history', label: t.nav.history, icon: '🗂️' },
-  { to: '/settings', label: t.nav.settings, icon: '⚙️' },
+const NAV: readonly { to: string; label: string; icon: IconName; end?: boolean }[] = [
+  { to: '/', label: t.nav.home, icon: 'home', end: true },
+  { to: '/patients', label: t.nav.patients, icon: 'people' },
+  { to: '/consult', label: M.t04 /* 相談 */, icon: 'talk' },
+  { to: '/history', label: t.nav.history, icon: 'note' },
+  { to: '/settings', label: t.nav.settings, icon: 'gear' },
 ];
 
 function BottomNav() {
@@ -99,7 +100,7 @@ function BottomNav() {
   if (loc.pathname === '/support' || loc.pathname === '/quick') return null;
   return (
     <nav
-      className="no-print fixed inset-x-0 bottom-0 z-10 flex border-t border-black/10 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-white/10 dark:bg-[#121816]/95"
+      className="no-print fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
       aria-label={M.t05 /* メニュー */}
     >
       {NAV.map((n) => (
@@ -108,12 +109,10 @@ function BottomNav() {
           to={n.to}
           end={n.end}
           className={({ isActive }) =>
-            `flex min-h-16 flex-1 flex-col items-center justify-center text-xs ${isActive ? 'font-bold text-brand dark:text-[#9fd1bf]' : 'text-ink/70 dark:text-white/70'}`
+            `flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-bold max-[359px]:text-[0.65rem] ${isActive ? 'text-brand' : 'text-mut'}`
           }
         >
-          <span aria-hidden className="text-xl">
-            {n.icon}
-          </span>
+          <Icon name={n.icon} />
           {n.label}
         </NavLink>
       ))}
@@ -121,20 +120,16 @@ function BottomNav() {
         <NavLink
           to="/dashboard"
           className={({ isActive }) =>
-            `hidden min-h-16 flex-1 flex-col items-center justify-center text-xs sm:flex ${isActive ? 'font-bold text-brand dark:text-[#9fd1bf]' : 'text-ink/70 dark:text-white/70'}`
+            `hidden min-h-16 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-bold max-[359px]:text-[0.65rem] sm:flex ${isActive ? 'text-brand' : 'text-mut'}`
           }
         >
-          <span aria-hidden className="text-xl">
-            📊
-          </span>
+          <Icon name="chart" />
           {t.nav.dashboard}
         </NavLink>
       )}
       {hasPin(user) ? (
-        <button type="button" onClick={lock} className="flex min-h-16 flex-1 flex-col items-center justify-center text-xs text-ink/70 dark:text-white/70">
-          <span aria-hidden className="text-xl">
-            🔒
-          </span>
+        <button type="button" onClick={lock} className="flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-bold max-[359px]:text-[0.65rem] text-mut">
+          <Icon name="lock" />
           {t.nav.lock}
         </button>
       ) : (
@@ -142,12 +137,10 @@ function BottomNav() {
         <NavLink
           to="/lock"
           className={({ isActive }) =>
-            `flex min-h-16 flex-1 flex-col items-center justify-center text-xs ${isActive ? 'font-bold text-brand dark:text-[#9fd1bf]' : 'text-ink/70 dark:text-white/70'}`
+            `flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-bold max-[359px]:text-[0.65rem] ${isActive ? 'text-brand' : 'text-mut'}`
           }
         >
-          <span aria-hidden className="text-xl">
-            🔒
-          </span>
+          <Icon name="lock" />
           {t.nav.lock}
         </NavLink>
       )}
@@ -183,7 +176,7 @@ function TopBar() {
     <header
       ref={ref}
       data-top-bar
-      className="no-print sticky top-0 z-30 border-b border-black/10 bg-paper/95 backdrop-blur dark:border-white/10 dark:bg-[#121816]/95"
+      className="no-print sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur"
     >
       <div className={`mx-auto flex max-w-3xl items-center justify-between gap-3 ${compact ? 'px-3 py-1' : 'px-4 py-2'}`}>
         {/* ホーム以外では画面の見出し（h1）がほかにあるので、アプリ名は見出しにしない */}
@@ -193,7 +186,7 @@ function TopBar() {
           <Link to="/" aria-label={M.t12 /* ホームへ */} className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
             <BrandLogo className={compact ? 'h-5' : 'h-6 sm:h-8'} />
           </Link>
-          <span className={`${compact ? 'text-xs leading-tight' : 'text-sm'} text-ink/70 dark:text-white/70`}>{user?.displayName}{M.t06 /* さん */}</span>
+          <span className={`${compact ? 'text-xs leading-tight' : 'text-sm'} text-mut`}>{user?.displayName}{M.t06 /* さん */}</span>
         </div>
       </div>
     </header>
@@ -305,7 +298,7 @@ export function App() {
     case 'loading':
       return (
         <main className="grid min-h-dvh place-items-center p-6">
-          <p className="text-xl text-brand dark:text-[#9fd1bf]" role="status">
+          <p className="text-xl text-brand" role="status">
             {APP_NAME}{M.t07 /* を準備しています… */}</p>
         </main>
       );

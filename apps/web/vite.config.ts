@@ -155,8 +155,8 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: 'standalone',
-        background_color: '#f7f5f0',
-        theme_color: '#2f5d50',
+        background_color: '#fdf5e6',
+        theme_color: '#fdf5e6',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -164,7 +164,8 @@ export default defineConfig({
         ],
       },
       injectManifest: {
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,json,wasm,bin}'],
+        // 文字の形（woff2）は、アプリの文言で使う分（core）だけを先に保管する。ほかの漢字（extra）は使ったときに保管する（sw.ts・P46-01）
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,json,wasm,bin}', 'fonts/zen-maru-core-*.woff2'],
         // 大きなモデルはアプリが確かめてから別に保管する（P7-03）。一覧（manifest）だけ事前に保管する
         globIgnores: ['models/vad/**', 'models/asr/**', 'models/embed/**'],
         maximumFileSizeToCacheInBytes: 40 * 1024 * 1024,

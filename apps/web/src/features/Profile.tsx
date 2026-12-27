@@ -110,7 +110,7 @@ export function Profile() {
 
       <Card className="space-y-2">
         <h2 className="text-lg font-bold">{M.t30 /* この方では表示しない文 */}</h2>
-        <p className="text-sm text-ink/70 dark:text-white/70">{M.t31 /* 「悪化した」が */}{content.bundle.scoring.hideAfterWorse}{M.t32 /* 回以上あった文と、手動で外した文です。 */}</p>
+        <p className="text-sm text-mut">{M.t31 /* 「悪化した」が */}{content.bundle.scoring.hideAfterWorse}{M.t32 /* 回以上あった文と、手動で外した文です。 */}</p>
         {hidden.length === 0 ? (
           <Empty>{M.t33 /* ありません */}</Empty>
         ) : (
@@ -177,11 +177,11 @@ function CarePoints({ patientId, points, onChange, suggestions }: { patientId: s
           <div key={k}>
             <h3 className="text-sm font-bold">{KIND_LABEL[k]}</h3>
             {list.length === 0 ? (
-              <p className="text-sm text-ink/75 dark:text-white/75">{M.t40 /* まだありません */}</p>
+              <p className="text-sm text-mut">{M.t40 /* まだありません */}</p>
             ) : (
               <ul className="flex flex-wrap gap-2 py-1">
                 {list.map((x) => (
-                  <li key={x.id} className="flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1 text-sm dark:bg-white/10">
+                  <li key={x.id} className="flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1 text-sm">
                     {x.content}
                     {x.status === 'pending' && <span className="text-xs text-amber-700">（{t.common.pending}）</span>}
                     {x.status === 'pending' && can(user, 'approve') && (
@@ -189,7 +189,7 @@ function CarePoints({ patientId, points, onChange, suggestions }: { patientId: s
                         {t.common.approve}
                       </button>
                     )}
-                    <button type="button" aria-label={fmt(M.t41 /* {0}を削除 */, x.content)} className="ml-1 px-1 text-ink/75" onClick={() => void store.carePoints.delete(x.id).then(onChange)}>
+                    <button type="button" aria-label={fmt(M.t41 /* {0}を削除 */, x.content)} className="ml-1 px-1 text-mut" onClick={() => void store.carePoints.delete(x.id).then(onChange)}>
                       ✕
                     </button>
                   </li>
@@ -245,7 +245,7 @@ function OwnTemplates({ patientId, templates, onChange }: { patientId: string; t
   return (
     <Card className="space-y-3">
       <h2 className="text-lg font-bold">{M.t49 /* この方のための声かけ（患者専用の定型文） */}</h2>
-      <p className="text-sm text-ink/70 dark:text-white/70">{M.t50 /* 応対のルール（否定しない・命令しない・なりすまさ… */}</p>
+      <p className="text-sm text-mut">{M.t50 /* 応対のルール（否定しない・命令しない・なりすまさ… */}</p>
       {templates.length === 0 ? (
         <Empty>{M.t40 /* まだありません */}</Empty>
       ) : (

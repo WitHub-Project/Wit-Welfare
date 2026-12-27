@@ -11,7 +11,7 @@ export const TEST_PATIENT = '花子';
  */
 export async function setupWithPatient(page: Page, opts: { keepAnalyticsDefault?: boolean } = {}): Promise<void> {
   await setupAdmin(page, opts);
-  await page.getByRole('button', { name: '患者を選ぶ' }).click();
+  await page.getByRole('button', { name: '寄り添う方を選ぶ' }).click();
   await page.getByRole('button', { name: '＋ 登録' }).click();
   await page.getByLabel('呼ばれたい名前（必須）').fill(TEST_PATIENT);
   await page.getByLabel(/同意を得ました/).check();
@@ -34,7 +34,7 @@ export async function setupAdmin(page: Page, opts: { keepAnalyticsDefault?: bool
   // PIN は登録しない（ロックは任意：P32-01）
   await page.getByLabel('お名前（表示用）').fill(TEST_ADMIN.name);
   await page.getByRole('button', { name: '始める' }).click();
-  await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('button', { name: /お話を聴く/ })).toBeVisible({ timeout: 60_000 });
 }
 
 /** メニューの「ロック」から PIN を登録して、ロックする（P32-01）。ロック画面で止める */

@@ -10,7 +10,7 @@
  */
 import { precacheAndRoute, cleanupOutdatedCaches, addPlugins } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
-import { NetworkFirst, NetworkOnly } from 'workbox-strategies';
+import { CacheFirst, NetworkFirst, NetworkOnly } from 'workbox-strategies';
 import { Queue } from 'workbox-background-sync';
 import type { WorkboxPlugin } from 'workbox-core';
 import { buildHit, isExpired, MAX_RETENTION_MINUTES, MSG_CLEAR, parseHitMessage, type AnalyticsConfig, type PageViewEvent } from './lib/analytics/hit';
@@ -19,6 +19,7 @@ declare const self: ServiceWorkerGlobalScope;
 
 export const MODEL_CACHE = 'yorisoi-models-v1';
 export const CONTENT_CACHE = 'yorisoi-content-v1';
+export const FONT_CACHE = 'yorisoi-fonts-v1';
 
 function withIsolation(response: Response): Response {
   if (response.type === 'opaque' || response.status === 0) return response;
@@ -54,6 +55,12 @@ registerRoute(
 registerRoute(
   ({ url }) => url.origin === self.location.origin && url.pathname.includes('/content/'),
   new NetworkFirst({ cacheName: CONTENT_CACHE, plugins: [isolationHeaders] }),
+);
+
+// 文字の形：呼び名などで使う、先に保管していない漢字の分。一度使ったら保管する（P46-01）
+registerRoute(
+  ({ url }) => url.origin === self.location.origin && url.pathname.endsWith('.woff2'),
+  new CacheFirst({ cacheName: FONT_CACHE, plugins: [isolationHeaders] }),
 );
 
 // 同じオリジンの残り。外のサイトの要求（広告の画像：P29-01）は SW を通さず、ブラウザがそのまま読み込む

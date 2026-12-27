@@ -47,7 +47,7 @@ function InfoTableView({ table }: { table: InfoTable }) {
         <thead>
           <tr>
             {table.head.map((h, i) => (
-              <th key={i} scope="col" className="border-b border-ink/20 px-2 py-1 font-bold dark:border-white/20">
+              <th key={i} scope="col" className="border-b border-line px-2 py-1 font-bold">
                 {h}
               </th>
             ))}
@@ -58,11 +58,11 @@ function InfoTableView({ table }: { table: InfoTable }) {
             <tr key={r} className="align-top">
               {row.map((cell, c) =>
                 c === 0 ? (
-                  <th key={c} scope="row" className="border-b border-ink/10 px-2 py-1 font-bold dark:border-white/10">
+                  <th key={c} scope="row" className="border-b border-line px-2 py-1 font-bold">
                     {cell}
                   </th>
                 ) : (
-                  <td key={c} className="border-b border-ink/10 px-2 py-1 dark:border-white/10">
+                  <td key={c} className="border-b border-line px-2 py-1">
                     {cell}
                   </td>
                 ),
@@ -117,7 +117,7 @@ export function SiteInfo({ path, children }: { path: string; children?: ReactNod
         {page.sections.map((s, i) => (
           <SectionView key={i} s={s} />
         ))}
-        <p className="text-sm text-ink/75 dark:text-white/75">{page.updated}</p>
+        <p className="text-sm text-mut">{page.updated}</p>
       </Card>
       {children}
       <SiteInfoLinks />

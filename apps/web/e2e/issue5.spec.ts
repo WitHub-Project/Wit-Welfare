@@ -4,15 +4,15 @@ import { registerPinAndLock, setupWithPatient, TEST_ADMIN, TEST_PATIENT } from '
 test('患者・相談・履歴・設定でも上部のタイトルを出し、ロゴを押すとホームへ戻る（P16-01）', async ({ page }) => {
   await setupWithPatient(page);
   const menu = page.getByRole('navigation', { name: 'メニュー' });
-  for (const name of ['患者', '相談', '履歴', '設定']) {
+  for (const name of ['みなさん', '相談', '記録', '設定']) {
     await menu.getByRole('link', { name }).click();
     await expect(page.getByText('バリデーション・メソッド', { exact: false }).first()).toBeVisible();
-    await expect(page.getByText(`${TEST_ADMIN.name}さん`)).toBeVisible();
+    await expect(page.getByText(`${TEST_ADMIN.name}さん`, { exact: true })).toBeVisible();
     // 画面の見出し（h1）は1つ
     await expect(page.locator('h1')).toHaveCount(1);
   }
   await page.getByRole('link', { name: 'ホームへ' }).click();
-  await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /お話を聴く/ })).toBeVisible();
 });
 
 test('ロック画面：利用者を選ぶと一覧を畳み、PINを忘れたときは確かめてから登録し直せる（P16-02）', async ({ page }) => {
@@ -37,16 +37,16 @@ test('ロック画面：利用者を選ぶと一覧を畳み、PINを忘れた�
   await expect(submit).toBeDisabled();
   await page.getByLabel('この端末の記録がすべて消えることを理解しました').check();
   await submit.click();
-  await expect(page.getByRole('button', { name: /聞き取り開始/ })).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText('新しい管理者さん')).toBeVisible();
+  await expect(page.getByRole('button', { name: /お話を聴く/ })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('新しい管理者さん').first()).toBeVisible();
   // 前の記録（患者）は消えている
-  await page.getByRole('button', { name: '患者を選ぶ' }).click();
+  await page.getByRole('button', { name: '寄り添う方を選ぶ' }).click();
   await expect(page.getByText(`${TEST_PATIENT}さん`)).toHaveCount(0);
 });
 
 test('聞き取り：表情・様子を上に出し、選んだら畳む。場面を直すも畳む。前の対応を横にスライドして見られる（P16-03・P16-05）', async ({ page }) => {
   await setupWithPatient(page);
-  await page.getByRole('button', { name: /聞き取り開始/ }).click();
+  await page.getByRole('button', { name: /お話を聴く/ }).click();
   const input = page.getByPlaceholder('ご本人の言葉を文字で入力');
   // 表情・様子は、文字入力の欄より上にある
   const nv = page.getByRole('button', { name: /^表情・様子/ });
@@ -86,20 +86,24 @@ test('聞き取り：表情・様子を上に出し、選んだら畳む。場�
   await expect(page.locator('[data-past-turn]', { hasText: 'お腹がすいた' })).toHaveCount(1);
 
   // 場面を直す：線で囲んだ見出しを押して開き、選んだら畳む
+  const open = page.getByRole('button', { name: '直す', exact: true });
+  await open.click();
   const fix = page.getByRole('button', { name: '場面を直す' });
   await fix.click();
   await expect(fix).toHaveAttribute('aria-expanded', 'true');
   await page.locator('#category-fix-panel').getByRole('button').first().click();
-  await expect(fix).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#category-fix-panel')).toHaveCount(0);
+  await expect(open).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByRole('region', { name: '声かけの候補' })).toHaveAttribute('aria-busy', 'false');
 
   // 表情・様子：項目と声の強さを選んだら畳む（P17-02）
+  await open.click();
   await nv.click();
   await page.getByRole('button', { name: '涙ぐんでいる' }).click();
   await expect(page.getByRole('region', { name: '声かけの候補' })).toHaveAttribute('aria-busy', 'false');
   await page.getByRole('button', { name: '強い', exact: true }).click();
   await expect(page.getByRole('button', { name: '涙ぐんでいる' })).toBeHidden();
   await expect(page.getByText(/表情・様子（1件）/)).toBeVisible();
-  await page.getByRole('button', { name: '終了' }).click();
+  await page.getByRole('button', { name: 'おわる' }).click();
   await page.getByRole('button', { name: '評価せずに終える' }).click();
 });

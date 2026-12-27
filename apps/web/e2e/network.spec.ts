@@ -11,14 +11,14 @@ test('外部への通信がなく、患者のデータを送るリクエスト�
   page.on('request', (r) => requests.push({ url: r.url(), method: r.method(), body: r.postData() }));
 
   await setupWithPatient(page);
-  await page.getByRole('link', { name: /クイック入力/ }).click();
+  await page.getByRole('link', { name: /言葉をえらぶ/ }).click();
   await page.getByRole('button', { name: '「財布がない」' }).click();
   await expect(page.getByRole('article')).toHaveCount(3);
   await page.getByPlaceholder('ご本人の言葉を文字で入力').fill('家に帰りたい');
   await page.getByRole('button', { name: '選ぶ' }).click();
-  await page.getByRole('button', { name: '終了' }).click();
+  await page.getByRole('button', { name: 'おわる' }).click();
   await page.getByRole('button', { name: /落ち着いた/ }).click();
-  await page.getByRole('link', { name: /こんな時どうする/ }).first().click();
+  await page.getByRole('link', { name: /こんな時は/ }).first().click();
   await page.getByPlaceholder(/夕方になると/).fill('夜中に何度も起きて歩き回る');
   await page.getByRole('button', { name: '探す' }).click();
   await expect(page.locator('ol > li').first()).toBeVisible();
@@ -35,7 +35,7 @@ test('外部への通信がなく、患者のデータを送るリクエスト�
 
 test('記録は IndexedDB に暗号化して保存され、平文が見えない', async ({ page }) => {
   await setupWithPatient(page);
-  await page.getByRole('button', { name: /聞き取り開始/ }).click();
+  await page.getByRole('button', { name: /お話を聴く/ }).click();
   await page.getByPlaceholder('ご本人の言葉を文字で入力').fill('お母さんに会いたい');
   await page.getByRole('button', { name: '選ぶ' }).click();
   await expect(page.getByRole('article')).toHaveCount(3);

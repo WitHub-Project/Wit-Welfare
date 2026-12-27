@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon';
 import { useState } from 'react';
 import { store } from '../app/services';
 import { useApp } from '../app/state';
@@ -19,10 +20,10 @@ export function FacilityNote({ caseId }: { caseId: string }) {
   if (!data?.text && !editable) return null;
   return (
     <section className="mt-3 rounded-xl border-2 border-dashed border-brand/40 p-3">
-      <h4 className="text-sm font-bold">{M.t01 /* 🏥 施設の補足 */}</h4>
+      <h4 className="text-sm font-bold"><Icon name="building" className="mr-1 size-5 text-brand" />{M.t01 /* 施設の補足 */}</h4>
       {draft === null ? (
         <>
-          {data?.text ? <p className="whitespace-pre-wrap">{data.text}</p> : <p className="text-sm text-ink/75 dark:text-white/75">{M.t02 /* まだありません */}</p>}
+          {data?.text ? <p className="whitespace-pre-wrap">{data.text}</p> : <p className="text-sm text-mut">{M.t02 /* まだありません */}</p>}
           {editable && (
             <Button size="sm" variant="ghost" onClick={() => setDraft(data?.text ?? '')}>
               {data?.text ? t.common.edit : t.common.add}

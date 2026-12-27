@@ -7,6 +7,7 @@ import { t } from '../messages/ja';
 import { AppTitle } from '../ui/AppTitle';
 import { Hero } from '../ui/Hero';
 import { heroSceneAt } from '../ui/hero-images';
+import { Icon } from '../ui/Icon';
 import { Banner, Button, Card, Field, Toggle } from '../ui/kit';
 import { setupText as M } from '../messages/screens/setup';
 
@@ -69,7 +70,7 @@ export function Setup() {
           <ol className="space-y-2">
             {M.intro.flow.map((f, i) => (
               <li key={f.title} className="flex gap-3">
-                <span aria-hidden className="flex size-7 flex-none items-center justify-center rounded-full bg-brand font-bold text-white">
+                <span aria-hidden className="flex size-7 flex-none items-center justify-center rounded-full bg-brand font-bold text-on-brand">
                   {i + 1}
                 </span>
                 <span>
@@ -98,10 +99,10 @@ export function Setup() {
           <ul className="space-y-1 text-sm">
             {caps.map((c) => (
               <li key={c.id} className="flex gap-2">
-                <span aria-hidden>{c.ok ? '✅' : c.required ? '⛔' : '⚠️'}</span>
+                <Icon name={c.ok ? 'check' : c.required ? 'stop' : 'warn'} className={`size-5 ${c.ok ? 'text-brand' : 'text-alert'}`} />
                 <span>
                   {c.label}
-                  {!c.ok && <span className="block text-xs text-ink/70 dark:text-white/70">{c.impact}</span>}
+                  {!c.ok && <span className="block text-xs text-mut">{c.impact}</span>}
                 </span>
               </li>
             ))}

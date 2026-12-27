@@ -99,7 +99,7 @@ export function ConsultPanel({ initialText = '', ctx, inputKind = 'keyword' }: {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={M.t02 /* 例：夕方になると家に帰ると言って玄関に行く */}
-            className="min-h-12 w-full rounded-xl border-2 border-black/15 bg-white px-3 dark:border-white/20 dark:bg-[#121816]"
+            className="min-h-12 w-full rounded-xl border-2 border-line bg-card px-3"
           />
         </label>
         <Button type="submit" variant="primary" disabled={busy}>
@@ -113,7 +113,7 @@ export function ConsultPanel({ initialText = '', ctx, inputKind = 'keyword' }: {
               {M.t05 /* 命や安全に関わるかもしれません。まず本人の安全を… */}</Banner>
           )}
           {out.medical.length > 0 && <Banner tone="warn">{M.t06 /* 薬・病気・治療のことは、看護師・主治医に相談して… */}</Banner>}
-          {out.words.length > 0 && <p className="text-sm text-ink/70 dark:text-white/70">{M.t07 /* 読み取った言葉： */}{out.words.join('、')}</p>}
+          {out.words.length > 0 && <p className="text-sm text-mut">{M.t07 /* 読み取った言葉： */}{out.words.join('、')}</p>}
           {out.questions.map((q) => (
             <Card key={q.kind} className="bg-amber-50 dark:bg-amber-950/40">
               <p className="mb-2 font-bold">{q.kind === 'time' ? M.t08 /* いつごろのことですか？ */ : M.t09 /* どんな場面ですか？ */}</p>
@@ -167,7 +167,7 @@ export function ConsultPanel({ initialText = '', ctx, inputKind = 'keyword' }: {
                   <Card>
                     <button type="button" className="w-full text-left" onClick={() => void openCase(r.advice.id)} aria-expanded={open === r.advice.id}>
                       <span className="text-lg font-bold">{r.advice.title}</span>
-                      <span className="mt-1 block text-xs text-ink/75 dark:text-white/75">
+                      <span className="mt-1 block text-xs text-mut">
                         {r.matchedTags.length > 0 && fmt(M.t12 /* 合う場面：{0} ・ */, r.matchedTags.map(sceneName).join('、'))}
                         {r.matchedTime && M.t13 /* 時間帯が合う ・ */}
                         {r.helpfulBefore && M.t14 /* 前に「役に立った」 */}
