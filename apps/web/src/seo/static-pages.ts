@@ -194,12 +194,11 @@ function linksHtml(ctx: PageContext, links: readonly NaviLink[]): string {
 /** 節の見出しの番地。目次と、検索の結果から節へ直接とぶために使う（P47-02） */
 const sectionId = (index: number) => `s${index + 1}`;
 
-/** 見出しがこの数以上の記事に、目次を出す（P47-02） */
-const TOC_MIN = 7;
-
-function tocHtml(sections: readonly NaviSection[]): string {
-  const lis = sections.flatMap((s, i) => (s.heading ? [`<li><a href="#${sectionId(i)}">${esc(s.heading)}</a></li>`] : []));
-  return lis.length < TOC_MIN ? '' : `<nav class="sp-toc" aria-label="${esc(M.tocLabel)}"><p>${esc(M.tocLabel)}</p><ul>${lis.join('')}</ul></nav>`;
+/** 目次（P47-02）。toc を付けた記事だけに出す */
+function tocHtml(item: NaviItem): string {
+  if (!item.toc) return '';
+  const lis = item.body.flatMap((s, i) => (s.heading ? [`<li><a href="#${sectionId(i)}">${esc(s.heading)}</a></li>`] : []));
+  return `<nav class="sp-toc" aria-label="${esc(M.tocLabel)}"><p>${esc(M.tocLabel)}</p><ul>${lis.join('')}</ul></nav>`;
 }
 
 /** 参考にした資料と、内容を確かめた日（P47-03） */
@@ -350,7 +349,7 @@ export function renderArticlePage(item: NaviItem, ctx: PageContext, all: readonl
   const sections = item.body.map((s, i) => sectionHtml(ctx, s, i));
   if (item.consult) sections.splice(1, 0, consultHtml());
   const body = [
-    tocHtml(item.body),
+    tocHtml(item),
     ...sections,
     item.ads ? adsHtml(item.ads) : '',
     sourcesHtml(item),

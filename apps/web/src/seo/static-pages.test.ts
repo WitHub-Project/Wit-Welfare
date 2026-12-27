@@ -152,17 +152,18 @@ describe('検索された言葉に答える記事（P47）', () => {
     expect(html.indexOf(naviText.consult.searchUrl)).toBeLessThan(html.indexOf('介護の相談は、まず地域包括支援センターへ</h2>'));
   });
 
-  it('バリデーション療法：説明の節があり、効果を言い切らない', () => {
+  it('バリデーション療法：説明とテクニックの節がある。効果の節は置かない（P47-05）', () => {
     const html = page('validation');
     expect(html).toContain('>バリデーション療法とは？</h2>');
-    expect(html).toContain('効果については、はっきりした結論が出ていません');
+    expect(html).toContain('>バリデーション療法の主なテクニック</h2>');
+    expect(html).not.toContain('効果はある？');
   });
 
-  it('見出しの多い記事だけに目次を出し、目次のリンク先がすべてある', () => {
+  it('介護保険とバリデーションの記事だけに目次を出し、目次のリンク先がすべてある', () => {
     for (const x of articleItems()) {
       const html = renderArticlePage(x, ctx);
       const toc = /<nav class="sp-toc".*?<\/nav>/su.exec(html)?.[0];
-      expect(Boolean(toc), x.id).toBe(x.body.filter((s) => s.heading).length >= 7);
+      expect(Boolean(toc), x.id).toBe(['insurance', 'validation'].includes(x.id));
       for (const [, id] of (toc ?? '').matchAll(/href="#(s\d+)"/gu)) expect(html, x.id).toContain(`<h2 id="${id}">`);
     }
   });

@@ -49,6 +49,8 @@ export interface NaviItem {
   affiliate?: boolean;
   /** true なら、記事のあとに相談窓口の検索ページへのリンクと相談メモを出す（P21-01） */
   consult?: boolean;
+  /** true なら、静的なページの初めに目次を出す（P47-02。見出しの多い記事） */
+  toc?: boolean;
   /** 参考にした資料と、内容を資料で確かめた日（YYYY-MM-DD）。制度の記事は、変わったらこの日も直す（P47-03） */
   sources?: readonly NaviSource[];
   checkedOn?: string;
@@ -216,13 +218,6 @@ const validation: readonly NaviSection[] = [
     ],
   },
   {
-    heading: 'バリデーション療法に効果はある？',
-    paras: [
-      '効果については、はっきりした結論が出ていません。研究をまとめて調べた2003年の報告（コクラン・レビュー）では、良い変化が見られた研究もありました。ただ、条件に合う研究は3件、参加した方は116人と少なく、効果を判断するには足りないとされました。',
-      '認知症そのものを治す方法ではなく、合うかどうかも人によって違います。ご本人の表情を見ながら、無理のない範囲で取り入れてください。',
-    ],
-  },
-  {
     tip: true,
     paras: [
       '大切なのは、説得して納得させることではなく、「あなたの味方ですよ」「気持ちはちゃんと届いていますよ」と伝えることです。心がほぐれると、不安や落ち着かなさも自然と和らいでいきます。',
@@ -238,8 +233,8 @@ const validationSources: readonly NaviSource[] = [
     url: 'https://fuksi-kagk-u.repo.nii.ac.jp/record/1226/files/KAGK20141102.pdf',
   },
   {
-    label: 'コクラン「Validation therapy for dementia」（2003年、英語）',
-    url: 'https://www.cochrane.org/evidence/CD001394_no-new-evidence-efficacy-validation-therapy-people-dementia-or-cognitive-impairment-has-been',
+    label: 'Validation Training Institute の案内（2018年、英語）',
+    url: 'https://vfvalidation.org/wp-content/uploads/2018/05/2018-Brochure-world-wide.pdf',
   },
 ];
 
@@ -803,11 +798,11 @@ export const naviText = {
   backToList: '一覧へ戻る',
   items: [
     { id: 'basics', icon: '🧠', title: '認知症の基礎知識', sub: 'もの忘れとの違い・症状・原因・予防', body: basics },
-    { id: 'validation', icon: '🤝', title: 'バリデーションのコツ', sub: 'バリデーション療法の基本と3つのステップ', body: validation, sources: validationSources, checkedOn: '2026-12-28' },
+    { id: 'validation', icon: '🤝', title: 'バリデーションのコツ', sub: 'バリデーション療法の基本と3つのステップ', body: validation, toc: true, sources: validationSources, checkedOn: '2026-12-28' },
     { id: 'daily', icon: '🍚', title: '食事・入浴・排せつの工夫', sub: '毎日のケアを楽にするヒント', body: daily, ads: dailyAds },
     { id: 'sleep', icon: '🌙', title: '夕方・夜の落ち着かなさ', sub: '眠りと生活リズムの整え方', body: sleep },
     { id: 'home', icon: '🏠', title: '住まいと安全の工夫', sub: '転倒・火の元・誤飲・外出への備え', body: home },
-    { id: 'insurance', icon: '📄', title: '介護保険・制度の使い方', sub: 'しくみ・入り方・保険料・申請の流れ', body: insurance, sources: insuranceSources, checkedOn: '2026-12-28' },
+    { id: 'insurance', icon: '📄', title: '介護保険・制度の使い方', sub: 'しくみ・入り方・保険料・申請の流れ', body: insurance, toc: true, sources: insuranceSources, checkedOn: '2026-12-28' },
     // 介護施設ナビ（P18-02）：「相談できる窓口」の上に置く
     { id: 'facility', icon: '🏥', title: '介護施設ナビ', sub: '老健などの介護施設を探す', body: [], affiliate: true },
     { id: 'consult', icon: '☎️', title: '相談できる窓口', sub: '地域包括支援センター・困りごと別の相談先', body: consult, consult: true, sources: consultSources, checkedOn: '2026-12-28' },
