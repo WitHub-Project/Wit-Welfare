@@ -91,6 +91,13 @@ export const TemplateConditionsSchema = z.object({
   excludeWhen: z.array(ExcludeWhenSchema).default([]),
   requiresProfile: z.array(ProfileFlagSchema).default([]),
   excludeProfile: z.array(ProfileFlagSchema).default([]),
+  /**
+   * どれかの言葉が発話にあるときだけ出す（P45-01、ADR-0029）。ある話だけに合う文が、関係のない言葉で出ないようにする。
+   * 「（無言）」は、言葉がないとき（クイック入力）
+   */
+  words: z.array(z.string()).optional(),
+  /** どれかの言葉が発話にあるときは出さない（P45-01） */
+  notWords: z.array(z.string()).optional(),
 });
 export type TemplateConditions = z.infer<typeof TemplateConditionsSchema>;
 

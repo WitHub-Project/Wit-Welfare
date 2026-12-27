@@ -23,6 +23,8 @@ import type {
 export interface SelectInput {
   categoryId: string;
   canonical: string;
+  /** 声かけを出す条件（words・notWords）と比べる発話（表記をそろえたもの）。クイック入力は空 */
+  spoken: string;
   queryVector?: Float32Array;
   emotion: EmotionGuess;
   tod: TimeOfDay;
@@ -46,6 +48,11 @@ export function isHidden(stat: TemplateStat | undefined, t: Template, cfg: Scori
   if (stat.hidden) return true;
   return stat.version === t.version && stat.worse >= cfg.hideAfterWorse;
 }
+
+/** 出す条件の言葉（words）があった文の加点。その話に合う文を、どんな話でも使える文より先に出す（P45-01） */
+const WORD_MATCH_BONUS = 1;
+/** 全カテゴリ共通の文は、場面の文のあとに出す（P45-01） */
+const COMMON_PENALTY = 1;
 
 /** 使わない条件（5.1）に当たれば true */
 export function excludedByConditions(t: Template, s: SelectInput): boolean {
@@ -122,7 +129,10 @@ export function rankCandidates(index: ContentIndex, s: SelectInput, cfg: Scoring
   const noQuestion = s.risk === 'agitation' || s.risk === 'selfharm';
 
   // 近さで candidateLimit 件に絞る（仕様4.2：約20〜50文）
+  const spoken = fold(s.spoken);
+  const gate = new Map([...pool.keys()].map((id) => [id, index.wordGate(id, spoken)]));
   const pre = [...pool.values()]
+    .filter((t) => gate.get(t.id) !== false)
     .filter((t) => !isHidden(s.ctx?.stats[t.id], t, cfg))
     .filter((t) => !excludedByConditions(t, s))
     .filter((t) => !(noQuestion && t.hasQuestion))
@@ -136,7 +146,8 @@ export function rankCandidates(index: ContentIndex, s: SelectInput, cfg: Scoring
     if (!r) continue;
     const b = breakdownOf(index, t, s, cfg);
     // 本人の言葉を受けた文を少し上げる（会話の流れを反映：仕様4章の冒頭）
-    const bonus = r.usedPatientWords ? 0.1 : 0;
+    const common = t.categoryIds.includes('COMMON') && !t.patientId && s.categoryId !== 'COMMON';
+    const bonus = (r.usedPatientWords ? 0.1 : 0) + (gate.get(t.id) === 'match' ? WORD_MATCH_BONUS : 0) - (common ? COMMON_PENALTY : 0);
     out[t.type].push({
       templateId: t.id,
       version: t.version,

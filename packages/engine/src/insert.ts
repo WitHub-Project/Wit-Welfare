@@ -9,6 +9,8 @@ import type { PatientContext } from './types';
 
 export interface SlotValues {
   本人の言葉?: string;
+  /** 本人の言葉のうち、人を指すもの（「{本人の言葉}に会いたいんですね」に使う） */
+  会いたい人?: string;
   呼び名?: string;
   故郷?: string;
   好きな話題?: string;
@@ -20,7 +22,7 @@ export interface SlotValues {
 }
 
 /** 曜日と令和の年は、注入された時刻（Clock）から決める（決定的） */
-export function slotValues(ctx: PatientContext | null, tod: TimeOfDay, patientWords: string | undefined, now?: number): SlotValues {
+export function slotValues(ctx: PatientContext | null, tod: TimeOfDay, patientWords: string | undefined, now?: number, person?: string): SlotValues {
   const d = now === undefined ? null : new Date(now);
   const p = ctx?.profile;
   const likes = p?.carePoints.filter((c) => c.kind === 'likes').map((c) => c.content) ?? [];
@@ -32,6 +34,7 @@ export function slotValues(ctx: PatientContext | null, tod: TimeOfDay, patientWo
         : p?.mealTimes?.dinner;
   return {
     本人の言葉: patientWords,
+    会いたい人: person,
     呼び名: p?.callName || undefined,
     故郷: p?.hometown || undefined,
     好きな話題: likes[0],
@@ -45,7 +48,8 @@ export function slotValues(ctx: PatientContext | null, tod: TimeOfDay, patientWo
 
 function fill(text: string, v: SlotValues): string | null {
   let ok = true;
-  const out = text.replace(/\{([^}]+)\}/gu, (_, name: string) => {
+  // 「〇〇に会いたい」「〇〇に会えなくて」は、人を指す語だけを差し込む（「手に会えなくて」を防ぐ：P45-01）
+  const out = text.replaceAll('{本人の言葉}に会', '{会いたい人}に会').replace(/\{([^}]+)\}/gu, (_, name: string) => {
     const val = v[name as keyof SlotValues];
     if (!val) ok = false;
     return val ?? '';

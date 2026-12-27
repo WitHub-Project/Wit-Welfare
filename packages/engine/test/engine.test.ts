@@ -80,7 +80,7 @@ describe('analyze（語の一致だけ。埋め込みなし）', () => {
 
   it('カテゴリの確信度が低いときは、受け止めの文と上位3カテゴリを出す', async () => {
     const e = await engine();
-    const { output } = e.analyze({ text: 'それはそうと、あれがね', method: 'direct', asrConfidence: 0.9 }, patient(), emptyMemo());
+    const { output } = e.analyze({ text: '次のニュースです', method: 'direct', asrConfidence: 0.9 }, patient(), emptyMemo());
     expect(output.fallback).toBe('category');
     expect(output.selections[0]!.reason.code).toBe('fallbackCategory');
     expect(output.topCategories).toHaveLength(3);

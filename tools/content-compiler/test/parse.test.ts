@@ -36,7 +36,8 @@ describe('一覧xlsxからのビルド', () => {
     const { bundle, log } = await buildContent('demo');
     const structural = log.issues.filter((i) => i.severity === 'error' && !i.where.startsWith('応対ルール'));
     expect(structural).toEqual([]);
-    expect(bundle.categories).toHaveLength(32);
+    // 一覧の 32 ＋ あいさつ・ふだんの会話（P45-01）
+    expect(bundle.categories).toHaveLength(33);
     expect(bundle.emotions).toHaveLength(12);
     expect(bundle.scenes).toHaveLength(22);
     expect(bundle.behaviors).toHaveLength(31);

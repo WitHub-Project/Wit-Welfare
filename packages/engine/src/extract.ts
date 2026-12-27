@@ -30,6 +30,16 @@ function isContent(seg: string, next: string | undefined): boolean {
   return true;
 }
 
+/** それだけでは何の話か伝わらない語（「頃は、大切な思い出なんですね」を防ぐ：P45-01） */
+const WEAK_NOUNS = /^(?:頃|時|事|物|所|方|人|前|後|上|中|下|次|昔|最近|昨日|明日|毎日|朝|昼|夜|夕方|年|月|日|回|度|何.*|気)$/u;
+
+/** 人を指す語（「お母さん」「山田さん」「娘」）。「〇〇に会いたいんですね」に、人でない語を差し込まないため（P45-01） */
+const PERSON = /さん$|ちゃん$|君$|様$|先生$|^(?:母|父|親|両親|息子|娘|主人|妻|夫|家内|女房|旦那|亭主|兄|姉|弟|妹|孫|嫁|友達|友人|家族|子供|子ども|子供たち|子どもたち|祖父|祖母|おばあちゃん|おじいちゃん)$/u;
+
+export function isPersonWord(word: string): boolean {
+  return PERSON.test(word);
+}
+
 export interface ExtractOptions {
   avoidTopics?: string[];
   maxLength?: number;
@@ -67,7 +77,7 @@ export function extractPatientWords(text: string, opts: ExtractOptions = {}): st
   const avoid = (opts.avoidTopics ?? []).map(fold).filter(Boolean);
   return phrases
     .filter((p) => [...p.text].length <= max && [...p.text].length >= 1)
-    .filter((p) => !NEGATIVE.test(p.text))
+    .filter((p) => !NEGATIVE.test(p.text) && !WEAK_NOUNS.test(p.text))
     .filter((p) => !avoid.some((a) => fold(p.text).includes(a) || a.includes(fold(p.text))))
     .sort((a, b) => b.size - a.size || a.at - b.at)
     .map((p) => p.text)

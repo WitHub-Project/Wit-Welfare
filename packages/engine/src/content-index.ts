@@ -4,6 +4,7 @@
 import type { CaseAdvice, ContentBundle, EmbeddingIndex, Template } from '@yorisoi/content-schema';
 import { VectorMatrix } from '@yorisoi/shared';
 import { fold } from './text';
+import { unifySpelling } from './spelling';
 
 export interface Vectors {
   matrix: VectorMatrix;
@@ -14,6 +15,16 @@ export function loadVectors(index: Pick<EmbeddingIndex, 'rows' | 'dim' | 'entrie
   const matrix = VectorMatrix.decode(bytes, index.rows, index.dim);
   const entries = new Map(index.entries.map((e) => [`${e.kind}:${e.id}`, { offset: e.offset, count: e.count }]));
   return { matrix, entries };
+}
+
+/** 声かけを出す条件の「言葉がないとき」（クイック入力） */
+export const NO_WORDS = '（無言）';
+
+/** 声かけを出す条件の言葉（P45-01）。発話と同じく表記をそろえておく */
+export interface WordGate {
+  words: string[];
+  notWords: string[];
+  silent: boolean;
 }
 
 /**
@@ -44,13 +55,23 @@ export class ContentIndex {
   /** 安全の辞書（ひらがなにそろえたもの） */
   readonly safetyWords: { kind: string; word: string; folded: string; exceptions: string[]; negatable?: boolean }[];
   readonly emotionWords: { emotionId: string; folded: string }[];
+  private readonly gates = new Map<string, WordGate>();
 
   constructor(
     readonly content: ContentBundle,
     readonly vectors: Vectors | null = null,
   ) {
+    const key = (w: string) => fold(unifySpelling(w));
     for (const t of content.templates) {
       this.templatesById.set(t.id, t);
+      const { words = [], notWords = [] } = t.conditions;
+      if (words.length || notWords.length) {
+        this.gates.set(t.id, {
+          words: words.filter((w) => w !== NO_WORDS).map(key),
+          notWords: notWords.map(key),
+          silent: words.includes(NO_WORDS),
+        });
+      }
       for (const c of t.categoryIds) {
         const list = this.templatesByCategory.get(c) ?? [];
         list.push(t);
@@ -81,6 +102,19 @@ export class ContentIndex {
     const e = this.vectors.entries.get(`${kind}:${id}`);
     if (!e || q.length !== this.vectors.matrix.dim) return null;
     return this.vectors.matrix.maxDot(e.offset, e.count, q);
+  }
+
+  /**
+   * 声かけを出す条件（words・notWords）に合うか（P45-01）。
+   * false：出さない、'match'：条件の言葉があった（この話に合う文）、true：条件がない・さしつかえない
+   */
+  wordGate(templateId: string, folded: string): boolean | 'match' {
+    const g = this.gates.get(templateId);
+    if (!g) return true;
+    if (g.notWords.some((w) => folded.includes(w))) return false;
+    if (!g.words.length && !g.silent) return true;
+    if (!folded) return g.silent;
+    return g.words.some((w) => folded.includes(w)) ? 'match' : false;
   }
 
   categoryLabel(id: string): string {

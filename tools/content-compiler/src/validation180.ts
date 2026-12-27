@@ -192,7 +192,8 @@ export function mergeValidation180(
     const sources = splitList(get(r, '出典（問答）'));
     // 本人の言葉のうち、（ ）だけの様子の説明は想定発話にしない
     const own = sources.map((q) => questions.get(q)?.text ?? '').filter(isSpeech);
-    own.push(...expandIds(get(r, 'カテゴリID')).flatMap((c) => v180Examples.get(c) ?? []));
+    // 出典の言葉がない文だけ、180例版のカテゴリの例を使う（分類の名前に近い語が多く、入れるとどの文も同じ近さになる：P45-01）
+    if (own.length === 0) own.push(...expandIds(get(r, 'カテゴリID')).flatMap((c) => v180Examples.get(c) ?? []));
     const fromCategory = categoryIds.flatMap((c) => catById.get(c)?.examples ?? []);
     const expectedUtterances = [...new Set([...own, ...fromCategory])].slice(0, 10);
     let type: ResponseType;

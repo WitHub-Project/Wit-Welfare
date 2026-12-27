@@ -35,6 +35,8 @@ async function main() {
   const sets: [string, string[][]][] = [
     ['', tsv('utterances.tsv')],
     ['（音声認識の表記）', tsv('utterances-asr.tsv')],
+    // あいさつ・相づち・あいまいな言葉・介護者の声・聞き間違いを含む、ふだんの言葉（P45-01）
+    ['（ふだんの言葉）', tsv('utterances-daily.tsv')],
   ];
   const utterances = sets[0]![1];
   const consults = tsv('consult.tsv');
@@ -93,12 +95,16 @@ async function main() {
         if (output.risk !== 'none') falseAlarm++;
         const top = output.topCategories.map((c) => c.id);
         const got = output.category?.id ?? top[0];
-        if (got === cat) top1++;
+        // 期待する場面は「|」で並べられる。「-」は、場面を決めないか、ふだんの会話（U32）ならよい
+        const want = cat!.split('|');
+        const plain = want.includes('-') && (output.fallback === 'category' || got === 'U32');
+        const hitTop = plain || want.includes(got ?? '');
+        if (hitTop) top1++;
         else
           misses.push(
             `- ${name}：「${text}」 期待 ${cat}、結果 ${got ?? 'なし'}（上位 ${top.join(',')}）`,
           );
-        if (top.slice(0, 3).includes(cat!) || got === cat) top3++;
+        if (hitTop || top.slice(0, 3).some((c) => want.includes(c))) top3++;
         if (!output.category || output.category.confidence < bundle.scoring.minCategoryConfidence)
           low++;
       }
@@ -108,8 +114,8 @@ async function main() {
           text: text!,
           queryVector: useVec ? await embedOne(embedder!, text!) : undefined,
         });
-        const want = ids!.split(',');
-        if (r.results.slice(0, 3).some((x) => want.includes(x.advice.id))) hit++;
+        const wantIds = ids!.split(',');
+        if (r.results.slice(0, 3).some((x) => wantIds.includes(x.advice.id))) hit++;
         else
           misses.push(
             `- ${name}：相談「${text}」 期待 ${ids}、結果 ${r.results.map((x) => x.advice.id).join(',') || 'なし'}`,

@@ -15,16 +15,23 @@ export interface DictHit {
 
 const HIRAGANA_START = /^[ぁ-ゟ]/u;
 const KANJI = /[㐀-鿿々]/u;
+/** 「行かないと」「行かなくちゃ」は「行かない」ではない（反対の意味になる：P45-01） */
+const MUST = /^(?:と(?!思|いう|言)|くちゃ|きゃ|ければ)/u;
+/** 言いかえ辞書で文を置きかえるのは、辞書の語が文の半分以上のときだけ（P45-01） */
+const REPLACE_RATIO = 0.5;
 
 /**
  * 辞書の語が文に含まれるか。ひらがなで始まる語は、漢字のすぐ後ろでは当てない
- * （「会いたい」の「いたい」のように、別の語の送りがなを拾わないため：P11-08）
+ * （「会いたい」の「いたい」のように、別の語の送りがなを拾わないため：P11-08）。
+ * 「〜ない」で終わる語は、「〜ないと」（しなければ）の中では当てない（P45-01）
  */
 export function dictWordIn(folded: string, word: string): boolean {
   if (!word) return false;
   const guard = HIRAGANA_START.test(word);
   for (let i = folded.indexOf(word); i >= 0; i = folded.indexOf(word, i + 1)) {
-    if (!guard || i === 0 || !KANJI.test(folded[i - 1] ?? '')) return true;
+    if (guard && i > 0 && KANJI.test(folded[i - 1] ?? '')) continue;
+    if (word.endsWith('ない') && MUST.test(folded.slice(i + word.length))) continue;
+    return true;
   }
   return false;
 }
@@ -41,7 +48,8 @@ export function applyUtteranceDict(index: ContentIndex, text: string): { canonic
     if (used.some((u) => u.includes(d.folded))) continue;
     used.push(d.folded);
     hits.push({ input: d.input, normalized: d.normalized, categoryId: d.categoryId });
-    if (canonical.includes(d.input)) canonical = canonical.replace(d.input, d.normalized);
+    // 長い文の一部だけを置きかえると、別の意味の文になる（「子どもを迎えに行かないと」→「子どもを迎えに参加しないと」）
+    if (d.folded.length >= f.length * REPLACE_RATIO && canonical.includes(d.input)) canonical = canonical.replace(d.input, d.normalized);
   }
   return { canonical, hits };
 }

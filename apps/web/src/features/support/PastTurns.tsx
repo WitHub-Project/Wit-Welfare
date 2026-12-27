@@ -88,7 +88,10 @@ export function PastTurns({ past, content }: { past: Turn[]; content: ContentBun
             >
               <p className="text-sm text-ink/75 dark:text-white/75">
                 <span className="font-bold">{fmt(M.t25, total - i)}</span>
-                <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold dark:bg-white/10">{categoryName(content, out.category?.id)}</span>
+                {/* 場面がはっきりしなかった対応は、当て推量の場面を出さない（P45-02） */}
+                {out.fallback !== 'category' && (
+                  <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold dark:bg-white/10">{categoryName(content, out.category?.id)}</span>
+                )}
               </p>
               {said && <p className="font-bold">{said}</p>}
               <ul className="space-y-1">

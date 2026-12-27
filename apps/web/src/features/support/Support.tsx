@@ -632,10 +632,15 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
             {/* 場面・気持ちを左に、「介護者の発言だった」を右に置き、1段で済ませる（P44-01） */}
             <div className="mt-0.5 mb-1.5 flex items-center justify-between gap-1 text-xs">
               <div className="flex min-w-0 flex-wrap items-center gap-1">
-                <span className="rounded-full bg-brand-soft px-2.5 py-0.5 font-bold dark:bg-white/10">{categoryName(c, out.category?.id)}</span>
-                <span className="rounded-full bg-black/5 px-2.5 py-0.5 dark:bg-white/10">
-                  {M.t16 /* 気持ち： */}{c.emotions.find((e) => e.id === out.emotion.id)?.displayName}（{INTENSITY_LABEL[out.emotion.intensity]}）
-                </span>
+                {/* 場面がはっきりしないときは、当て推量の場面・気持ちを決まったことのように見せない（P45-02） */}
+                {!lowConfidence && (
+                  <>
+                    <span className="rounded-full bg-brand-soft px-2.5 py-0.5 font-bold dark:bg-white/10">{categoryName(c, out.category?.id)}</span>
+                    <span className="rounded-full bg-black/5 px-2.5 py-0.5 dark:bg-white/10">
+                      {M.t16 /* 気持ち： */}{c.emotions.find((e) => e.id === out.emotion.id)?.displayName}（{INTENSITY_LABEL[out.emotion.intensity]}）
+                    </span>
+                  </>
+                )}
                 {out.repeatCount >= 2 && <span className="rounded-full bg-black/5 px-2.5 py-0.5 dark:bg-white/10">{out.repeatCount}{M.t17 /* 回目 */}</span>}
               </div>
               <Button size="sm" variant="ghost" className="shrink-0 !px-2" onClick={() => void s.caregiverFix()}>
@@ -679,7 +684,7 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
                     <Chip
                       key={x.id}
                       compact
-                      selected={out.category?.id === x.id}
+                      selected={!lowConfidence && out.category?.id === x.id}
                       onClick={() => {
                         // 選んだら畳む（P16-05）
                         setCategoryFixOpen(false);

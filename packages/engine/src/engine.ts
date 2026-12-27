@@ -10,13 +10,14 @@ import { canonicalText, classify } from './classify';
 import { consult, type ConsultInput, type ConsultOutput } from './consult';
 import { ContentIndex, type Vectors } from './content-index';
 import { estimateEmotion } from './emotion';
-import { extractPatientWords } from './extract';
+import { extractPatientWords, isPersonWord } from './extract';
 import { slotValues, render } from './insert';
 import { inferReaction, pushTurn } from './memo';
 import { stripRephrase, type RephraseResult } from './rephrase';
 import { checkSafety } from './safety';
 import { decideOrder, rankCandidates, seededRandom, selectCandidates, type SelectInput } from './select';
 import { normalizeText, round4 } from './text';
+import { unifySpelling } from './spelling';
 import type {
   AnalyzeInput,
   AnalyzeOutput,
@@ -73,6 +74,22 @@ export class Engine {
         next: [],
       },
     ];
+  }
+
+  /**
+   * 場面がわからないときの受け止めの文。同じ文ばかり出ないように、先頭を種で変える（P45-01）。
+   * 種がないときは ID の順
+   */
+  private fallbackCategory(ctx: PatientContext | null, slots: ReturnType<typeof slotValues>, seed: number | undefined): Selection[] {
+    const list = this.index.content.templates
+      .filter((t) => t.role === 'fallbackCategory')
+      .sort((a, b) => (a.id < b.id ? -1 : 1))
+      .flatMap((t) => this.single(t, ctx, slots, 'fallbackCategory'));
+    const [first] = list;
+    if (!first) return [];
+    const from = seed === undefined ? 0 : (seed >>> 0) % list.length;
+    const [head, ...rest] = [...list.slice(from), ...list.slice(0, from)];
+    return [{ ...head!, next: rest.map(({ next: _n, rank: _r, ...c }) => (void _n, void _r, c)) }];
   }
 
   private roleTemplate(role: Template['role']): Template | undefined {
@@ -146,7 +163,8 @@ export class Engine {
     const repeatCount = categoryId ? (memo.categoryCounts[categoryId] ?? 0) + 1 : 1;
 
     // 4. 感情
-    const emotion = estimateEmotion(this.index, utterance, categoryId, {
+    // 場面がわからないときは、当て推量の場面から気持ちを決めない（P45-01）
+    const emotion = estimateEmotion(this.index, utterance, lowConfidence ? null : categoryId, {
       nonverbal,
       voice: input.voice,
       emotionHints: input.emotionHints,
@@ -155,7 +173,7 @@ export class Engine {
 
     // 5. 本人の言葉
     const keywords = input.method === 'quick' ? [] : extractPatientWords(utterance, { avoidTopics }).slice(0, 3);
-    const slots = slotValues(ctx, tod, keywords[0], now);
+    const slots = slotValues(ctx, tod, keywords[0], now, keywords.find(isPersonWord));
 
     // 直前に使った文への反応を、今の感情から推定して流れの採点に使う
     const memoNow: ConversationMemo = { ...memo, lastReaction: inferReaction(memo.turns[memo.turns.length - 1], emotion) };
@@ -166,6 +184,7 @@ export class Engine {
     const sel: SelectInput = {
       categoryId: categoryId ?? 'COMMON',
       canonical,
+      spoken: input.method === 'quick' ? '' : unifySpelling(utterance),
       queryVector: input.queryVector,
       emotion,
       tod,
@@ -187,7 +206,7 @@ export class Engine {
       }
     } else if (lowConfidence) {
       fallback = 'category';
-      selections = this.single(this.roleTemplate('fallbackCategory'), ctx, slots, 'fallbackCategory');
+      selections = this.fallbackCategory(ctx, slots, input.seed);
     } else {
       const ranked = rankCandidates(this.index, sel, cfg);
       const leadTypes = (this.index.content.emotions.find((e) => e.id === emotion.id)?.leadTypes ?? []) as ResponseType[];
@@ -201,7 +220,7 @@ export class Engine {
       if (selections.length === 0) {
         noMatch = true;
         fallback = 'category';
-        selections = this.single(this.roleTemplate('fallbackCategory'), ctx, slots, 'fallbackCategory');
+        selections = this.fallbackCategory(ctx, slots, input.seed);
       }
     }
 

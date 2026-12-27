@@ -3,7 +3,7 @@
 exports[`analyze（語の一致だけ。埋め込みなし） > 仕様9章の形式で出力できる 1`] = `
 {
   "category": {
-    "confidence": 0.9976,
+    "confidence": 0.9765,
     "label": "お家が気になる",
   },
   "emotion": {
@@ -22,10 +22,10 @@ exports[`analyze（語の一致だけ。埋め込みなし） > 仕様9章の形
   "risk": "none",
   "selections": [
     {
-      "next": "T001",
-      "reason": "timeOfDay",
-      "template_id": "T1181",
-      "text": "夕方になると日が落ちて寂しくなりますよね",
+      "next": "T002",
+      "reason": "patientWords",
+      "template_id": "T001",
+      "text": "田舎の家が気になるんですね",
       "type": "empathy",
     },
     {

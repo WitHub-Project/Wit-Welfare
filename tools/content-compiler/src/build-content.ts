@@ -32,6 +32,7 @@ import { coverageReport, reviewReport } from './report';
 import { buildEmbeddingIndex, loadEmbedder, modelsAvailable } from './embed-index';
 import { fileEntry, readModelsManifest, signRelease, type ReleaseManifest } from './release';
 import { mergeValidation180, type Validation180Map } from './validation180';
+import { applyResponseTable, type ResponseTable } from './response-table';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
 const SRC = resolve(ROOT, 'content/source');
@@ -84,7 +85,7 @@ export async function buildContent(channel: 'demo' | 'production'): Promise<{ bu
     'display-labels.json',
   );
   let categories = parseCategories(sheet('②発話カテゴリ'), labels.categories, log);
-  const emotions = parseEmotions(sheet('②感情'), labels.emotions, log);
+  let emotions = parseEmotions(sheet('②感情'), labels.emotions, log);
   const scenes = parseScenes(sheet('③介護場面'));
   const behaviors = parseBehaviors(sheet('③行動'));
   let templates = parseTemplates(
@@ -110,6 +111,12 @@ export async function buildContent(channel: 'demo' | 'production'): Promise<{ bu
   );
   ({ categories, templates, utteranceDict, advices, consultDict } = v180);
   log.warn('180例版', `定型文${v180.added.templates}・カテゴリの例${v180.added.examples}・辞書${v180.added.dict}・アドバイス${v180.added.advices}・相談の辞書${v180.added.consult}を足しました（同じ文・差し込めない文${v180.added.skipped}件は除外）`);
+  // 会話の対応表の見直し（P45-01）：声かけを出す条件、場面の例、言いかえ辞書を重ねる
+  ({ categories, emotions, templates, utteranceDict } = applyResponseTable(
+    { categories, emotions, templates, utteranceDict },
+    omitComment(readJson<ResponseTable>('response-table.draft.json')),
+    log,
+  ));
   advices = respectfulTitles(advices, behaviors, log);
   // 一覧にない、場面・行動の基本の言葉（P2-12 の原案）
   const extra = readJson<{ terms: Omit<ConsultDictEntry, 'adviceIds' | 'note'>[] }>('consult-terms.json').terms;
