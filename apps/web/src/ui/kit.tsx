@@ -115,13 +115,14 @@ export function Toggle({ label, checked, onChange }: { label: string; checked: b
   );
 }
 
-export function Chip({ selected, onClick, children }: { selected?: boolean; onClick?: () => void; children: ReactNode }) {
+/** compact は聞き取りの画面用（P44-01）：余白だけを詰め、押す場所は 45px を保つ */
+export function Chip({ selected, onClick, children, compact }: { selected?: boolean; onClick?: () => void; children: ReactNode; compact?: boolean }) {
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`min-h-11 rounded-full border-2 px-4 text-sm font-bold ${
+      className={`${compact ? 'min-h-10 px-3' : 'min-h-11 px-4'} rounded-full border-2 text-sm font-bold ${
         selected ? 'border-brand bg-brand text-white' : 'border-black/15 bg-white text-ink dark:border-white/20 dark:bg-[#1c2421] dark:text-[#e8ece9]'
       }`}
     >

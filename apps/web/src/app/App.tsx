@@ -177,21 +177,23 @@ function TopBar() {
     };
   }, []);
   const home = loc.pathname === '/';
+  // 聞き取りの画面では、声かけの場所を広く取るため小さくする（P44-01）
+  const compact = loc.pathname === '/support' || loc.pathname === '/quick';
   return (
     <header
       ref={ref}
       data-top-bar
       className="no-print sticky top-0 z-30 border-b border-black/10 bg-paper/95 backdrop-blur dark:border-white/10 dark:bg-[#121816]/95"
     >
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-2">
+      <div className={`mx-auto flex max-w-3xl items-center justify-between gap-3 ${compact ? 'px-3 py-1' : 'px-4 py-2'}`}>
         {/* ホーム以外では画面の見出し（h1）がほかにあるので、アプリ名は見出しにしない */}
-        <AppTitle heading={home} />
-        <div className="flex flex-col items-end gap-1">
+        <AppTitle heading={home} size={compact ? 'sm' : 'md'} />
+        <div className={`flex flex-col items-end ${compact ? '' : 'gap-1'}`}>
           {/* ロゴを押すとホームへ（P16-01）。ロック・初回の画面はルーターの外なので、ここだけでリンクにする */}
           <Link to="/" aria-label={M.t12 /* ホームへ */} className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-            <BrandLogo className="h-6 sm:h-8" />
+            <BrandLogo className={compact ? 'h-5' : 'h-6 sm:h-8'} />
           </Link>
-          <span className="text-sm text-ink/70 dark:text-white/70">{user?.displayName}{M.t06 /* さん */}</span>
+          <span className={`${compact ? 'text-xs leading-tight' : 'text-sm'} text-ink/70 dark:text-white/70`}>{user?.displayName}{M.t06 /* さん */}</span>
         </div>
       </div>
     </header>

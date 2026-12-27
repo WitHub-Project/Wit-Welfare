@@ -92,9 +92,9 @@ export function SelectionCard({
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
   return (
-    <article className={`rounded-2xl px-4 py-3 ring-2 ${st.ring} ${st.bg} ${used ? 'outline-4 outline-brand outline-offset-2' : ''}`} aria-label={fmt(M.t02 /* {0}の声かけ */, RESPONSE_TYPE_LABEL[sel.type])}>
-      <div className="flex items-center gap-2 text-sm font-bold">
-        <span className={`rounded-full bg-white px-2 py-0.5 dark:bg-black/30 ${st.fg}`}>
+    <article className={`rounded-xl px-3 py-1.5 ring-2 ${st.ring} ${st.bg} ${used ? 'outline-4 outline-brand outline-offset-2' : ''}`} aria-label={fmt(M.t02 /* {0}の声かけ */, RESPONSE_TYPE_LABEL[sel.type])}>
+      <div className="flex items-center gap-2 text-xs font-bold">
+        <span className={`shrink-0 rounded-full bg-white px-2 py-0.5 dark:bg-black/30 ${st.fg}`}>
           <span aria-hidden>{st.icon} </span>
           {RESPONSE_TYPE_LABEL[sel.type]}
         </span>
@@ -111,7 +111,7 @@ export function SelectionCard({
         role="group"
         aria-label={fmt(M.t22 /* {0}の候補（左右にスライド） */, RESPONSE_TYPE_LABEL[sel.type])}
         tabIndex={0}
-        className="-mx-1 mt-1 flex rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mx-1 mt-0.5 flex rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {slides.map((c, i) => {
           const tpl = content.templates.find((x) => x.id === c.templateId);
@@ -126,16 +126,17 @@ export function SelectionCard({
               data-current={current}
               className="w-full shrink-0 snap-center snap-always px-1"
             >
-              <p data-slide-text className="text-xl font-bold leading-snug">{c.text}</p>
-              {tpl?.deliveryNote && <p className="mt-1 text-sm text-ink/70 dark:text-white/70">{M.t03 /* 伝え方： */}{tpl.deliveryNote}</p>}
-              {c.usedPatientWords && <p className="mt-1 text-xs text-ink/75 dark:text-white/75">（{t.support.patientWords}{M.t04 /* を差し込んでいます） */}</p>}
+              <p data-slide-text className="text-lg font-bold leading-snug sm:text-xl">{c.text}</p>
+              {tpl?.deliveryNote && <p className="mt-0.5 text-xs text-ink/70 dark:text-white/70">{M.t03 /* 伝え方： */}{tpl.deliveryNote}</p>}
+              {c.usedPatientWords && <p className="mt-0.5 text-xs text-ink/75 dark:text-white/75">（{t.support.patientWords}{M.t04 /* を差し込んでいます） */}</p>}
             </div>
           );
         })}
       </div>
-      {/* 枠の高さを抑えるため、「この声かけを使う」と ◀ ▶ を1行に並べる（P16-05）。押す場所の大きさは変えない */}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+      {/* 枠の高さを抑えるため、「この声かけを使う」と ◀ ▶ を1行に並べる（P16-05）。スマホの幅でも1行に収まるよう小さくし、押す場所は 45px を保つ（P44-01） */}
+      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <Button
+          size="sm"
           variant={used ? 'primary' : 'secondary'}
           onClick={() => {
             // 指で送った直後（止まりきる前）でも、見えている文を使う
@@ -149,11 +150,12 @@ export function SelectionCard({
           {used ? `✓ ${t.support.used}` : t.support.useThis}
         </Button>
         {total > 1 && (
-          <div className="flex items-center gap-1" title={fmt(M.t21 /* 左右にスライドすると、ほかの候補（{0}件）を見られます */, total - 1)}>
-            <Button variant="ghost" className="!px-4 text-xl" onClick={() => onRotate(-1)} disabled={disabled} aria-label={M.t20 /* 前の候補 */}>
+          <div className="flex items-center" title={fmt(M.t21 /* 左右にスライドすると、ほかの候補（{0}件）を見られます */, total - 1)}>
+            <Button size="sm" variant="ghost" className="min-w-11 !text-lg" onClick={() => onRotate(-1)} disabled={disabled} aria-label={M.t20 /* 前の候補 */}>
               ◀
             </Button>
-            <span className="flex items-center gap-1" aria-hidden>
+            {/* 点は「1 / 6」と同じことを表すので、スマホの幅では省く（P44-01） */}
+            <span className="hidden items-center gap-1 sm:flex" aria-hidden>
               {slides.map((c, i) => (
                 <span key={c.templateId} className={`h-2 w-2 rounded-full ${i === pos ? 'bg-ink dark:bg-white' : 'bg-black/20 dark:bg-white/30'}`} />
               ))}
@@ -161,7 +163,7 @@ export function SelectionCard({
             <span className="min-w-10 text-center text-sm font-bold text-ink/75 dark:text-white/75" aria-live="polite">
               {fmt(M.t18 /* {0} / {1} */, pos + 1, total)}
             </span>
-            <Button variant="ghost" className="!px-4 text-xl" onClick={() => onRotate(1)} disabled={disabled} aria-label={t.support.next /* 次の候補 */}>
+            <Button size="sm" variant="ghost" className="min-w-11 !text-lg" onClick={() => onRotate(1)} disabled={disabled} aria-label={t.support.next /* 次の候補 */}>
               ▶
             </Button>
           </div>
@@ -184,9 +186,9 @@ export function AdvicePanel({
   const [checked, setChecked] = useState<string[]>([]);
   const [helpful, setHelpful] = useState<boolean | null>(null);
   return (
-    <Card>
+    <Card className="!px-3 !py-1">
       <details onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && onLog?.({ opened: true })}>
-        <summary className="cursor-pointer text-lg font-bold">
+        <summary className="cursor-pointer py-2 font-bold">
           📋 {t.support.adviceTitle}：{a.title}
         </summary>
         <AdviceBody advice={a} content={content} checked={checked} onCheck={(c) => {

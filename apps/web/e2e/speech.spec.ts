@@ -49,18 +49,18 @@ test('モデルを取得し、録音の声から声かけが出る', async ({ pa
   // （押した時点で話の途中だった本人の区間は、そこで区切って文字にする）
   await page.getByRole('button', { name: /話す（介護者）/ }).dispatchEvent('pointerdown', { pointerId: 1 });
   await page.waitForTimeout(1500);
-  const before = await page.locator('p.text-xl').first().textContent();
+  const before = await page.locator('[data-utterance]').first().textContent();
   await page.waitForTimeout(4000);
-  expect(await page.locator('p.text-xl').first().textContent()).toBe(before);
+  expect(await page.locator('[data-utterance]').first().textContent()).toBe(before);
   await page.getByRole('button', { name: /話す（介護者）/ }).dispatchEvent('pointerup', { pointerId: 1 });
 
   // 「開始」は聞き取り中に「一時停止」に替わり、止めると「開始」に戻る（P12-01）。止めている間の声は文字にしない
   await page.getByRole('button', { name: '聞き取りを一時停止' }).click();
   await expect(page.getByRole('button', { name: '聞き取り開始' })).toBeVisible();
   await page.waitForTimeout(1500);
-  const paused = await page.locator('p.text-xl').first().textContent();
+  const paused = await page.locator('[data-utterance]').first().textContent();
   await page.waitForTimeout(4000);
-  expect(await page.locator('p.text-xl').first().textContent()).toBe(paused);
+  expect(await page.locator('[data-utterance]').first().textContent()).toBe(paused);
   await page.getByRole('button', { name: '聞き取り開始' }).click();
   await expect(page.getByRole('button', { name: '聞き取りを一時停止' })).toBeVisible({ timeout: 60_000 });
 

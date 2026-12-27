@@ -86,6 +86,45 @@ test('文字で入力すると、話の内容に合う声かけと対応のポ�
   await page.getByRole('button', { name: '評価せずに終える' }).click();
 });
 
+test('聞き取りの画面：スマホの幅で、声かけの文と「この声かけを使う」が上下の帯に隠れず1画面に収まる（P44-01）', async ({ page }) => {
+  // iPhone の Safari で、下の帯が出ているときの大きさ
+  await page.setViewportSize({ width: 390, height: 645 });
+  await setupWithPatient(page);
+  await page.getByRole('button', { name: /聞き取り開始/ }).click();
+  await page.getByPlaceholder('ご本人の言葉を文字で入力').fill('家に帰りたい');
+  await page.getByRole('button', { name: '選ぶ' }).click();
+  const cards = page.getByRole('article');
+  await expect(cards).toHaveCount(3);
+  await expect(page.getByRole('region', { name: '声かけの候補' })).toHaveAttribute('aria-busy', 'false');
+  const nav = page.getByRole('navigation', { name: '話す人の切り替え' });
+  const header = page.locator('header').filter({ has: page.getByRole('button', { name: '終了' }) });
+  // いちばん上の候補を帯のすぐ下に出すと、2枚目まで、文も「この声かけを使う」も帯に隠れない
+  await cards.first().evaluate((el) => {
+    const h = [...document.querySelectorAll('header')].at(-1)!;
+    window.scrollBy(0, el.getBoundingClientRect().top - h.getBoundingClientRect().bottom - 8);
+  });
+  const top = async () => (await header.boundingBox())!;
+  const navBox = (await nav.boundingBox())!;
+  for (const i of [0, 1]) {
+    const box = (await cards.nth(i).boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual((await top()).y + (await top()).height - 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(navBox.y + 1);
+  }
+  // 横にはみ出さず、押す場所は 44px を切らない。下の段は 64px 以上
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  for (const b of await page.locator('main button:visible, header button:visible').all()) {
+    const r = (await b.boundingBox())!;
+    expect(Math.min(r.width, r.height)).toBeGreaterThanOrEqual(44);
+  }
+  for (const b of await nav.getByRole('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(64);
+  // 幅 320px（拡大表示の iPhone など）でも、下の段のボタンが画面の外に出ない
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const b of await nav.getByRole('button').all()) {
+    const r = (await b.boundingBox())!;
+    expect(r.x + r.width).toBeLessThanOrEqual(320);
+  }
+});
+
 test('痛みの言葉で緊急の通知が全画面に出る（12.1）', async ({ page }) => {
   await setupWithPatient(page);
   await page.getByRole('button', { name: /聞き取り開始/ }).click();

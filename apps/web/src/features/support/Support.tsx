@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatBytes } from '../../db/storage';
 import { useNavigate } from 'react-router';
 import { INTENSITY_LABEL, OUTCOME_LABEL, type Outcome } from '@yorisoi/shared';
@@ -21,9 +21,29 @@ import { fmt } from '../../messages/ja';
 /** 畳んだ項目の見出し：「▼ 選び直す」と同じく線で囲む（P16-05） */
 /** 「場面を直す」「表情・様子」の開け閉めのボタン。横に同じ大きさで並べる（P17-01） */
 const TOGGLE_BOX =
-  'flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border-2 border-black/15 px-3 py-1 text-sm font-bold dark:border-white/20';
+  'flex min-h-10 w-full items-center justify-center gap-1 rounded-xl border-2 border-black/15 px-2 py-1 text-sm font-bold dark:border-white/20';
 
 type SpeechState ='off' | 'loading' | 'on' | 'paused' | 'missing' | 'denied' | 'error';
+
+/**
+ * 下の段のボタンの見出し（P44-01）：絵と名前を1行目に、「（介護者）」などの補足を2行目に置き、ボタンの高さを 64px に抑える。
+ * 文字は 19px の太字のまま（白い文字と「アシスト」の金色の差が、大きな文字の基準 3:1 で足りる大きさ）
+ */
+function BarLabel({ icon, label }: { icon: string; label: string }) {
+  const at = label.indexOf('（');
+  return (
+    <>
+      <span className="flex items-center gap-1 whitespace-nowrap">
+        {/* 幅の狭い画面（拡大表示の iPhone など）では、名前が切れないよう絵を省く */}
+        <span aria-hidden className="text-base max-[359px]:hidden">{icon}</span>
+        {at < 0 ? label : label.slice(0, at)}
+      </span>
+      {at >= 0 && <span className="whitespace-nowrap">{label.slice(at)}</span>}
+    </>
+  );
+}
+const BAR_BUTTON =
+  'flex min-h-[64px] min-w-0 flex-1 select-none flex-col items-center justify-center rounded-xl px-1 text-[1.0625rem] font-bold leading-tight text-white sm:min-h-[72px] sm:text-xl';
 
 /** 押している間だけ、またはタップで切り替える（設定 F-12） */
 function HoldButton({
@@ -32,7 +52,8 @@ function HoldButton({
   idle,
   onStart,
   onEnd,
-  children,
+  icon,
+  label,
   className = '',
 }: {
   hold: boolean;
@@ -41,7 +62,8 @@ function HoldButton({
   idle?: () => void;
   onStart: () => void;
   onEnd: () => void;
-  children: ReactNode;
+  icon: string;
+  label: string;
   className?: string;
 }) {
   const down = useRef(false);
@@ -55,7 +77,8 @@ function HoldButton({
     <button
       type="button"
       aria-pressed={active}
-      className={`flex min-h-24 flex-1 select-none flex-col items-center justify-center gap-1 rounded-2xl px-2 text-lg font-bold leading-tight text-white touch-none sm:text-xl ${active ? 'ring-4 ring-white/80 brightness-110' : ''} ${className}`}
+      aria-label={label}
+      className={`${BAR_BUTTON} touch-none ${active ? 'ring-4 ring-white/80 brightness-110' : ''} ${className}`}
       onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
         if (!hold) return;
@@ -82,7 +105,7 @@ function HoldButton({
         if (hold && (e.key === ' ' || e.key === 'Enter')) end();
       }}
     >
-      {children}
+      <BarLabel icon={icon} label={label} />
     </button>
   );
 }
@@ -459,12 +482,13 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
   const nonverbalPanel = nonverbalOpen && (
     <div id="nonverbal-panel">
       {(['face', 'behavior'] as const).map((g) => (
-        <div key={g} className="mt-2 flex flex-wrap gap-2">
+        <div key={g} className="mt-2 flex flex-wrap gap-1.5">
           {c.nonverbal
             .filter((n) => n.group === g)
             .map((n) => (
               <Chip
                 key={n.id}
+                compact
                 selected={nonverbal.includes(n.id)}
                 onClick={() => pickNonverbal(nonverbal.includes(n.id) ? nonverbal.filter((x) => x !== n.id) : [...nonverbal, n.id], voice)}
               >
@@ -473,10 +497,10 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
             ))}
         </div>
       ))}
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-2 flex items-center gap-1.5">
         <span className="text-sm font-bold">{t.support.voiceStrength}</span>
         {(['calm', 'strong'] as const).map((v) => (
-          <Chip key={v} selected={voice === v} onClick={() => pickNonverbal(nonverbal, voice === v ? undefined : v)}>
+          <Chip key={v} compact selected={voice === v} onClick={() => pickNonverbal(nonverbal, voice === v ? undefined : v)}>
             {v === 'calm' ? t.support.calm : t.support.strong}
           </Chip>
         ))}
@@ -484,7 +508,7 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
     </div>
   );
   const nonverbalPicked = !nonverbalOpen && (nonverbal.length > 0 || voice) && (
-    <p className="mt-2 text-sm text-ink/75 dark:text-white/75">
+    <p className="mt-1 text-xs text-ink/75 dark:text-white/75">
       {[
         ...nonverbal.map((id) => c.nonverbal.find((n) => n.id === id)?.label ?? id),
         ...(voice ? [t.support.voiceStrength + fmt(M.t34 /* ：{0} */, voice === 'calm' ? t.support.calm : t.support.strong)] : []),
@@ -493,39 +517,42 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
   );
 
   return (
-    <div className="min-h-dvh pb-48">
-      <header className="no-print sticky top-[var(--top-bar-h,0px)] z-10 space-y-2 border-b border-black/10 bg-paper/95 px-3 py-2 backdrop-blur dark:border-white/10 dark:bg-[#121816]/95">
-        <div className="min-w-0">
-          <p className="truncate text-lg font-bold">{s.patient.callName}{M.t05 /* さん */}</p>
-          {speech === 'paused' && (
-            <p className="text-xs" role="status" aria-live="polite">
-              {statusText}
-            </p>
-          )}
-          {speech === 'on' && (
-            <p className="flex items-center gap-2 text-xs" role="status" aria-live="polite">
-              <span className={`inline-block size-2.5 rounded-full ${speaking ? 'bg-red-600' : 'bg-green-600'}`} aria-hidden />
-              {statusText}
-              <span className="inline-block h-1.5 w-20 overflow-hidden rounded bg-black/10 dark:bg-white/10" aria-hidden>
-                <span className="block h-full bg-brand" style={{ width: `${Math.min(100, Math.round(Math.sqrt(level) * 300))}%` }} />
-              </span>
-            </p>
-          )}
-        </div>
-        {/* 開始⇆一時停止は下の段に移した（P14-01）。クイック・終了は同じ幅で並べる */}
-        <div className="grid grid-cols-2 gap-2">
-          <Button size="lg" variant="secondary" className="whitespace-nowrap !px-1 !text-base sm:!text-lg" onClick={() => setQuickMode(!quick)} aria-label={quick ? M.t07 /* 声で入力する */ : t.support.toQuick}>
-            {quick ? M.t08 /* 🎙️ 声 */ : M.t09 /* 👆 クイック */}
-          </Button>
-          <Button size="lg" variant="danger" className="whitespace-nowrap !px-1 !text-base sm:!text-lg" onClick={() => setRating(true)}>
-            {t.support.end}
-          </Button>
+    <div className="min-h-dvh pb-32">
+      <header className="no-print sticky top-[var(--top-bar-h,0px)] z-10 border-b border-black/10 bg-paper/95 px-3 py-1 backdrop-blur dark:border-white/10 dark:bg-[#121816]/95">
+        {/* 名前・状態と、クイック・終了を1行に並べる（P44-01） */}
+        <div className="mx-auto flex max-w-3xl items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-bold leading-tight">{s.patient.callName}{M.t05 /* さん */}</p>
+            {speech === 'paused' && (
+              <p className="text-xs leading-tight" role="status" aria-live="polite">
+                {statusText}
+              </p>
+            )}
+            {speech === 'on' && (
+              <p className="flex items-center gap-1.5 text-xs leading-tight" role="status" aria-live="polite">
+                <span className={`inline-block size-2.5 shrink-0 rounded-full ${speaking ? 'bg-red-600' : 'bg-green-600'}`} aria-hidden />
+                {statusText}
+                <span className="inline-block h-1.5 max-w-20 flex-1 overflow-hidden rounded bg-black/10 dark:bg-white/10" aria-hidden>
+                  <span className="block h-full bg-brand" style={{ width: `${Math.min(100, Math.round(Math.sqrt(level) * 300))}%` }} />
+                </span>
+              </p>
+            )}
+          </div>
+          {/* 開始⇆一時停止は下の段に移した（P14-01） */}
+          <div className="flex shrink-0 gap-2">
+            <Button size="sm" variant="secondary" className="whitespace-nowrap !rounded-xl" onClick={() => setQuickMode(!quick)} aria-label={quick ? M.t07 /* 声で入力する */ : t.support.toQuick}>
+              {quick ? M.t08 /* 🎙️ 声 */ : M.t09 /* 👆 クイック */}
+            </Button>
+            <Button size="sm" variant="danger" className="min-w-18 whitespace-nowrap !rounded-xl" onClick={() => setRating(true)}>
+              {t.support.end}
+            </Button>
+          </div>
         </div>
       </header>
 
       {s.alert && <EmergencyAlert alert={s.alert} onResolve={(r) => void s.resolveAlert(r)} />}
 
-      <main className="mx-auto max-w-3xl space-y-4 p-4">
+      <main className="mx-auto max-w-3xl space-y-2 p-2">
         {speech === 'loading' && <Banner>{t.support.loadingSpeech}</Banner>}
         {speech === 'missing' && <SpeechSetup onReady={() => void startListening()} />}
         {notice && (
@@ -554,7 +581,7 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
 
         {/* 聞き取る前は、表情・様子だけを出す（クイック入力・聞き取った言葉より上。P16-05）。聞き取ったら「場面を直す」の横へ（P17-01） */}
         {!out && (
-          <Card className="!py-3">
+          <Card className="!p-2">
             <div className="grid grid-cols-2 gap-2">{nonverbalToggle}</div>
             {nonverbalPanel}
             {nonverbalPicked}
@@ -562,8 +589,8 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
         )}
 
         {quick && !quickOpen && (
-          <Card>
-            <button type="button" className="flex min-h-12 w-full items-center justify-between gap-3 text-left" aria-expanded={false} onClick={() => setQuickOpen(true)}>
+          <Card className="!px-3 !py-1">
+            <button type="button" className="flex min-h-10 w-full items-center justify-between gap-3 text-left" aria-expanded={false} onClick={() => setQuickOpen(true)}>
               <span className="font-bold">
                 {t.home.quick}
                 {quickPicked ? fmt(M.t34 /* ：{0} */, quickPicked) : ''}
@@ -573,14 +600,13 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
           </Card>
         )}
         {quick && quickOpen && (
-          <Card>
-            <h2 className="mb-2 font-bold">{t.home.quick}{M.t12 /* ：近いものを選んでください */}</h2>
+          <Card className="!px-3 !py-2">
+            <h2 className="mb-1.5 text-sm font-bold">{t.home.quick}{M.t12 /* ：近いものを選んでください */}</h2>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {settings.quickButtons.map((b) => (
                 <Button
                   key={b.categoryId + b.label}
-                  size="lg"
-                  className="!text-base"
+                  className="!rounded-xl !px-2 leading-tight"
                   disabled={s.busy}
                   onClick={() => {
                     setQuickPicked(b.label);
@@ -596,27 +622,32 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
         )}
 
         {out && (
-          <Card>
-            <p className="text-sm text-ink/75 dark:text-white/75">
-              {turn.input.method === 'quick' ? M.t13 /* クイック入力 */ : turn.input.method === 'assist' ? M.t14 /* 復唱から */ : M.t15 /* 聞き取った言葉 */}
-            </p>
-            {out.utterance && <p className="text-xl">「{out.utterance}」</p>}
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-              <span className="rounded-full bg-brand-soft px-3 py-1 font-bold dark:bg-white/10">{categoryName(c, out.category?.id)}</span>
-              <span className="rounded-full bg-black/5 px-3 py-1 dark:bg-white/10">
-                {M.t16 /* 気持ち： */}{c.emotions.find((e) => e.id === out.emotion.id)?.displayName}（{INTENSITY_LABEL[out.emotion.intensity]}）
-              </span>
-              {out.repeatCount >= 2 && <span className="rounded-full bg-black/5 px-3 py-1 dark:bg-white/10">{out.repeatCount}{M.t17 /* 回目 */}</span>}
-              <Button size="sm" variant="ghost" onClick={() => void s.caregiverFix()}>
+          <Card className="!px-3 !py-1.5">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <p className="text-xs text-ink/75 dark:text-white/75">
+                {turn.input.method === 'quick' ? M.t13 /* クイック入力 */ : turn.input.method === 'assist' ? M.t14 /* 復唱から */ : M.t15 /* 聞き取った言葉 */}
+              </p>
+              {out.utterance && <p data-utterance className="text-lg leading-snug sm:text-xl">「{out.utterance}」</p>}
+            </div>
+            {/* 場面・気持ちを左に、「介護者の発言だった」を右に置き、1段で済ませる（P44-01） */}
+            <div className="mt-0.5 mb-1.5 flex items-center justify-between gap-1 text-xs">
+              <div className="flex min-w-0 flex-wrap items-center gap-1">
+                <span className="rounded-full bg-brand-soft px-2.5 py-0.5 font-bold dark:bg-white/10">{categoryName(c, out.category?.id)}</span>
+                <span className="rounded-full bg-black/5 px-2.5 py-0.5 dark:bg-white/10">
+                  {M.t16 /* 気持ち： */}{c.emotions.find((e) => e.id === out.emotion.id)?.displayName}（{INTENSITY_LABEL[out.emotion.intensity]}）
+                </span>
+                {out.repeatCount >= 2 && <span className="rounded-full bg-black/5 px-2.5 py-0.5 dark:bg-white/10">{out.repeatCount}{M.t17 /* 回目 */}</span>}
+              </div>
+              <Button size="sm" variant="ghost" className="shrink-0 !px-2" onClick={() => void s.caregiverFix()}>
                 {t.support.caregiverFix}
               </Button>
             </div>
             {lowConfidence && (
-              <div className="mt-3 rounded-xl bg-amber-50 p-3 dark:bg-amber-950/40">
-                <p className="mb-2 text-sm font-bold">{t.support.lowConfidence}</p>
-                <div className="flex flex-wrap gap-2">
+              <div className="mb-1.5 rounded-xl bg-amber-50 px-1.5 py-1.5 dark:bg-amber-950/40">
+                <p className="mb-1 text-xs font-bold">{t.support.lowConfidence}</p>
+                <div className="flex flex-wrap gap-1.5">
                   {out.topCategories.map((g) => (
-                    <Chip key={g.id} onClick={() => void s.redo({ categoryOverride: g.id })}>
+                    <Chip key={g.id} compact onClick={() => void s.redo({ categoryOverride: g.id })}>
                       {categoryName(c, g.id)}
                     </Chip>
                   ))}
@@ -624,7 +655,7 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
               </div>
             )}
             {/* 「場面を直す」の横に「表情・様子」を同じ大きさで並べる（P17-01）。開いた中身は2つの下に広げる */}
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 className={TOGGLE_BOX}
@@ -641,12 +672,13 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
               {nonverbalToggle}
             </div>
             {categoryFixOpen && (
-              <div id="category-fix-panel" className="mt-2 flex flex-wrap gap-2">
+              <div id="category-fix-panel" className="mt-2 flex flex-wrap gap-1.5">
                 {c.categories
                   .filter((x) => !x.emergency)
                   .map((x) => (
                     <Chip
                       key={x.id}
+                      compact
                       selected={out.category?.id === x.id}
                       onClick={() => {
                         // 選んだら畳む（P16-05）
@@ -665,13 +697,13 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
         )}
 
         {out?.hint && (
-          <p className="rounded-xl bg-brand-soft px-4 py-2 text-sm dark:bg-white/10">
+          <p className="rounded-xl bg-brand-soft px-3 py-1.5 text-sm leading-snug dark:bg-white/10">
             💡 {t.support.hint}：{out.hint.content}
           </p>
         )}
 
         {turn && (
-          <section aria-label={M.t18 /* 声かけの候補 */} className="space-y-3" aria-busy={s.busy}>
+          <section aria-label={M.t18 /* 声かけの候補 */} className="space-y-2" aria-busy={s.busy}>
             {turn.selections.map((sel) => (
               <SelectionCard
                 key={sel.rank}
@@ -692,9 +724,9 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
         {/* 前の対応（5件まで）を横にスライドして振り返る（P16-03） */}
         <PastTurns past={s.past} content={c} />
 
-        {!turn && !quick && speech === 'on' && <p className="py-8 text-center text-xl text-ink/75 dark:text-white/75">{t.support.listening}…</p>}
+        {!turn && !quick && speech === 'on' && <p className="py-4 text-center text-lg text-ink/75 dark:text-white/75">{t.support.listening}…</p>}
 
-        <Card>
+        <Card className="!p-2">
           <form
             className="flex gap-2"
             onSubmit={(e) => {
@@ -704,16 +736,16 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
               setText('');
             }}
           >
-            <label className="flex-1">
+            <label className="min-w-0 flex-1">
               <span className="sr-only">{t.support.textInput}</span>
               <input
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder={M.t22 /* ご本人の言葉を文字で入力 */}
-                className="min-h-12 w-full rounded-xl border-2 border-black/15 bg-white px-3 dark:border-white/20 dark:bg-[#121816]"
+                className="min-h-10 w-full rounded-xl border-2 border-black/15 bg-white px-2.5 dark:border-white/20 dark:bg-[#121816]"
               />
             </label>
-            <Button type="submit" variant="primary" disabled={s.busy || !text.trim()}>
+            <Button type="submit" size="sm" variant="primary" className="!rounded-xl !px-4" disabled={s.busy || !text.trim()}>
               {t.support.send}
             </Button>
           </form>
@@ -721,27 +753,20 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
       </main>
 
       {/* 話す・アシストは、聞き取りの状態によらず出す。聞き取り前に押すと聞き取りを始める（P11-02）。アシストは押したらその状態で始め、終えたら一時停止する（P15-04） */}
-      <nav className="no-print fixed inset-x-0 bottom-0 z-10 bg-paper p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-2px_8px_rgba(0,0,0,0.08)] dark:bg-[#121816]" aria-label={M.t23 /* 話す人の切り替え */}>
-        {speech !== 'on' && <p className="mb-2 text-center text-sm text-ink/75 dark:text-white/75">{M.t33 /* 押すと聞き取りを始めます */}</p>}
+      <nav className="no-print fixed inset-x-0 bottom-0 z-10 bg-paper p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-2px_8px_rgba(0,0,0,0.08)] dark:bg-[#121816]" aria-label={M.t23 /* 話す人の切り替え */}>
+        {speech !== 'on' && <p className="mb-1 text-center text-xs text-ink/75 dark:text-white/75">{M.t33 /* 押すと聞き取りを始めます */}</p>}
         <div className="mx-auto flex max-w-3xl gap-2">
-          <HoldButton hold={settings.talkMode === 'hold'} active={mode === 'caregiver'} idle={idle} onStart={() => void holdStart('caregiver')} onEnd={() => void holdEnd()} className="bg-caregiver">
-            <span aria-hidden className="text-2xl">🗣️</span>
-            {t.support.talk}
-          </HoldButton>
-          <HoldButton hold={settings.assistMode === 'hold'} active={mode === 'assist'} onStart={assistStart} onEnd={() => void holdEnd()} className="bg-assist">
-            <span aria-hidden className="text-2xl">🔁</span>
-            {t.support.assist}
-          </HoldButton>
+          <HoldButton hold={settings.talkMode === 'hold'} active={mode === 'caregiver'} idle={idle} onStart={() => void holdStart('caregiver')} onEnd={() => void holdEnd()} icon="🗣️" label={t.support.talk} className="bg-caregiver" />
+          <HoldButton hold={settings.assistMode === 'hold'} active={mode === 'assist'} onStart={assistStart} onEnd={() => void holdEnd()} icon="🔁" label={t.support.assist} className="bg-assist" />
           {/* 「相談」の場所を、聞き取りの開始⇆一時停止にした（P14-01） */}
           <button
             type="button"
-            className={`flex min-h-24 flex-1 select-none flex-col items-center justify-center gap-1 rounded-2xl px-2 text-lg font-bold leading-tight text-white disabled:opacity-60 sm:text-xl ${speech === 'on' ? 'bg-ink dark:bg-white/25' : 'bg-brand'}`}
+            className={`${BAR_BUTTON} disabled:opacity-60 ${speech === 'on' ? 'bg-ink dark:bg-white/25' : 'bg-brand'}`}
             disabled={speech === 'loading'}
             onClick={() => void (speech === 'on' ? pauseListening() : startListening())}
             aria-label={speech === 'on' ? M.t38 /* 聞き取りを一時停止 */ : t.home.start}
           >
-            <span aria-hidden className="text-2xl">{speech === 'on' ? '⏸' : '🎙️'}</span>
-            {speech === 'on' ? M.t41 /* 一時停止 */ : M.t42 /* 開始 */}
+            <BarLabel icon={speech === 'on' ? '⏸' : '🎙️'} label={speech === 'on' ? M.t41 /* 一時停止 */ : M.t42 /* 開始 */} />
           </button>
         </div>
       </nav>

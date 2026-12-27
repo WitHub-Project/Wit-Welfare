@@ -7,17 +7,18 @@ export function BrandLogo({ className = 'h-7' }: { className?: string }) {
 
 /**
  * アプリ名とサブタイトル（P11-05）。大きさは画面ごとに変える。
+ * sm は聞き取りの画面の上部だけで使う（P44-01：声かけの場所を広く取る）。
  * 画面の見出し（h1）がほかにある画面では heading=false にして、見出しを2つにしない（P16-01）
  */
-export function AppTitle({ size = 'md', logo = false, heading = true }: { size?: 'md' | 'lg' | 'xl'; logo?: boolean; heading?: boolean }) {
-  const title = size === 'xl' ? 'text-3xl' : size === 'lg' ? 'text-2xl' : 'text-xl';
+export function AppTitle({ size = 'md', logo = false, heading = true }: { size?: 'sm' | 'md' | 'lg' | 'xl'; logo?: boolean; heading?: boolean }) {
+  const title = size === 'xl' ? 'text-3xl' : size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-base' : 'text-xl';
   const Name = heading ? 'h1' : 'p';
   return (
     <div className="space-y-2">
       {logo && <BrandLogo className={size === 'md' ? 'h-7' : 'h-10'} />}
       <div>
         <Name className={`${title} font-bold leading-tight text-brand dark:text-[#9fd1bf]`}>{APP_NAME}</Name>
-        <p className="text-sm font-bold tracking-wide text-ink/75 dark:text-white/75">{APP_SUBTITLE}</p>
+        <p className={`${size === 'sm' ? 'text-xs leading-tight' : 'text-sm'} font-bold tracking-wide text-ink/75 dark:text-white/75`}>{APP_SUBTITLE}</p>
       </div>
     </div>
   );

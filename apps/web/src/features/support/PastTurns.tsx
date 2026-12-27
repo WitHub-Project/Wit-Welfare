@@ -47,7 +47,7 @@ export function PastTurns({ past, content }: { past: Turn[]; content: ContentBun
 
   if (total === 0) return null;
   return (
-    <Card className="!p-3">
+    <Card className="!px-3 !py-2">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-bold">{fmt(M.t23 /* 前の対応（{0}件） */, total)}</h2>
         {total > 1 && (
@@ -84,13 +84,13 @@ export function PastTurns({ past, content }: { past: Turn[]; content: ContentBun
               data-current={i === pos}
               aria-label={fmt(M.t25, total - i)}
               aria-hidden={i !== pos}
-              className="w-full shrink-0 snap-center snap-always space-y-2 px-1"
+              className="w-full shrink-0 snap-center snap-always space-y-1.5 px-1"
             >
               <p className="text-sm text-ink/75 dark:text-white/75">
                 <span className="font-bold">{fmt(M.t25, total - i)}</span>
                 <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold dark:bg-white/10">{categoryName(content, out.category?.id)}</span>
               </p>
-              {said && <p className="text-lg font-bold">{said}</p>}
+              {said && <p className="font-bold">{said}</p>}
               <ul className="space-y-1">
                 {turn.selections.map((sel) => {
                   const st = typeStyle[sel.type];
