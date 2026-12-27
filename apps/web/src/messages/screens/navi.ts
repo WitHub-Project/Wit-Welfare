@@ -642,9 +642,7 @@ const insurance: readonly NaviSection[] = [
 const insuranceSources: readonly NaviSource[] = [
   { label: '厚生労働省「介護保険制度の概要」（令和7年7月）', url: 'https://www.mhlw.go.jp/content/001512842.pdf' },
   { label: '厚生労働省「『介護保険制度』について（40歳になられた方へ）」', url: 'https://www.mhlw.go.jp/content/12300000/001650883.pdf' },
-  { label: '厚生労働省「介護サービスの利用のしかた」（令和7年2月）', url: 'https://www.mhlw.go.jp/content/11909000/08.pdf' },
-  { label: '介護サービス情報公表システム「サービス利用までの流れ」', url: 'https://www.kaigokensaku.mhlw.go.jp/commentary/flow.html' },
-  { label: '介護サービス情報公表システム「サービスにかかる利用料」', url: 'https://www.kaigokensaku.mhlw.go.jp/commentary/fee.html' },
+  { label: '厚生労働省「介護を社会で支え合い、老後の不安を軽減しましょう」（介護保険制度の案内）', url: 'https://www.mhlw.go.jp/content/12300000/001564291.pdf' },
   { label: '社会保障審議会 介護保険部会（第143回）「介護保険制度の見直しに関する意見（案）」（令和8年12月）', url: 'https://www.mhlw.go.jp/content/12300000/001784589.pdf' },
   { label: '柏市「介護保険に加入されるかたと被保険者証」', url: 'https://www.city.kashiwa.lg.jp/kourei/kaigo/kaigohoken/shikumi/kanyu.html' },
   { label: '厚生労働省「障害福祉サービスの内容」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/shougaishahukushi/service/naiyou.html' },
@@ -665,6 +663,10 @@ const consult: readonly NaviSection[] = [
     paras: [
       '地域包括支援センターは、高齢の方の暮らしと介護の相談を受ける、市区町村の窓口です。相談は無料で、ご家族からの相談も受け付けています。保健師・社会福祉士・主任ケアマネジャーなどがいて、必要なサービスや手続きにつないでくれます。全国に5,487か所あります（2025年4月末）。',
       '離れて暮らす親のことを相談するときは、親が住んでいる地域のセンターに連絡します。',
+      '上の「国の検索ページ」が開けないときは、次の一覧からも探せます。',
+    ],
+    links: [
+      { label: '都道府県ごとの地域包括支援センターの一覧（厚生労働省のページ）', href: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/hukushi_kaigo/kaigo_koureisha/chiiki-houkatsu/index.html' },
     ],
   },
   {
@@ -700,7 +702,7 @@ const consult: readonly NaviSection[] = [
 const consultSources: readonly NaviSource[] = [
   { label: '厚生労働省「地域包括支援センターについて」（令和7年4月末）', url: 'https://www.mhlw.go.jp/content/12300000/001671185.pdf' },
   { label: '厚生労働省「認知症に関する相談先」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000076236_00003.html' },
-  { label: '厚生労働省「介護サービスの利用のしかた」（令和7年2月）', url: 'https://www.mhlw.go.jp/content/11909000/08.pdf' },
+  { label: '厚生労働省「介護を社会で支え合い、老後の不安を軽減しましょう」（介護保険制度の案内）', url: 'https://www.mhlw.go.jp/content/12300000/001564291.pdf' },
 ];
 
 const selfcare: readonly NaviSection[] = [

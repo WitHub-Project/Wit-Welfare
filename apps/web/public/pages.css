@@ -354,7 +354,10 @@ body.sp {
   margin: 0.25rem 0 0;
   padding-left: 1.25rem;
 }
-.sp-toc a,
+/* 目次は2行になっても点が1行目にそろうよう、行の側に余白を付ける */
+.sp-toc li {
+  padding: 0.3rem 0;
+}
 .sp-links a {
   display: inline-block;
   padding: 0.3rem 0;
