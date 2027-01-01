@@ -58,6 +58,8 @@ export class ModelStore {
         continue;
       }
       const res = await fetch(url, { cache: 'no-store' });
+      // 前の版の画面が残っていて、もう置いていないモデルを取りに来た。やり直しても取れない（ADR-0032）
+      if (res.status === 404) throw new Error('モデルが見つかりませんでした（404）。アプリが新しくなっていることがあります。開いている画面をすべて閉じて、開き直してください');
       if (!res.ok || !res.body) throw new Error(`モデル ${f.id} を取得できませんでした（${res.status}）`);
       const [toCache, toHash] = res.body.tee();
       const headers = new Headers({
@@ -85,8 +87,13 @@ export class ModelStore {
     return new Uint8Array(await r.arrayBuffer());
   }
 
-  async text(f: ModelFile): Promise<string> {
-    return new TextDecoder().decode(await this.bytes(f));
+  /** 一覧にないモデル（前の版が使っていたもの）を端末から消し、消した数を返す（ADR-0032） */
+  async prune(): Promise<number> {
+    const keep = new Set((await this.files()).map((f) => this.url(f.path)));
+    const cache = await caches.open(MODEL_CACHE);
+    let n = 0;
+    for (const req of await cache.keys()) if (!keep.has(req.url) && (await cache.delete(req))) n++;
+    return n;
   }
 
   async remove(): Promise<void> {

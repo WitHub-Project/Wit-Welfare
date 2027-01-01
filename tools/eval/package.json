@@ -14,7 +14,8 @@
     "bench": "tsx src/bench-asr.ts",
     "eval": "tsx src/eval-engine.ts",
     "tune": "tsx src/tune-cli.ts",
-    "bench:pipeline": "tsx src/bench-pipeline.ts"
+    "bench:pipeline": "tsx src/bench-pipeline.ts",
+    "bench:compare": "tsx src/bench-compare.ts"
   },
   "dependencies": {
     "@withub-project/witcore": "file:../../vendor/withub-project-witcore-0.4.0.tgz",

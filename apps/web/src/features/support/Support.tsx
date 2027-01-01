@@ -135,7 +135,7 @@ function SpeechSetup({ onReady }: { onReady: () => void }) {
       onReady();
     }
   }, [m.state, refreshModels, onReady]);
-  const size = m.size ? formatBytes(m.size) : '154MB';
+  const size = m.size ? formatBytes(m.size) : '29MB';
   if (m.state === 'downloading') {
     const pct = m.progress ? Math.floor((m.progress.loaded / m.progress.total) * 100) : 0;
     return (
@@ -319,9 +319,9 @@ export function Support({ quick: quickInitial = false }: { quick?: boolean }) {
         const { nonverbal: nv, voice: vo } = live.current;
         if (e.mode === 'assist') {
           const r = await ai().rephrase(e.text);
-          await st.submit({ text: r.text, method: 'assist', asrConfidence: e.confidence, emotionHints: r.emotionIds, nonverbal: nv, voice: vo, soundEvents: e.sounds });
+          await st.submit({ text: r.text, method: 'assist', emotionHints: r.emotionIds, nonverbal: nv, voice: vo, soundEvents: e.sounds });
         } else {
-          await st.submit({ text: e.text, method: 'direct', asrConfidence: e.confidence, nonverbal: nv, voice: vo, soundEvents: e.sounds });
+          await st.submit({ text: e.text, method: 'direct', nonverbal: nv, voice: vo, soundEvents: e.sounds });
         }
         break;
       }

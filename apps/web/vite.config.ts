@@ -131,6 +131,23 @@ function ortMemoryCap(): Plugin {
   };
 }
 
+/**
+ * Worker の入口を、ほかの部品が読み込まないことを確かめる（P49-01・ADR-0032）。
+ * iPhone の Safari は、遅れて読んだ部品が入口を読み込むと入口をもう一度動かし（WebKit 324459）、
+ * 準備していない2つ目が先に答えて聞き取りが使えなくなる（Village Log で起きた）。共通の部品は別のファイルに分ける
+ */
+function workerEntryCheck(): Plugin {
+  return {
+    name: 'yorisoi-worker-entry-check',
+    generateBundle(_, bundle) {
+      const chunks = Object.values(bundle).filter((c) => c.type === 'chunk');
+      const entries = new Set(chunks.filter((c) => c.isEntry).map((c) => c.fileName));
+      const bad = chunks.flatMap((c) => [...c.imports, ...c.dynamicImports].filter((f) => entries.has(f)).map((f) => `${c.fileName} → ${f}`));
+      if (bad.length) this.error(`Worker の入口を読み込む部品があります（Safari で入口が2回動きます）：${bad.join('、')}`);
+    },
+  };
+}
+
 export default defineConfig({
   base,
   define: {
@@ -165,16 +182,16 @@ export default defineConfig({
       },
       injectManifest: {
         // 文字の形（woff2）は、アプリの文言で使う分（core）だけを先に保管する。ほかの漢字（extra）は使ったときに保管する（sw.ts・P46-01）
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,json,wasm,bin}', 'fonts/zen-maru-core-*.woff2'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,json,wasm,bin}', 'fonts/zen-maru-core-*.woff2', 'licenses.txt'],
         // 大きなモデルはアプリが確かめてから別に保管する（P7-03）。一覧（manifest）だけ事前に保管する
-        globIgnores: ['models/vad/**', 'models/asr/**', 'models/embed/**'],
+        globIgnores: ['models/vad/**', 'models/asr/**', 'models/chibi/**', 'models/embed/**'],
         maximumFileSizeToCacheInBytes: 40 * 1024 * 1024,
         rollupFormat: 'iife',
       },
       devOptions: { enabled: false },
     }),
   ],
-  worker: { format: 'es', plugins: () => [ortMemoryCap()] },
+  worker: { format: 'es', plugins: () => [ortMemoryCap(), workerEntryCheck()] },
   optimizeDeps: { exclude: ['onnxruntime-web'] },
   build: { target: 'es2022', sourcemap: true },
   server: {

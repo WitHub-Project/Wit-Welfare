@@ -81,3 +81,30 @@ test('モデルを取得し、録音の声から声かけが出る', async ({ pa
   await page.getByRole('button', { name: '評価せずに終える' }).click();
   expect(external).toEqual([]);
 });
+
+/**
+ * iPhone の Safari は、AI の Worker の入口を2回動かすことがある（WebKit 324459。Village Log で音声入力が使えなくなった）。
+ * 準備していない2つ目がマイクの音を受け取ってしまわないことを、音声認識の部品に入口を読み込ませて確かめる（P49-02・ADR-0032）
+ */
+test('Worker の入口が2回動いても、録音の声から声かけが出る', async ({ page, context }) => {
+  test.setTimeout(300_000);
+  let entry = '';
+  const again: string[] = [];
+  context.on('request', (r) => {
+    if (r.url().endsWith('?again')) again.push(r.url());
+    else if (/\/ai\.worker-[^/]+\.js$/u.test(r.url())) entry = r.url();
+  });
+  await context.route(/\/chibi_asr_v2-[^/]+\.js$/u, async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, body: `import "${entry}?again";${await res.text()}` });
+  });
+  await setupWithPatient(page);
+  const row = page.locator('li', { hasText: '音声認識' });
+  await row.getByRole('button', { name: '取得する' }).click();
+  await expect(row.getByText('✓ 取得済み')).toBeVisible({ timeout: 180_000 });
+  await page.getByRole('button', { name: /お話を聴く/ }).click();
+  await expect(page.getByText('そばで聴いています').first()).toBeVisible({ timeout: 120_000 });
+  expect(entry).not.toBe('');
+  expect(again).toEqual([`${entry}?again`]); // 入口がもう一度読まれた（空振りしていない）
+  await expect(page.getByText(/「.*(家|帰).*」/u).first()).toBeVisible({ timeout: 60_000 });
+});

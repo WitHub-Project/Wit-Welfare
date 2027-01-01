@@ -8,46 +8,17 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 import * as ort from 'onnxruntime-web';
-import { DEFAULT_SEGMENTER, Segmenter, SileroVad, TransducerAsr, VAD_WINDOW, type SegmenterOptions } from '@withub-project/witcore/speech';
+import { DEFAULT_SEGMENTER, Segmenter, SileroVad, VAD_WINDOW, type SegmenterOptions } from '@withub-project/witcore/speech';
+import { ENGINES, loadAsr, type Asr } from './asr';
 import { cer, corpusCer } from './cer';
 import { prepareForAsr } from './level';
+import { addNoise, gain, lcg, rms, roomNoise, surround } from './sounds';
 import { decodeWav } from './wav';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
 const M = (p: string) => resolve(ROOT, '.cache/models', p);
 ort.env.wasm.numThreads = 1;
 
-// ---- 音の加工（決まった順の雑音） ----
-function lcg(seed: number) {
-  let x = seed >>> 0;
-  return () => {
-    x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
-    return (x / 4294967296) * 2 - 1;
-  };
-}
-const rms = (a: Float32Array) => Math.sqrt(a.reduce((s, v) => s + v * v, 0) / Math.max(1, a.length));
-const gain = (a: Float32Array, db: number) => a.map((v) => v * 10 ** (db / 20));
-/** 低い音に寄った雑音（エアコン・換気扇のような室内の音に近い） */
-function roomNoise(n: number, seed: number): Float32Array {
-  const r = lcg(seed);
-  const out = new Float32Array(n);
-  let y = 0;
-  for (let i = 0; i < n; i++) {
-    y = 0.95 * y + 0.05 * r();
-    out[i] = y * 4 + r() * 0.15;
-  }
-  return out;
-}
-function addNoise(a: Float32Array, noise: Float32Array, snrDb: number, speechRms: number): Float32Array {
-  const k = speechRms / 10 ** (snrDb / 20) / Math.max(1e-9, rms(noise));
-  return a.map((v, i) => v + noise[i]! * k);
-}
-/** 前後に無音を足す（区間の切り出しを通すため） */
-function surround(a: Float32Array, beforeSec: number, afterSec: number): Float32Array {
-  const out = new Float32Array(a.length + Math.round((beforeSec + afterSec) * 16000));
-  out.set(a, Math.round(beforeSec * 16000));
-  return out;
-}
 /** 16kHz → rate（線形補間）。マイクの高い音の雑音も少し足す */
 function upsample(a: Float32Array, rate: number, seed: number): Float32Array {
   const n = Math.floor((a.length * rate) / 16000);
@@ -92,7 +63,7 @@ interface Variant {
   prepare: boolean;
 }
 
-async function pipeline(vad: SileroVad, asr: TransducerAsr, audio: Float32Array, v: Variant) {
+async function pipeline(vad: SileroVad, asr: Asr, audio: Float32Array, v: Variant) {
   vad.reset();
   const seg = new Segmenter(v.seg);
   const texts: string[] = [];
@@ -154,12 +125,8 @@ const variants: Variant[] = (process.env.VARIANTS ?? 'base,prep').split(',').map
   return v;
 });
 
-const asr = await TransducerAsr.create(ort, {
-  encoder: readFileSync(M('asr/encoder.int8.onnx')),
-  decoder: readFileSync(M('asr/decoder.int8.onnx')),
-  joiner: readFileSync(M('asr/joiner.int8.onnx')),
-  tokens: readFileSync(M('asr/tokens.txt'), 'utf8'),
-});
+/** ENGINE=reazon で、前の音声認識（ReazonSpeech）を測る（ADR-0032） */
+const asr = await loadAsr(ENGINES.find((x) => x === process.env.ENGINE) ?? 'chibi', resolve(ROOT, '.cache/models'));
 const vad = await SileroVad.create(ort, readFileSync(M('vad/silero_vad_16k.onnx')));
 
 const lines: string[] = [`- 音声：${clips.length}件（Windows の音声合成。実際の声・実機ではない）`, ''];

@@ -222,14 +222,18 @@ export const useApp = create<AppState>((set, get) => {
 
     async downloadModels(group) {
       set({ models: { ...get().models, [group]: { ...get().models[group], state: 'downloading' } } });
+      // 進み具合は別の通り道で届くので、終わりの知らせより後になることがある。あとから来た分で「取得中」に戻さない（P49-02）
+      let done = false;
       try {
         await ai().downloadModels(
           group,
-          Comlink.proxy((p: DownloadProgress) => set({ models: { ...get().models, [group]: { ...get().models[group], state: 'downloading', progress: p } } })),
+          Comlink.proxy((p: DownloadProgress) => done || set({ models: { ...get().models, [group]: { ...get().models[group], state: 'downloading', progress: p } } })),
         );
+        done = true;
         set({ models: { ...get().models, [group]: { ...get().models[group], state: 'ready', progress: undefined } } });
         if (group === 'embed') void get().loadModels('embed');
       } catch (e) {
+        done = true;
         set({ models: { ...get().models, [group]: { ...get().models[group], state: 'error', error: e instanceof Error ? e.message : String(e) } } });
       }
     },

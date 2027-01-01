@@ -18,7 +18,8 @@ import {
   type SoundEvent,
 } from '@yorisoi/engine';
 import { createEmbedder, type Embedder } from '@withub-project/witcore/embed';
-import { Segmenter, SileroVad, TransducerAsr, VAD_WINDOW } from '@withub-project/witcore/speech';
+import { loadChibiAsrV2, type ChibiAsrV2 } from '@withub-project/witcore/chibi/asr-v2';
+import { Segmenter, SileroVad, VAD_WINDOW } from '@withub-project/witcore/speech';
 import { systemClock } from '@yorisoi/shared';
 import type { CaptureMode, DownloadProgress, ModelFile, ModelGroup, SpeechEvent } from '../ai/types';
 import { ModelStore } from './models';
@@ -33,7 +34,9 @@ const models = new ModelStore(BASE);
 let engine: Engine | null = null;
 let embedder: Embedder | null = null;
 let vad: SileroVad | null = null;
-let asr: TransducerAsr | null = null;
+let asr: ChibiAsrV2 | null = null;
+/** 音声認識に登録する語：緊急の言葉。「つねられた」などの聞き違いで、危険の知らせを逃さないように（ADR-0032） */
+let words: string[] = [];
 let segmenter = new Segmenter();
 const sound = new SoundDetector();
 let mode: CaptureMode = 'patient';
@@ -88,16 +91,19 @@ async function finishSegment(samples: Float32Array, durationMs: number, m: Captu
     return;
   }
   if (!asr) return;
-  const r = await asr.transcribe(samples);
-  send({ type: 'transcript', mode: m, text: r.text, confidence: r.confidence, durationMs, elapsedMs: r.elapsedMs, sounds });
+  const r = await asr.transcribe(samples, { words });
+  send({ type: 'transcript', mode: m, text: r.text, durationMs, elapsedMs: r.elapsedMs, sounds });
 }
 
 const api = {
   /** 判断型AIの準備（モデルがなくても、語の一致で動く） */
   async init(content: ContentBundle, embeddings: { index: EmbeddingIndex; bytes: Uint8Array } | null, modelFiles: ModelFile[]): Promise<void> {
     models.setVerified(modelFiles);
+    void models.prune().catch(() => undefined); // 使わなくなったモデルを消す。失敗しても次に開いたときに試す
     const vectors = embeddings ? loadVectors(embeddings.index, embeddings.bytes) : null;
     engine = new Engine(content, vectors, systemClock);
+    // 「出かける」などの徘徊の語は、言葉だけでは緊急にしないので登録しない
+    words = content.safety.utterance.filter((g) => g.kind !== 'wandering').flatMap((g) => g.words);
   },
 
   async modelsCached(group: ModelGroup): Promise<boolean> {
@@ -136,15 +142,14 @@ const api = {
   async loadSpeech(): Promise<boolean> {
     if (vad && asr) return true;
     if (!(await models.isCached('speech'))) return false;
-    const [v, enc, dec, join, tokens] = await models.group('speech');
-    vad = await SileroVad.create(ort, await models.bytes(v!));
-    asr = await TransducerAsr.create(ort, {
-      encoder: await models.bytes(enc!),
-      decoder: await models.bytes(dec!),
-      joiner: await models.bytes(join!),
-      tokens: await models.text(tokens!),
-    });
-    await asr.transcribe(new Float32Array(16000)); // 準備運転
+    const [v, a] = await models.group('speech');
+    vad ??= await SileroVad.create(ort, await models.bytes(v!));
+    // 準備運転。動かない端末では、話したあとではなく、ここで分かるようにする
+    await vad.process(new Float32Array(VAD_WINDOW));
+    vad.reset();
+    const r = await loadChibiAsrV2({ loadModel: () => models.bytes(a!) }); // 中身は witcore がハッシュで確かめる
+    await r.transcribe(new Float32Array(16000), { words });
+    asr = r;
     return true;
   },
 
@@ -157,7 +162,7 @@ const api = {
     const vadMs = performance.now() - t0;
     vad.reset();
     t0 = performance.now();
-    const r = await asr.transcribe(samples);
+    const r = await asr.transcribe(samples, { words });
     return { text: r.text, vadMs, asrMs: performance.now() - t0 };
   },
 
@@ -237,4 +242,9 @@ const api = {
 };
 
 export type AiApi = typeof api;
-Comlink.expose(api);
+// 1つの Worker で1回だけ公開する。iPhone の Safari は入口を2回動かすことがあり、準備していない2つ目が先に答えてしまう（ADR-0032）
+const scope = globalThis as { yorisoiAiExposed?: boolean };
+if (!scope.yorisoiAiExposed) {
+  scope.yorisoiAiExposed = true;
+  Comlink.expose(api);
+}

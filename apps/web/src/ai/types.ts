@@ -15,7 +15,7 @@ export type ModelGroup = 'embed' | 'speech';
 
 export const MODEL_GROUPS: Record<ModelGroup, string[]> = {
   embed: ['embed-model', 'embed-tokenizer', 'embed-tokenizer-config'],
-  speech: ['vad', 'asr-encoder', 'asr-decoder', 'asr-joiner', 'asr-tokens'],
+  speech: ['vad', 'chibi-asr-v2'],
 };
 
 export interface DownloadProgress {
@@ -28,7 +28,8 @@ export interface DownloadProgress {
 export type SpeechEvent =
   | { type: 'level'; rms: number; speaking: boolean }
   | { type: 'speech-start'; mode: CaptureMode }
-  | { type: 'transcript'; mode: CaptureMode; text: string; confidence: number; durationMs: number; elapsedMs: number; sounds: SoundEvent[] }
+  /** chibi-asr-v2 は信頼度を返さない（ADR-0032）。聞き取れなければ text が空 */
+  | { type: 'transcript'; mode: CaptureMode; text: string; durationMs: number; elapsedMs: number; sounds: SoundEvent[] }
   | { type: 'caregiver-speech'; durationMs: number }
   | { type: 'sound'; sounds: SoundEvent[] }
   | { type: 'error'; message: string };

@@ -1,6 +1,6 @@
 # PoC のまとめと方式の決定（P1-14・ゲートG1）
 
-2026-12-05 時点。計測は開発用PC（Windows 11）の Node 24 上の onnxruntime-web（WASM・1スレッド）で行った。
+2026-12-05 時点（音声認識は 2027-01 に chibi-asr-v2 に替えた：ADR-0032）。計測は開発用PC（Windows 11）の Node 24 上の onnxruntime-web（WASM・1スレッド）で行った。
 ブラウザと実機（iPad・4GB端末）での計測は【実機】の作業として `docs/questions.md` に残している。
 数値の詳細は `bench-node.md`（`pnpm --filter @yorisoi/eval bench --write` で更新）。
 

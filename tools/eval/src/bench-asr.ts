@@ -6,7 +6,8 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as ort from 'onnxruntime-web';
 import { embedOne, loadEmbedder } from '@yorisoi/content-compiler';
-import { SileroVad, TransducerAsr, VAD_WINDOW } from '@withub-project/witcore/speech';
+import { SileroVad, VAD_WINDOW } from '@withub-project/witcore/speech';
+import { ENGINES, loadAsr } from './asr';
 import { corpusCer, cer } from './cer';
 import { decodeWav } from './wav';
 
@@ -21,12 +22,8 @@ const median = (xs: number[]) => {
 };
 
 const t0 = performance.now();
-const asr = await TransducerAsr.create(ort, {
-  encoder: readFileSync(M('asr/encoder.int8.onnx')),
-  decoder: readFileSync(M('asr/decoder.int8.onnx')),
-  joiner: readFileSync(M('asr/joiner.int8.onnx')),
-  tokens: readFileSync(M('asr/tokens.txt'), 'utf8'),
-});
+const engine = ENGINES.find((x) => x === process.env.ENGINE) ?? 'chibi';
+const asr = await loadAsr(engine, resolve(ROOT, '.cache/models'));
 const asrLoad = performance.now() - t0;
 const t1 = performance.now();
 const vad = await SileroVad.create(ort, readFileSync(M('vad/silero_vad_16k.onnx')));
@@ -65,10 +62,11 @@ for (const f of readdirSync(AUDIO).filter((x) => x.endsWith('.wav')).sort()) {
   const ref = refs[id] ?? '';
   pairs.push({ reference: ref, hypothesis: r.text });
   rows.push(
-    `| ${id} | ${r.durationSec.toFixed(2)} | ${r.elapsedMs.toFixed(0)} | ${r.confidence.toFixed(2)} | ${ref} | ${r.text} | ${(cer(ref, r.text) * 100).toFixed(1)} |`,
+    `| ${id} | ${r.durationSec.toFixed(2)} | ${r.elapsedMs.toFixed(0)} | ${ref} | ${r.text} | ${(cer(ref, r.text) * 100).toFixed(1)} |`,
   );
 }
 const report = [
+  `- 音声認識：${engine}`,
   `- 実行環境：Node ${process.version}、onnxruntime-web（WASM、${ort.env.wasm.numThreads}スレッド）`,
   `- 読み込み：音声認識 ${asrLoad.toFixed(0)}ms、VAD ${vadLoad.toFixed(0)}ms、埋め込み ${embLoad.toFixed(0)}ms`,
   `- 音声認識の実時間比（中央値）：${median(rtf).toFixed(3)}`,
@@ -76,8 +74,8 @@ const report = [
   `- 埋め込み 1文：中央値 ${median(embMs).toFixed(1)}ms`,
   `- CER（全体）：${(corpusCer(pairs) * 100).toFixed(1)}%（${pairs.length}文）`,
   '',
-  '| ID | 秒 | 認識ms | 信頼度 | 正解 | 認識結果 | CER% |',
-  '| --- | --- | --- | --- | --- | --- | --- |',
+  '| ID | 秒 | 認識ms | 正解 | 認識結果 | CER% |',
+  '| --- | --- | --- | --- | --- | --- |',
   ...rows,
   '',
 ].join('\n');

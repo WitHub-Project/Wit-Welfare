@@ -2,6 +2,7 @@
  * 聞き取り（P5-01・F-12）：マイク → AudioWorklet（16kHz・512サンプル）→ AI の Worker。
  * 「聞き取り開始」を押したときだけ動かし、音声は保存しない。聞き取り中は画面を点けたままにする
  */
+import { listeningText as M } from '../messages/screens/listening';
 import { ai, Comlink } from './client';
 import type { CaptureMode, SpeechEvent } from './types';
 
@@ -13,6 +14,22 @@ export interface ListenOptions {
   onEvent: (e: SpeechEvent) => void;
   /** 画面が隠れた・マイクが止まったなど、聞き取りが止まったとき */
   onStopped: (reason: 'hidden' | 'ended' | 'error', message?: string) => void;
+}
+
+/** 音の入口を動かすのに待つ上限。端末によっては、返事のないまま動かないことがある（ADR-0032） */
+export const START_LIMIT_MS = 2500;
+
+/** 上限までに終わらなければ失敗にする */
+export async function within<T>(work: Promise<T>, ms = START_LIMIT_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(M.slow)), ms);
+  });
+  try {
+    return await Promise.race([work, limit]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export class Listener {
@@ -51,7 +68,7 @@ export class Listener {
       this.ctx = new AudioContext({ latencyHint: 'interactive' });
       source = this.ctx.createMediaStreamSource(this.stream);
     }
-    await this.ctx.audioWorklet.addModule(`${import.meta.env.BASE_URL}worklets/capture.js`);
+    await within(this.ctx.audioWorklet.addModule(`${import.meta.env.BASE_URL}worklets/capture.js`));
     this.node = new AudioWorkletNode(this.ctx, 'yorisoi-capture', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 });
     const ch = new MessageChannel();
     this.node.port.postMessage({ port: ch.port1 }, [ch.port1]);
@@ -59,7 +76,7 @@ export class Listener {
     const mute = this.ctx.createGain();
     mute.gain.value = 0;
     source.connect(this.node).connect(mute).connect(this.ctx.destination);
-    await this.ctx.resume();
+    await within(this.ctx.resume());
     for (const t of this.stream.getAudioTracks()) t.addEventListener('ended', () => this.stoppedBy('ended'));
     document.addEventListener('visibilitychange', this.onVisibility);
     await this.acquireWakeLock();
@@ -102,7 +119,7 @@ export class Listener {
     this.node?.port.postMessage('stop');
     this.node?.disconnect();
     for (const t of this.stream?.getTracks() ?? []) t.stop();
-    await this.ctx?.close().catch(() => undefined);
+    if (this.ctx) await within(this.ctx.close()).catch(() => undefined);
     this.ctx = null;
     this.node = null;
     this.stream = null;

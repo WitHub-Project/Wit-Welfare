@@ -24,6 +24,8 @@ interface LockFile {
   url: string;
   dest: string;
   sha256: string;
+  /** 前の版のアプリの画面のためにだけ置く（一覧に載せない：ADR-0032） */
+  legacy?: boolean;
 }
 
 async function sha256(file: string): Promise<string> {
@@ -67,8 +69,8 @@ async function main(): Promise<void> {
     const out = resolve(PUBLIC, f.dest);
     mkdirSync(dirname(out), { recursive: true });
     copyFileSync(cached, out);
-    manifest.files.push({ id: f.id, path: f.dest, size: statSync(cached).size, sha256: digest, license: f.license });
-    console.log(`OK ${f.id} ${(statSync(cached).size / 1e6).toFixed(1)}MB`);
+    if (!f.legacy) manifest.files.push({ id: f.id, path: f.dest, size: statSync(cached).size, sha256: digest, license: f.license });
+    console.log(`OK ${f.id}${f.legacy ? '（前の版のため）' : ''} ${(statSync(cached).size / 1e6).toFixed(1)}MB`);
   }
   writeFileSync(resolve(PUBLIC, 'models-manifest.json'), JSON.stringify(manifest, null, 2));
   if (lockChanged) writeFileSync(LOCK, JSON.stringify(lock, null, 2) + '\n');

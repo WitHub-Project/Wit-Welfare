@@ -242,7 +242,7 @@ export function Settings() {
           </p>
         )}
         <p>
-          <a className="underline" href={`${import.meta.env.BASE_URL}licenses.html`}>
+          <a className="underline" href={`${import.meta.env.BASE_URL}licenses.txt`}>
             {M.t48 /* ライセンス */}</a>
         </p>
       </Card>
