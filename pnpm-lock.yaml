@@ -45,8 +45,8 @@ importers:
   apps/web:
     dependencies:
       '@withub-project/witcore':
-        specifier: file:../../vendor/withub-project-witcore-0.2.0.tgz
-        version: file:vendor/withub-project-witcore-0.2.0.tgz(onnxruntime-web@1.31.1)
+        specifier: file:../../vendor/withub-project-witcore-0.4.0.tgz
+        version: file:vendor/withub-project-witcore-0.4.0.tgz(onnxruntime-web@1.31.1)
       '@yorisoi/content-rules':
         specifier: workspace:*
         version: link:../../packages/content-rules
@@ -207,8 +207,8 @@ importers:
   tools/content-compiler:
     dependencies:
       '@withub-project/witcore':
-        specifier: file:../../vendor/withub-project-witcore-0.2.0.tgz
-        version: file:vendor/withub-project-witcore-0.2.0.tgz(onnxruntime-web@1.31.1)
+        specifier: file:../../vendor/withub-project-witcore-0.4.0.tgz
+        version: file:vendor/withub-project-witcore-0.4.0.tgz(onnxruntime-web@1.31.1)
       '@yorisoi/content-rules':
         specifier: workspace:*
         version: link:../../packages/content-rules
@@ -234,8 +234,8 @@ importers:
   tools/eval:
     dependencies:
       '@withub-project/witcore':
-        specifier: file:../../vendor/withub-project-witcore-0.2.0.tgz
-        version: file:vendor/withub-project-witcore-0.2.0.tgz(onnxruntime-web@1.31.1)
+        specifier: file:../../vendor/withub-project-witcore-0.4.0.tgz
+        version: file:vendor/withub-project-witcore-0.4.0.tgz(onnxruntime-web@1.31.1)
       '@yorisoi/content-compiler':
         specifier: workspace:*
         version: link:../content-compiler
@@ -1894,9 +1894,9 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@withub-project/witcore@file:vendor/withub-project-witcore-0.2.0.tgz':
-    resolution: {integrity: sha512-bTcFXtD0OnWuF5rdvTsZpbbj+Lq5azB1ZPc6gmLpI95GW+ODpr/XtV98hYpipwUJO1aS3787QOS/3y0bHS8e0w==, tarball: file:vendor/withub-project-witcore-0.2.0.tgz}
-    version: 0.2.0
+  '@withub-project/witcore@file:vendor/withub-project-witcore-0.4.0.tgz':
+    resolution: {integrity: sha512-2of7nctrkIDBUlOyEcrhatRvSAYnrTOPfvFpXznN6ZPTxX7l1EKq4dceu/FH23k5bs2K4kUCtEP0kiKmpW2HyA==, tarball: file:vendor/withub-project-witcore-0.4.0.tgz}
+    version: 0.4.0
     engines: {node: '>=24'}
     peerDependencies:
       onnxruntime-web: ^1.31.1
@@ -2070,6 +2070,10 @@ packages:
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
+
+  chibi-runtime@0.8.0:
+    resolution: {integrity: sha512-JkBtRtC3i3BOPKkVms74hrX3KRoGLA1ElzBRsKVwdr5Gi0a5INj1f6SBH9eyEg/hNW7CL91wbboXPBw0Xxwcwg==}
+    engines: {node: '>=22'}
 
   client-only@0.0.1:
     resolution: {integrity: sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA==}
@@ -5359,9 +5363,10 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@withub-project/witcore@file:vendor/withub-project-witcore-0.2.0.tgz(onnxruntime-web@1.31.1)':
+  '@withub-project/witcore@file:vendor/withub-project-witcore-0.4.0.tgz(onnxruntime-web@1.31.1)':
     dependencies:
       '@huggingface/tokenizers': 0.2.0
+      chibi-runtime: 0.8.0
     optionalDependencies:
       onnxruntime-web: 1.31.1
 
@@ -5580,6 +5585,8 @@ snapshots:
       - utf-8-validate
 
   chai@6.3.0: {}
+
+  chibi-runtime@0.8.0: {}
 
   client-only@0.0.1: {}
 

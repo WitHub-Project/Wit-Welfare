@@ -15,7 +15,7 @@
     "build-content": "tsx src/build-content.ts"
   },
   "dependencies": {
-    "@withub-project/witcore": "file:../../vendor/withub-project-witcore-0.2.0.tgz",
+    "@withub-project/witcore": "file:../../vendor/withub-project-witcore-0.4.0.tgz",
     "@yorisoi/content-rules": "workspace:*",
     "@yorisoi/content-schema": "workspace:*",
     "@yorisoi/crypto": "workspace:*",

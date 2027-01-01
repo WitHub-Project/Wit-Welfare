@@ -17,7 +17,7 @@
     "bench:pipeline": "tsx src/bench-pipeline.ts"
   },
   "dependencies": {
-    "@withub-project/witcore": "file:../../vendor/withub-project-witcore-0.2.0.tgz",
+    "@withub-project/witcore": "file:../../vendor/withub-project-witcore-0.4.0.tgz",
     "@yorisoi/content-compiler": "workspace:*",
     "@yorisoi/content-schema": "workspace:*",
     "@yorisoi/engine": "workspace:*",
